@@ -1,0 +1,38 @@
+# Riesgo medio y no alto: si fuera alto, el motor exigiría revision_abogado al primer
+# contacto, que ocurre antes de existir una autorización. La protección real son las reglas
+# de legal §7.4 y el linter.
+id: co-cp-244
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 244
+titulo_oficial: Extorsión
+resumen: >-
+  Castiga constreñir a otro a hacer, tolerar u omitir algo para obtener un provecho ilícito.
+  En este oficio el riesgo es atar la falla a un pago o a una amenaza (publicar, avisar a
+  clientes o a autoridades).
+ingrediente_autorizacion:
+  literal: null
+  tipo: ninguno
+  quien_autoriza: ninguno
+pena: Prisión de 192 a 288 meses y multa de 800 a 1.800 SMMLV
+tecnicas: [contacto.primer_mensaje]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+notas_riesgo: >-
+  Agravantes del art. 245 aplicables: num. 6 (afectar gravemente la actividad económica de
+  la víctima) y num. 10 (comisión parcial en el extranjero). No se revisó si la Corte ha
+  calificado como constreñimiento la amenaza de divulgar una vulnerabilidad [NV].
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr009.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    Mensaje sobre {activo}: el art. 244 (extorsión, 192 a 288 meses) castiga constreñir para
+    obtener provecho. Nada de plazos, pagos por detalles ni menciones a publicar o a
+    autoridades. Referencia: {autorizacion_id}, {vence}. Técnica: {tecnica}.
+  en: >-
+    Message about {activo}: art. 244 (extortion, 192 to 288 months) punishes coercion for
+    gain. No deadlines, payment for details, or mentions of publishing or authorities.
+    Reference: {autorizacion_id}, {vence}. Technique: {tecnica}.

@@ -1,0 +1,19 @@
+id: pasivo.security_txt
+nombre:
+  es: Lectura de security.txt
+  en: security.txt lookup
+nivel: 1
+estado_defecto: P
+riesgo: bajo
+descripcion:
+  es: >-
+    Una GET HTTPS a /.well-known/security.txt del apex y de www para obtener el canal de
+    contacto. El archivo no concede permiso para probar (RFC 9116, §5.5).
+  en: >-
+    One HTTPS GET to /.well-known/security.txt on the apex and www to get the contact
+    channel. The file grants no permission to test (RFC 9116, §5.5).
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: []
+normas: {}

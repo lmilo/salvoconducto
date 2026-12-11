@@ -1,0 +1,21 @@
+# INT no es un país: el Convenio obliga a los Estados. Se suma a la unión de normas para
+# leer las leyes nacionales; nunca decide quién firma.
+id: INT
+nombre:
+  es: Convenio de Budapest sobre la Ciberdelincuencia
+  en: Budapest Convention on Cybercrime
+idiomas: [es, en]
+firmantes_validos: []
+prueba_facultad: No aplica; la facultad del firmante la define la ley nacional de cada parte.
+autoridad_datos: null
+plazo_incidentes: null
+notas: >-
+  Colombia lo aprobó con la Ley 1928 de 2018 (exequible por la C-224 de 2019) y depositó el
+  instrumento el 16 de marzo de 2020 [verificación parcial]; la entrada en vigor calculada es
+  el 1 de julio de 2020 [NV]. El texto de las reservas depositadas es [NV]; la C-224 avala la
+  reserva del art. 14.3.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018.html
+    consultado: 2026-12-10
+  - url: https://cancilleria.gov.co/sites/default/files/Normograma/docs/c-224_2019.htm
+    consultado: 2026-12-10

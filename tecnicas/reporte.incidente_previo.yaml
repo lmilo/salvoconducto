@@ -1,0 +1,25 @@
+# Nivel 0 porque no genera tráfico; estado C porque solo aparece durante un encargo.
+# Quién reporta a la SIC no se exige aquí: `datos.reporte_incidentes` ya es obligatorio en
+# toda autorización.
+id: reporte.incidente_previo
+nombre:
+  es: Aviso de un incidente previo encontrado
+  en: Notice of a prior incident found
+nivel: 0
+estado_defecto: C
+riesgo: bajo
+descripcion:
+  es: >-
+    Si la prueba encuentra rastros de una intrusión real de un tercero o datos ya expuestos,
+    redacta el aviso inmediato al cliente y le recuerda su plazo legal. No reporta a ninguna
+    autoridad por su cuenta.
+  en: >-
+    If the test finds traces of a real third-party intrusion or already exposed data, it
+    drafts an immediate notice to the client and reminds them of their legal deadline. It
+    does not report to any authority on its own.
+protocolos: [humano]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: []
+normas:
+  CO: [co-ley-1581-incidentes]

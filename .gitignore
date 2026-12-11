@@ -1,0 +1,19 @@
+# Encargos reales (autorizaciones, evidencia, bitácoras, reportes): NUNCA al repo público
+encargos/
+*.encargo/
+# Claves de respuesta del benchmark (se publican solo después de medir)
+bench/**/clave-privada*
+bench/**/resultados/
+*.env
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+.playwright-mcp/
+node_modules/

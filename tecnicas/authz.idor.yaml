@@ -1,0 +1,27 @@
+# Lleva 269F y el contrato de transmisión: probar IDOR es, por definición, intentar ver
+# datos de otra cuenta, que pueden ser personales.
+id: authz.idor
+nombre:
+  es: Control de acceso entre cuentas (IDOR, BOLA)
+  en: Cross-account access control (IDOR, BOLA)
+nivel: 4
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    Con dos o más cuentas de prueba, intenta leer o cambiar recursos de una desde la otra.
+    Solo toca objetos de las cuentas de prueba; si aparece un dato real, se detiene y lo
+    enmascara.
+  en: >-
+    Using two or more test accounts, tries to read or change one account's resources from
+    the other. It only touches test-account objects; if real data shows up, it stops and
+    masks it.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, cuentas_prueba, contrato_transmision, procedimiento_revocacion]
+normas:
+  CO: [co-cp-269a, co-cp-269f, co-cp-269h, co-ley-1581, co-dec-1074-transmision]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1, gb-dpa-s170]
+  INT: [int-budapest-art2]

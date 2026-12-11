@@ -1,0 +1,19 @@
+id: squarespace
+nombre: Squarespace
+categoria: constructor
+deteccion:
+  cname_sufijos: [.squarespace.com]  # ext-cust y verify
+  rangos: [198.185.159.144/32, 198.185.159.145/32, 198.49.23.144/32, 198.49.23.145/32]
+  cabeceras:
+    - {nombre: server, patron: '^Squarespace$', documentada: false}
+url_politica: https://www.squarespace.com/acceptable-use-policy
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: prohibidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: nadie; el AUP prohíbe probar
+condiciones:
+  - Solo pasivo. AUP §1.1 «Don't probe, scan or test the vulnerability of any system or network».
+  - El VDP excluye los sitios que no son del investigador y dice «Do not DoS».
+notas: VDP https://www.squarespace.com/vulnerability-reporting.

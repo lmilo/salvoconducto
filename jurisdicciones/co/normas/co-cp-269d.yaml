@@ -1,0 +1,35 @@
+id: co-cp-269d
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269D, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Daño informático
+resumen: >-
+  Castiga destruir, dañar, borrar, deteriorar, alterar o suprimir datos, un sistema de
+  tratamiento de información o sus componentes lógicos, sin estar facultado.
+ingrediente_autorizacion:
+  literal: sin estar facultado para ello
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: Prisión de 48 a 96 meses y multa de 100 a 1.000 SMMLV
+tecnicas: [explotacion.escritura, vuln.dast_activo]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, respaldo_previo]
+riesgo_residual: medio
+notas_riesgo: >-
+  Escribir en producción exige autorización explícita de escritura, respaldo previo y, si se
+  puede, un entorno de pruebas. El DAST activo puede crear o alterar registros sin querer.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede alterar o borrar datos. El art. 269D castiga el daño
+    informático «sin estar facultado para ello» (48 a 96 meses). La autorización
+    {autorizacion_id} debe nombrar la escritura y el respaldo previo; vence {vence}.
+  en: >-
+    {tecnica} against {activo} may alter or delete data. Art. 269D punishes damage to data
+    "without being entitled to do so" (48 to 96 months). Authorisation {autorizacion_id} must
+    name write access and the prior backup; it expires {vence}.

@@ -1,0 +1,32 @@
+id: int-budapest-art5
+jurisdiccion: INT
+tipo: tratado
+instrumento: Convenio sobre la Ciberdelincuencia (Budapest, 2001), art. 5
+titulo_oficial: Ataques a la integridad del sistema
+resumen: >-
+  Los Estados deben castigar la obstaculización grave, deliberada e ilegítima del
+  funcionamiento de un sistema informático.
+ingrediente_autorizacion:
+  literal: deliberada e ilegítima
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: [auth.fuerza_bruta, descubrimiento.dns_enum, descubrimiento.puertos, dos.estres, tls.escaneo, vuln.dast_activo]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: bajo
+notas_riesgo: El 269B colombiano no exige que la obstaculización sea grave.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018.html
+    consultado: 2026-12-10
+    nota: Texto del Convenio aprobado por la Ley 1928 de 2018 (C-224 de 2019 lo declaró exequible).
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018_pr001.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede obstaculizar el sistema (Budapest, art. 5). La ley
+    nacional puede no exigir gravedad. {autorizacion_id}, hasta {vence}.
+  en: >-
+    {tecnica} against {activo} may hinder the system (Budapest art. 5). National law may not
+    require seriousness. {autorizacion_id}, until {vence}.

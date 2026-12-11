@@ -1,0 +1,24 @@
+id: microsoft-365
+nombre: Microsoft 365
+categoria: correo
+deteccion:
+  cname_sufijos: [.outlook.com]  # autodiscover.<dominio> → autodiscover.outlook.com
+url_politica: https://www.microsoft.com/en-us/msrc/pentest-rules-of-engagement
+fecha_verificacion: 2026-12-10
+# Las RoE cubren todos los servicios y no piden aviso; Learn dice que quitar la
+# pre-aprobación solo aplica a Azure. Contradicción sin resolver [NV].
+estado_verificacion: parcial
+pruebas_activas: prohibidas
+tecnicas_prohibidas:
+  - dos.*
+  - auth.*          # nada de spraying contra login.microsoftonline.com
+  - correo.mx_tls
+ip_compartida: true
+quien_autoriza: dueño del tenant, solo sobre su propio tenant (RoE); ámbito ambiguo [NV]
+condiciones:
+  - Solo DNS y configuración del dominio (MX, SPF, DKIM, DMARC, MTA-STS).
+  - Conditional Access solo si el cliente da acceso de lectura.
+notas: >-
+  Detección por MX <token>.mail.protection.outlook.com, SPF include:spf.protection.outlook.com
+  y DKIM selector1/selector2._domainkey hacia *.dkim.mail.microsoft
+  (https://learn.microsoft.com/en-us/microsoft-365/enterprise/external-domain-name-system-records).

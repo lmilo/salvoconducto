@@ -1,0 +1,39 @@
+# El consentimiento debe venir de quien controla «access of the kind in question»
+# (s.17(5)): se mide por tipo de acceso, no por sistema entero.
+id: gb-cma-s1
+jurisdiccion: GB
+tipo: penal
+instrumento: Computer Misuse Act 1990, s.1 (con s.17(5))
+titulo_oficial: Unauthorised access to computer material
+resumen: >-
+  Castiga hacer que un computador ejecute una función con intención de asegurar acceso a
+  programas o datos, sabiendo que ese acceso no está autorizado. Solo autoriza quien tiene
+  derecho a controlar ese tipo de acceso.
+ingrediente_autorizacion:
+  literal: is not himself entitled to control access of the kind in question
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: Hasta 2 años (on indictment)
+tecnicas: [auth.credenciales, auth.fuerza_bruta, authz.idor, correo.mx_tls, descubrimiento.dns_enum, descubrimiento.puertos, descubrimiento.rutas, descubrimiento.tecnologias, explotacion.acceso, ingenieria_social.phishing, pagos.transferencia, pasivo.get_portada, pasivo.tls_handshake, secretos.js_publico, tls.escaneo, vuln.api_lectura, vuln.dast_activo, vuln.dast_pasivo, vuln.plantillas_no_intrusivas, vuln.takeover]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, firmante_con_facultad]
+riesgo_residual: medio
+notas_riesgo: >-
+  No existe todavía una defensa legal para investigación de seguridad. El National Cyber
+  Action Plan del 9 de diciembre de 2026 anuncia crearla, sin texto ni fecha.
+fuentes:
+  - url: https://www.legislation.gov.uk/ukpga/1990/18
+    consultado: 2026-12-10
+    nota: legislation.gov.uk indica «no known outstanding effects» para s.1, s.3, s.3ZA, s.3A y s.17.
+  - url: https://www.gov.uk/government/publications/national-cyber-action-plan/national-cyber-action-plan-html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo}: en el Reino Unido la CMA s.1 castiga el acceso no autorizado y
+    solo vale el consentimiento de quien controla ese tipo de acceso. {autorizacion_id} lo
+    cubre hasta {vence}.
+  en: >-
+    {tecnica} against {activo}: in the UK, CMA s.1 punishes unauthorised access and only the
+    consent of whoever controls that kind of access counts. {autorizacion_id} covers it until
+    {vence}.

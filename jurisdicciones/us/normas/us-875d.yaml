@@ -1,0 +1,30 @@
+id: us-875d
+jurisdiccion: US
+tipo: penal
+instrumento: 18 U.S.C. §875(d)
+titulo_oficial: Interstate communications — threats to property or reputation
+resumen: >-
+  Castiga transmitir en comercio interestatal, con intención de extorsionar, una amenaza de
+  dañar la propiedad o la reputación del destinatario.
+ingrediente_autorizacion:
+  literal: with intent to extort
+  tipo: ninguno
+  quien_autoriza: ninguno
+pena: Hasta 2 años
+tecnicas: [contacto.primer_mensaje]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/18/875
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    Mensaje sobre {activo}: 18 U.S.C. §875(d) castiga amenazar la reputación del destinatario
+    para extorsionar. Nada de mencionar publicar. Referencia: {autorizacion_id}, {vence};
+    {tecnica}.
+  en: >-
+    Message about {activo}: 18 U.S.C. §875(d) punishes threats to the addressee's reputation
+    made to extort. Never mention publishing. Reference: {autorizacion_id}, {vence};
+    {tecnica}.

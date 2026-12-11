@@ -1,0 +1,37 @@
+id: co-cp-269f
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269F, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Violación de datos personales
+resumen: >-
+  Castiga obtener, compilar, sustraer, ofrecer, vender, intercambiar, enviar, comprar,
+  interceptar, divulgar, modificar o emplear datos personales de ficheros o bases de datos,
+  sin estar facultado y con provecho propio o de un tercero.
+ingrediente_autorizacion:
+  literal: sin estar facultado para ello, con provecho propio o de un tercero
+  tipo: autorizacion_titular
+  quien_autoriza: responsable_datos
+pena: Prisión de 48 a 96 meses y multa de 100 a 1.000 SMMLV
+tecnicas: [authz.idor, red.interceptacion]
+la_autorizacion_debe_nombrar: [contrato_transmision]
+riesgo_residual: medio
+notas_riesgo: >-
+  La evidencia con datos personales debe ser mínima, enmascarada y cifrada, y tratarse por
+  cuenta del cliente (contrato de transmisión). Usarla para fines propios convierte al
+  auditor en Responsable.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede exponer datos personales. El art. 269F castiga tratarlos
+    «sin estar facultado para ello, con provecho propio o de un tercero». Toma la evidencia
+    mínima y enmascarada, bajo el contrato de transmisión de {autorizacion_id} (vence {vence}).
+  en: >-
+    {tecnica} against {activo} may expose personal data. Art. 269F punishes handling it
+    "without being entitled to do so, for one's own or a third party's benefit". Take minimal,
+    masked evidence under the data processing agreement of {autorizacion_id} (expires {vence}).

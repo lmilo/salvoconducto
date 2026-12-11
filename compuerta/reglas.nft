@@ -1,0 +1,26 @@
+# Cortafuegos de la compuerta. Política: todo lo que sale está prohibido, salvo:
+#  - loopback (las herramientas hablan con el proxy y el resolvedor locales);
+#  - el proxy (UID 1001) hacia IP:puerto del plan (sets alcance*);
+#  - herramientas TCP directas (UID 3000) hacia IP:puerto NO compartidas (sets directo*).
+# Los elementos llevan timeout: vencen solos al cerrar la ventana, aunque la CLI muera.
+# No hay salida DNS: el resolvedor local contesta solo nombres del plan (anti rebinding y túnel).
+flush ruleset
+table inet salvo {
+  set alcance4 { type ipv4_addr . inet_service; flags timeout; }
+  set alcance6 { type ipv6_addr . inet_service; flags timeout; }
+  set directo4 { type ipv4_addr . inet_service; flags timeout; }
+  set directo6 { type ipv6_addr . inet_service; flags timeout; }
+  counter bloqueados {}
+  chain output {
+    type filter hook output priority 0; policy drop;
+    # DNS embebido de Docker (redes de usuario): reenvía hacia afuera, sería un túnel DNS.
+    ip daddr 127.0.0.11 counter name bloqueados drop
+    oif "lo" accept
+    ct state established,related accept
+    meta skuid 1001 ip daddr . tcp dport @alcance4 accept
+    meta skuid 1001 ip6 daddr . tcp dport @alcance6 accept
+    meta skuid 3000 ip daddr . tcp dport @directo4 accept
+    meta skuid 3000 ip6 daddr . tcp dport @directo6 accept
+    counter name bloqueados drop
+  }
+}

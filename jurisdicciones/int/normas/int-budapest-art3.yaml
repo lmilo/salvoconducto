@@ -1,0 +1,35 @@
+id: int-budapest-art3
+jurisdiccion: INT
+tipo: tratado
+instrumento: Convenio sobre la Ciberdelincuencia (Budapest, 2001), art. 3
+titulo_oficial: Interceptación ilícita
+resumen: >-
+  Los Estados deben castigar la interceptación deliberada e ilegítima, por medios técnicos,
+  de transmisiones no públicas de datos informáticos.
+ingrediente_autorizacion:
+  literal: deliberada e ilegítima
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: [red.interceptacion]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+notas_riesgo: >-
+  Que exija ilegitimidad apoya leer el 269C colombiano como excluido por el consentimiento
+  del titular, pero no hay jurisprudencia que lo confirme [interpretación, NV].
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018.html
+    consultado: 2026-12-10
+    nota: Texto del Convenio aprobado por la Ley 1928 de 2018 (C-224 de 2019 lo declaró exequible).
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018_pr001.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo}: el art. 3 de Budapest solo pide castigar la interceptación
+    «ilegítima», pero la ley nacional puede ser más estricta. {autorizacion_id}, hasta
+    {vence}.
+  en: >-
+    {tecnica} against {activo}: Budapest art. 3 only requires punishing "unlawful"
+    interception, but national law may be stricter. {autorizacion_id}, until {vence}.

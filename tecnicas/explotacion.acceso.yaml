@@ -1,0 +1,25 @@
+# 269H.3: salirse del alcance aprovechando la confianza contractual agrava la pena.
+id: explotacion.acceso
+nombre:
+  es: Explotación controlada para entrar
+  en: Controlled exploitation for access
+nivel: 4
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    Explota por HTTP una falla ya detectada para demostrar el acceso, con la clase de falla
+    permitida. Sin persistencia, sin movimiento lateral y sin extraer más datos que la
+    evidencia mínima.
+  en: >-
+    Exploits an already detected flaw over HTTP to prove access, within the permitted flaw
+    class. No persistence, no lateral movement and no data beyond the minimum evidence.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, procedimiento_revocacion, contrato_transmision]
+normas:
+  CO: [co-cp-269a, co-cp-269h, co-dec-1074-transmision]
+  US: [us-cfaa-1030a2, us-cfaa-1030a5, us-doj-jm-9-48]
+  GB: [gb-cma-s1, gb-cma-s3]
+  INT: [int-budapest-art2]

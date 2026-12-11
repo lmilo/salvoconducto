@@ -1,0 +1,21 @@
+id: GB
+nombre:
+  es: Reino Unido
+  en: United Kingdom
+idiomas: [en]
+firmantes_validos: [representante_legal, apoderado]
+prueba_facultad: >-
+  El consentimiento debe venir de quien tiene derecho a controlar ese tipo de acceso y a
+  decidir si el acto se puede hacer (CMA s.17(5) y s.17(8)). El documento societario que lo
+  prueba no se investigó [NV].
+autoridad_datos: null
+plazo_incidentes: 72 horas según el UK GDPR [NV]
+notas: >-
+  No hay todavía defensa legal para investigación de seguridad; el National Cyber Action
+  Plan (9 de diciembre de 2026) anuncia crearla, sin texto ni fecha. Las declaraciones en
+  Hansard sobre su alcance son [NV].
+fuentes:
+  - url: https://www.legislation.gov.uk/ukpga/1990/18
+    consultado: 2026-12-10
+  - url: https://www.gov.uk/government/publications/national-cyber-action-plan/national-cyber-action-plan-html
+    consultado: 2026-12-10

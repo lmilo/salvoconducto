@@ -1,0 +1,29 @@
+id: co-ccom-837
+jurisdiccion: CO
+tipo: comercial
+instrumento: Código de Comercio, arts. 832 a 842 (en especial 837 y 841)
+titulo_oficial: Representación voluntaria y justificación de los poderes
+resumen: >-
+  Quien contrata con un apoderado puede exigirle que justifique sus poderes y pedir copia
+  auténtica; quien actúa sin poder o excediéndolo responde ante el tercero de buena fe.
+ingrediente_autorizacion:
+  literal: podrá, en todo caso, exigir de este que justifique sus poderes
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: []
+la_autorizacion_debe_nombrar: [firmante_con_facultad]
+riesgo_residual: bajo
+notas_riesgo: Si firma un apoderado, el poder escrito va en los anexos.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr025.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    Si firma un apoderado, el poder debe estar anexo a {autorizacion_id} (C. Co., art. 837).
+    Activo: {activo}; técnica: {tecnica}; vence {vence}.
+  en: >-
+    If an attorney-in-fact signs, the power of attorney must be annexed to {autorizacion_id}
+    (Commercial Code, art. 837). Asset: {activo}; technique: {tecnica}; expires {vence}.

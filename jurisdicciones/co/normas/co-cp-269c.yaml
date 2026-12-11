@@ -1,0 +1,44 @@
+# Riesgo alto (legal §1.3): el texto solo exceptúa la orden judicial, no menciona la
+# autorización del titular, y no hay jurisprudencia sobre pentests [NV]. Budapest art. 3
+# («ilegítima») apoya que el consentimiento quite la antijuridicidad, pero es interpretación.
+id: co-cp-269c
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269C, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Interceptación de datos informáticos
+resumen: >-
+  Castiga interceptar datos informáticos en su origen, en su destino o dentro de un sistema,
+  o las emisiones electromagnéticas de un sistema, sin orden judicial previa.
+ingrediente_autorizacion:
+  literal: sin orden judicial previa
+  tipo: orden_judicial
+  quien_autoriza: ninguno
+pena: Prisión de 36 a 72 meses (sin multa)
+tecnicas: [red.interceptacion]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, cuentas_prueba, revision_abogado]
+riesgo_residual: alto
+notas_riesgo: >-
+  No trae el ingrediente «sin estar facultado» de los arts. 269A, B, D, E y F. Mientras no
+  haya jurisprudencia, interceptar solo tráfico propio o de cuentas de prueba y con concepto
+  de abogado.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018.html
+    consultado: 2026-12-10
+    nota: Budapest art. 3, criterio de interpretación.
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    ATENCIÓN: {tecnica} sobre {activo} toca el art. 269C, que solo exceptúa la «orden judicial
+    previa» (36 a 72 meses). No hay jurisprudencia de que tu autorización baste. La
+    autorización {autorizacion_id} (vence {vence}) debe limitarlo a tráfico propio o de
+    cuentas de prueba y traer revisión de abogado.
+  en: >-
+    WARNING: {tecnica} against {activo} falls under art. 269C, whose only exception is a
+    "prior court order" (36 to 72 months). No case law says your authorisation is enough.
+    Authorisation {autorizacion_id} (expires {vence}) must limit it to your own or test-account
+    traffic and include a lawyer's review.

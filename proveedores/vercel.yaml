@@ -1,0 +1,24 @@
+id: vercel
+nombre: Vercel
+categoria: paas
+deteccion:
+  # Los CNAME por proyecto (*.vercel-dns-0NN.com) no caben en un sufijo fijo: los cubren las A.
+  cname_sufijos: [.vercel-dns-0.com, .vercel-dns.com, .vercel.app]
+  ns_sufijos: [.vercel-dns.com]
+  rangos: [76.76.21.21/32, 216.198.79.1/32]
+  cabeceras:
+    - {nombre: server, patron: '^Vercel$', documentada: true}
+    - {nombre: x-vercel-id, patron: '.+', documentada: true}
+    - {nombre: x-vercel-cache, patron: '.+', documentada: true}
+url_politica: https://vercel.com/kb/guide/penetration-testing-on-vercel
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]  # lo volumétrico solo en Enterprise y avisando al CSM o AE
+ip_compartida: true
+quien_autoriza: dueño del proyecto en plan Pro o Enterprise
+condiciones:
+  - En plan Hobby las pruebas «not permitted»; el cliente debe declarar el plan en la autorización.
+  - Nunca la infraestructura y la plataforma de Vercel ni proveedores aguas abajo sin su consentimiento.
+  - Vercel recomienda poner las IP del auditor en Bypass del WAF; los costos los paga el cliente.
+notas: Política del 2026-07-30. Las cabeceras pueden venir reescritas por un proxy delante (Cloudflare).

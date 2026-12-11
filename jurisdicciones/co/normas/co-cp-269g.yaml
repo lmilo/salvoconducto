@@ -1,0 +1,36 @@
+id: co-cp-269g
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269G, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Suplantación de sitios web para capturar datos personales
+resumen: >-
+  Castiga diseñar, desarrollar, traficar, vender, ejecutar, programar o enviar páginas,
+  enlaces o ventanas emergentes con objeto ilícito y sin estar facultado, y alterar la
+  resolución DNS para que el usuario crea entrar a un sitio de confianza. Es subsidiario.
+ingrediente_autorizacion:
+  literal: con objeto ilícito y sin estar facultado para ello
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: >-
+  Prisión de 48 a 96 meses y multa de 100 a 1.000 SMMLV; de 1/3 a la mitad más si se
+  reclutaron víctimas en la cadena del delito
+tecnicas: [ingenieria_social.phishing]
+la_autorizacion_debe_nombrar: [tecnica_explicita, ventana_horaria, lista_destinatarios]
+riesgo_residual: medio
+notas_riesgo: >-
+  El inciso del DNS no repite el ingrediente «sin estar facultado». El phishing simulado va
+  solo a destinatarios aprobados, desde dominios del auditor y sin clonar marcas de terceros.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} toca el art. 269G (suplantación de sitios web). Solo destinatarios de la lista
+    aprobada en {autorizacion_id}, desde dominios del auditor, hasta {vence}. Activo: {activo}.
+  en: >-
+    {tecnica} falls under art. 269G (website spoofing). Only recipients on the list approved
+    in {autorizacion_id}, from the auditor's domains, until {vence}. Asset: {activo}.

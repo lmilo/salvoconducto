@@ -1,0 +1,39 @@
+# La pena no se revisó en la investigación; la nueva s.48A (Crime and Policing Act 2026)
+# tampoco [NV].
+id: gb-ipa-s3
+jurisdiccion: GB
+tipo: penal
+instrumento: Investigatory Powers Act 2016, s.3 (y s.44)
+titulo_oficial: Offence of unlawful interception
+resumen: >-
+  Castiga la interceptación ilegal de comunicaciones. En un sistema privado no hay delito si
+  intercepta quien tiene derecho a controlarlo o alguien con su consentimiento; la s.44
+  cubre la interceptación con consentimiento de emisor y receptor.
+ingrediente_autorizacion:
+  literal: null
+  tipo: autorizacion_titular
+  quien_autoriza: operador_red
+pena: null
+tecnicas: [red.interceptacion]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, cuentas_prueba, revision_abogado]
+riesgo_residual: alto
+notas_riesgo: >-
+  Alto por coherencia con el 269C colombiano y con §2511: interceptar solo tráfico propio o
+  de cuentas de prueba.
+fuentes:
+  - url: https://www.legislation.gov.uk/ukpga/2016/25/section/3
+    consultado: 2026-12-10
+  - url: https://www.legislation.gov.uk/ukpga/2026/20/contents
+    consultado: 2026-12-10
+    nota: Agrega la s.48A a la IPA; contenido no revisado [NV].
+estado_verificacion: parcial
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} toca la IPA 2016 s.3 (interceptación ilegal; referencia no
+    verificada del todo). Solo tráfico propio o de cuentas de prueba según {autorizacion_id},
+    hasta {vence}.
+  en: >-
+    {tecnica} against {activo} falls under IPA 2016 s.3 (unlawful interception; reference not
+    fully verified). Only your own or test-account traffic under {autorizacion_id}, until
+    {vence}.

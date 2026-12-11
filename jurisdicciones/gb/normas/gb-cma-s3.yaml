@@ -1,0 +1,30 @@
+id: gb-cma-s3
+jurisdiccion: GB
+tipo: penal
+instrumento: Computer Misuse Act 1990, s.3 (con s.17(8))
+titulo_oficial: Unauthorised acts with intent to impair, or with recklessness as to impairing, operation of computer
+resumen: >-
+  Castiga el acto no autorizado hecho con intención o temeridad de afectar el funcionamiento
+  de un computador, impedir el acceso a datos o afectar su fiabilidad, incluso de forma
+  temporal.
+ingrediente_autorizacion:
+  literal: entitled to determine whether the act may be done
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: Hasta 10 años (on indictment)
+tecnicas: [auth.fuerza_bruta, descubrimiento.dns_enum, descubrimiento.puertos, dos.estres, explotacion.acceso, explotacion.escritura, malware.payload, pagos.transferencia, tls.escaneo, vuln.dast_activo]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+riesgo_residual: medio
+notas_riesgo: Una afectación temporal también cuenta (s.3(5)(c)).
+fuentes:
+  - url: https://www.legislation.gov.uk/ukpga/1990/18
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede afectar el servicio, aunque sea por un rato: CMA s.3 (hasta
+    10 años). Respeta el ritmo de {autorizacion_id}, que vence {vence}.
+  en: >-
+    {tecnica} against {activo} may impair the service, even briefly: CMA s.3 (up to 10
+    years). Keep to the rate in {autorizacion_id}, which expires {vence}.

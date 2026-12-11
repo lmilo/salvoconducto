@@ -1,0 +1,40 @@
+# Estado parcial: la investigación solo transcribió el inciso agregado por la Ley 2502 de
+# 2025, no el tipo base del art. 296.
+id: co-cp-296
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 296, modificado por la Ley 2502 de 2025
+titulo_oficial: Falsedad personal
+resumen: >-
+  Castiga la falsedad personal. Desde la Ley 2502 de 2025, si se comete con inteligencia
+  artificial la multa aumenta hasta en una tercera parte. Toca la ingeniería social con voz
+  o rostro clonados de una persona real.
+ingrediente_autorizacion:
+  literal: null
+  tipo: ninguno
+  quien_autoriza: ninguno
+pena: >-
+  La del tipo base [NV: no transcrita en la investigación]; con IA, la multa aumenta hasta en
+  una tercera parte, siempre que la conducta no constituya otro delito
+tecnicas: [ingenieria_social.phishing, ingenieria_social.voz_ia]
+la_autorizacion_debe_nombrar: [lista_destinatarios, consentimiento_suplantado, revision_abogado]
+riesgo_residual: alto
+notas_riesgo: >-
+  El inciso de IA rige un año después de la sanción y promulgación de la Ley 2502 (28 de
+  julio de 2025; Diario Oficial del 31 de julio de 2025), o sea desde finales de julio de
+  2026. La persona suplantada debe consentir por escrito.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_2502_2025.html
+    consultado: 2026-12-10
+    nota: Solo se leyó el inciso agregado y el art. 6 sobre su entrada en vigor.
+estado_verificacion: parcial
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} con {activo}: el art. 296 (falsedad personal) agrava la multa si se usa IA.
+    Esta referencia no está verificada del todo. Solo con el consentimiento escrito de la
+    persona suplantada en {autorizacion_id}, hasta {vence}.
+  en: >-
+    {tecnica} with {activo}: art. 296 (false personation) raises the fine when AI is used.
+    This reference is not fully verified. Only with the impersonated person's written
+    consent in {autorizacion_id}, until {vence}.

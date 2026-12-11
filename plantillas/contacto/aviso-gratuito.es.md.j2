@@ -1,0 +1,25 @@
+{#-
+  Aviso gratuito de algo crítico (legal §7.4 y proveedores §C.3). Se manda ANTES y por
+  separado de cualquier oferta, y nunca depende de un contrato. Variables: negocio,
+  remitente, observaciones (lista de {que, fuente}), canal.
+  No menciona servicios, precios ni ofertas; sin plazos, sin menciones a publicar, a clientes
+  o a autoridades, sin detalles explotables ni datos de terceros. Trato: «ustedes», nunca
+  segunda persona singular. Se guarda copia en la bitácora.
+-#}
+**Asunto:** Aviso de seguridad sobre {{ negocio }}, sin costo ni condiciones
+
+Hola, equipo de {{ negocio }}:
+
+Les escribimos por {{ canal }} para avisarles de algo que vimos en información pública sobre {{ negocio }} y que conviene que revisen:
+
+{% for o in observaciones -%}
+- **Qué se observó:** {{ o.que }}. **De dónde sale:** {{ o.fuente }}.
+{% endfor %}
+
+Lo vimos solo en fuentes públicas o en lo que recibe cualquier visitante del sitio. No hicimos ninguna prueba activa sobre sus sistemas.
+
+Este aviso no tiene costo ni condiciones, y no hace falta que lo respondan. Si nos indican a qué persona de su equipo dirigirnos, le compartimos lo necesario para revisarlo y corregirlo.
+
+Saludos,
+
+{{ remitente }}

@@ -1,0 +1,34 @@
+id: co-cp-269i
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269I, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Hurto por medios informáticos y semejantes
+resumen: >-
+  Castiga el hurto cometido superando medidas de seguridad y manipulando un sistema o red, o
+  suplantando a un usuario ante los sistemas de autenticación. Remite a las penas del hurto
+  calificado.
+ingrediente_autorizacion:
+  literal: superando medidas de seguridad
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: Las del art. 240 (hurto calificado)
+tecnicas: [pagos.transferencia]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, cuentas_prueba, revision_abogado]
+riesgo_residual: alto
+notas_riesgo: >-
+  El ingrediente es implícito. La Ley 2197 de 2022 modificó el art. 239 al que remite, no el
+  269I. Probar pagos solo en sandbox o con montos simbólicos firmados.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} toca el art. 269I (hurto por medios informáticos). Solo sandbox
+    o montos simbólicos firmados en {autorizacion_id}, con cuentas de prueba, hasta {vence}.
+  en: >-
+    {tecnica} against {activo} falls under art. 269I (theft by computer means). Only sandbox
+    or token amounts signed in {autorizacion_id}, with test accounts, until {vence}.

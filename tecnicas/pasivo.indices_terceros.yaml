@@ -1,0 +1,24 @@
+# Solo índices con licencia compatible con consultoría (PLAN §2.1): Wayback CDX, Shodan
+# search/host desde el plan Freelancer y Google Web Risk. Censys, SecurityTrails, InternetDB
+# y VirusTotal público quedan fuera por licencia, no por ley.
+id: pasivo.indices_terceros
+nombre:
+  es: Índices de terceros
+  en: Third-party indexes
+nivel: 0
+estado_defecto: P
+riesgo: bajo
+descripcion:
+  es: >-
+    Lee índices ya construidos por terceros (Wayback CDX, Shodan search o host lookup,
+    Google Web Risk). Nunca pide un escaneo nuevo (Shodan scan, Save Page Now).
+  en: >-
+    Reads indexes already built by third parties (Wayback CDX, Shodan search or host lookup,
+    Google Web Risk). It never requests a new scan (Shodan scan, Save Page Now).
+protocolos: [terceros]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: []
+normas:
+  CO: [co-ley-1581]
+  GB: [gb-dpa-s170]

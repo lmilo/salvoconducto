@@ -1,0 +1,25 @@
+# Solo detecta. Reclamar el recurso (bucket o subdominio) no existe como técnica: AWS lo
+# prohíbe y además sería tomar un activo que ya no es del cliente.
+id: vuln.takeover
+nombre:
+  es: Detección de toma de subdominio
+  en: Subdomain takeover detection
+nivel: 3
+estado_defecto: C
+riesgo: bajo
+descripcion:
+  es: >-
+    Busca CNAME colgantes hacia servicios dados de baja con las huellas de
+    can-i-take-over-xyz y las plantillas de takeover de nuclei. Nunca reclama el recurso.
+  en: >-
+    Looks for dangling CNAMEs pointing to decommissioned services using can-i-take-over-xyz
+    fingerprints and nuclei takeover templates. It never claims the resource.
+protocolos: [dns, http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria]
+normas:
+  CO: [co-cp-269a]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

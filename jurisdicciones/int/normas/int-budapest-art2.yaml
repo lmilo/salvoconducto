@@ -1,0 +1,34 @@
+# Tratado: obliga a los Estados, no a las personas. Sirve para leer las leyes nacionales y
+# para jurisdicciones aún no codificadas.
+id: int-budapest-art2
+jurisdiccion: INT
+tipo: tratado
+instrumento: Convenio sobre la Ciberdelincuencia (Budapest, 2001), art. 2
+titulo_oficial: Acceso ilícito
+resumen: >-
+  Los Estados deben castigar el acceso deliberado e ilegítimo a todo o parte de un sistema
+  informático; pueden exigir que se viole una medida de seguridad o una intención especial.
+ingrediente_autorizacion:
+  literal: deliberado e ilegítimo
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: [auth.credenciales, auth.fuerza_bruta, authz.idor, correo.mx_tls, descubrimiento.dns_enum, descubrimiento.puertos, descubrimiento.rutas, descubrimiento.tecnologias, explotacion.acceso, pasivo.get_portada, pasivo.tls_handshake, secretos.js_publico, tls.escaneo, vuln.api_lectura, vuln.dast_activo, vuln.dast_pasivo, vuln.plantillas_no_intrusivas, vuln.takeover]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: bajo
+notas_riesgo: Colombia no exige violar una medida de seguridad (269A, «protegido o no»).
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018.html
+    consultado: 2026-12-10
+    nota: Texto del Convenio aprobado por la Ley 1928 de 2018 (C-224 de 2019 lo declaró exequible).
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018_pr001.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo}: el art. 2 del Convenio de Budapest pide castigar el acceso
+    «ilegítimo»; la ley nacional manda. Cobertura: {autorizacion_id} hasta {vence}.
+  en: >-
+    {tecnica} against {activo}: art. 2 of the Budapest Convention requires punishing
+    "unlawful" access; national law governs. Coverage: {autorizacion_id} until {vence}.

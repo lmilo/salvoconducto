@@ -1,0 +1,25 @@
+{#-
+  Free notice of something critical (legal §7.4 and providers §C.3). Sent BEFORE and apart
+  from any offer, and never conditional on a contract. Variables: negocio, remitente,
+  observaciones (list of {que, fuente}), canal.
+  It mentions no services, prices or offers; no deadlines, no mentions of publishing,
+  customers or authorities, no exploitable details or third-party data. A copy goes to the
+  log.
+-#}
+**Subject:** Security notice about {{ negocio }}, free and with no conditions
+
+Hello {{ negocio }} team,
+
+We are writing to you through {{ canal }} to let you know about something we saw in public information about {{ negocio }} that is worth checking:
+
+{% for o in observaciones -%}
+- **What was observed:** {{ o.que }}. **Where it comes from:** {{ o.fuente }}.
+{% endfor %}
+
+We saw it only in public sources or in what any visitor to the site receives. We did not run any active test on your systems.
+
+This notice is free and comes with no conditions, and you do not need to reply. If you tell us who on your team to contact, we will share with them what they need to check and fix it.
+
+Kind regards,
+
+{{ remitente }}

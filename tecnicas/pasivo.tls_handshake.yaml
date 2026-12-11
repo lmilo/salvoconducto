@@ -1,0 +1,24 @@
+# Mismas normas que la GET a la portada: es el mismo nivel de acceso de un visitante.
+id: pasivo.tls_handshake
+nombre:
+  es: Un handshake TLS
+  en: One TLS handshake
+nivel: 1
+estado_defecto: P
+riesgo: bajo
+descripcion:
+  es: >-
+    Un handshake TLS al 443, con SNI, para leer certificado, emisor y vigencia. No enumera
+    protocolos ni suites de cifrado: eso es tls.escaneo.
+  en: >-
+    One TLS handshake on port 443, with SNI, to read the certificate, issuer and validity.
+    It does not enumerate protocols or cipher suites: that is tls.escaneo.
+protocolos: [tls]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: []
+normas:
+  CO: [co-cp-269a]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

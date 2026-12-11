@@ -1,0 +1,17 @@
+id: render
+nombre: Render
+categoria: paas
+deteccion:
+  cname_sufijos: [.onrender.com]
+  rangos: [216.24.57.1/32]
+  cabeceras:
+    - {nombre: rndr-id, patron: '.+', documentada: false}
+url_politica: https://render.com/docs/penetration-testing
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]  # cualquier DoS, «including customer environments»
+ip_compartida: true
+quien_autoriza: dueño del servicio
+condiciones:
+  - Nunca la infraestructura central ni las API de Render, ni a otros usuarios.

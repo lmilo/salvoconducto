@@ -1,0 +1,18 @@
+id: heroku
+nombre: Heroku
+categoria: paas
+deteccion:
+  cname_sufijos: [.herokudns.com, .herokuapp.com, .herokuspace.com]
+  cabeceras:
+    - {nombre: via, patron: 'vegur', documentada: true}
+    - {nombre: via, patron: 'heroku-router', documentada: true}
+url_politica: https://devcenter.heroku.com/articles/pentest-instructions
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: dueño de la app
+condiciones:
+  - Pruebas «low volume» que no parezcan DoS; las pruebas de carga van por https://devcenter.heroku.com/articles/load-testing-guidelines.
+notas: Política del 2021-08-31. El apex no tiene A fija (va por ALIAS).

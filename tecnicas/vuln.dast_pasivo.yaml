@@ -1,0 +1,23 @@
+id: vuln.dast_pasivo
+nombre:
+  es: DAST pasivo (ZAP baseline)
+  en: Passive DAST (ZAP baseline)
+nivel: 3
+estado_defecto: C
+riesgo: bajo
+descripcion:
+  es: >-
+    ZAP baseline rastrea el sitio y analiza las respuestas sin enviar ataques. No usa el
+    escaneo activo de ZAP: eso es vuln.dast_activo.
+  en: >-
+    ZAP baseline spiders the site and analyses responses without sending attacks. It does
+    not use ZAP's active scan: that is vuln.dast_activo.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+normas:
+  CO: [co-cp-269a]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

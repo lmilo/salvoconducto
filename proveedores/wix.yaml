@@ -1,0 +1,18 @@
+id: wix
+nombre: Wix
+categoria: constructor
+deteccion:
+  cname_sufijos: [.wixdns.net]  # pointing.wixdns.net
+  ns_sufijos: [.wixdns.net]  # [NV]
+  rangos: [185.230.63.171/32]
+  cabeceras:
+    - {nombre: x-wix-request-id, patron: '.+', documentada: false}
+url_politica: https://support.wix.com/en/article/third-party-security-and-vulnerability-scanning-tools
+fecha_verificacion: 2026-12-10
+estado_verificacion: nv  # cláusulas de los ToS no leídas
+pruebas_activas: prohibidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: nadie; no hay política de pruebas publicada
+condiciones:
+  - Solo pasivo. La página de Wix (2026-02-13) solo remite a security-report@wix.com.

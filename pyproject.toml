@@ -1,0 +1,58 @@
+[project]
+name = "salvoconducto"
+version = "0.1.0"
+description = "Auditor de seguridad para sistemas de terceros que SOLO actúa con autorización firmada y prueba técnica de control; compuerta en código y en el kernel, bitácora con valor probatorio / Authorized-only security auditing for third-party systems"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "Camilo Rincón" }]
+keywords = ["security", "pentest", "authorization", "audit", "scope", "seguridad", "claude-code"]
+dependencies = [
+  "pydantic>=2.7",
+  "pyyaml>=6",
+  "typer>=0.12",
+  "httpx>=0.27",
+  "dnspython>=2.6",
+  "tldextract>=5",
+  "cryptography>=43",
+  "rfc8785>=0.1.4",
+  "jinja2>=3.1",
+]
+
+[project.optional-dependencies]
+tsa = ["rfc3161-client>=1.0"]
+
+[project.scripts]
+salvoconducto = "salvoconducto.cli:app"
+salvo = "salvoconducto.cli:app"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6", "dnslib>=0.9"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/salvoconducto"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"tecnicas" = "salvoconducto/_datos/tecnicas"
+"proveedores" = "salvoconducto/_datos/proveedores"
+"jurisdicciones" = "salvoconducto/_datos/jurisdicciones"
+"plantillas" = "salvoconducto/_datos/plantillas"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.format]
+quote-style = "single"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

@@ -1,0 +1,24 @@
+id: ingenieria_social.phishing
+nombre:
+  es: Phishing simulado
+  en: Simulated phishing
+nivel: 5
+estado_defecto: A
+riesgo: medio
+descripcion:
+  es: >-
+    Envía correos de prueba solo a la lista de destinatarios aprobada, desde dominios del
+    auditor y con plantillas aprobadas. No clona marcas de terceros ni usa lo capturado
+    fuera del alcance.
+  en: >-
+    Sends test emails only to the approved recipient list, from the auditor's domains and
+    with approved templates. It does not clone third-party brands or use captured data
+    outside the scope.
+protocolos: [smtp, http, humano]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [tecnica_explicita, ventana_horaria, lista_destinatarios, contrato_transmision]
+normas:
+  CO: [co-cp-269g, co-cp-296, co-ley-1581, co-dec-1074-transmision]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1, gb-dpa-s170]

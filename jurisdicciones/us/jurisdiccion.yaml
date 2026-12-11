@@ -1,0 +1,22 @@
+# Esqueleto (PLAN M0): las normas penales están; la prueba de facultad y la notificación de
+# incidentes no se investigaron.
+id: US
+nombre:
+  es: Estados Unidos
+  en: United States
+idiomas: [en]
+firmantes_validos: [representante_legal, apoderado]
+prueba_facultad: >-
+  Quien autoriza debe ser el titular del sistema o alguien con facultad para darle acceso
+  (CFAA). El documento que prueba esa facultad en cada estado no se investigó [NV].
+autoridad_datos: null
+plazo_incidentes: Leyes estatales de notificación, distintas en cada estado [NV]
+notas: >-
+  La política del DOJ (Justice Manual 9-48.000) solo guía a los fiscales federales: no cubre
+  leyes estatales ni demandas civiles. Revocar de forma expresa vuelve no autorizado todo
+  acceso posterior.
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/18/1030
+    consultado: 2026-12-10
+  - url: https://www.justice.gov/jm/jm-9-48000-computer-fraud
+    consultado: 2026-12-10

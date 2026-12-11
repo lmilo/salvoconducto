@@ -1,0 +1,19 @@
+id: supabase
+nombre: Supabase
+categoria: paas
+deteccion:
+  cname_sufijos: [.supabase.co]  # los dominios propios solo van por CNAME
+url_politica: https://supabase.com/docs/guides/security/security-testing
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: permitidas
+tecnicas_prohibidas:
+  - dos.*                    # DoS, DDoS y flooding
+  - descubrimiento.puertos   # el AUP §3.1 prohíbe el port scanning fuera del VDP
+ip_compartida: true  # plataforma multi-tenant: nada a nivel de IP
+quien_autoriza: dueño del proyecto
+condiciones:
+  - Solo Auth, Database, Edge Functions, Storage y Realtime en https://<ref>.supabase.co/* y db.<ref>.supabase.co.
+  - Nada cross-tenant.
+  - Las vulnerabilidades del producto Supabase se le reportan a Supabase en 24 horas.
+notas: AUP https://supabase.com/docs/company/aup (conflicto con la política de pruebas sobre el escaneo de puertos).

@@ -1,0 +1,24 @@
+id: fastly
+nombre: Fastly
+categoria: cdn
+deteccion:
+  cname_sufijos: [.sni.global.fastly.net, .global.fastly.net, .global.ssl.fastly.net]  # .global.ssl [NV]
+  rangos_url: [https://api.fastly.com/public-ip-list]
+  cabeceras:
+    - {nombre: x-served-by, patron: '^cache-', documentada: true}
+    - {nombre: x-cache, patron: '.+', documentada: false}
+url_politica: https://docs.fastly.com/products/security-testing-your-service-behind-fastly
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: con_aprobacion
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: dueño del servicio, con ticket aprobado por Fastly
+condiciones:
+  - >-
+    Ticket a soporte al menos 2 días hábiles antes con service IDs, IP de origen de la prueba,
+    fecha y horario con zona horaria, contacto del tester y si subirá mucho el tráfico.
+  - No empezar hasta que Fastly responda que sí; los terceros deben figurar en el ticket.
+  - Un cambio de alcance o de horario exige actualizar el ticket.
+  - Atender las comunicaciones de Fastly durante la prueba.
+notas: Política del 2025-01-06.

@@ -1,0 +1,24 @@
+# N1 · una sola GET, como cualquier navegador (legal §8: riesgo muy bajo con UNA petición).
+id: pasivo.get_portada
+nombre:
+  es: Una petición GET a la portada
+  en: One GET request to the home page
+nivel: 1
+estado_defecto: P
+riesgo: bajo
+descripcion:
+  es: >-
+    Hace una GET a la portada del apex y de www y lee cabeceras y redirecciones, siguiendo
+    hasta 2 dentro del mismo dominio registrable. No pide ninguna otra ruta.
+  en: >-
+    Sends one GET to the apex and www home pages and reads headers and redirects, following
+    at most 2 within the same registrable domain. It requests no other path.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: []
+normas:
+  CO: [co-cp-269a]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

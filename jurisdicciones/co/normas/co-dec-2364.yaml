@@ -1,0 +1,35 @@
+# Base de la cláusula de firma pactada de la plantilla de autorización.
+id: co-dec-2364
+jurisdiccion: CO
+tipo: comercial
+instrumento: Decreto 2364 de 2012, arts. 1, 4 y 7 (compilado en el Decreto 1074 de 2015, arts. 2.2.2.47.x)
+titulo_oficial: Firma electrónica
+resumen: >-
+  La firma electrónica incluye claves criptográficas privadas. Si las partes pactan un
+  mecanismo de identificación, se presume, salvo prueba en contrario, que cumple los
+  requisitos de firma electrónica.
+ingrediente_autorizacion:
+  literal: Salvo prueba en contrario, se presume que los mecanismos o técnicas de identificación personal
+  tipo: consentimiento_partes
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: []
+la_autorizacion_debe_nombrar: []
+riesgo_residual: bajo
+notas_riesgo: >-
+  La presunción depende de que el cliente acepte por escrito la llave Ed25519 del auditor,
+  la cadena de hash con sellos TSA y la recepción del hash de cierre. Debe revisarlo un
+  abogado.
+fuentes:
+  - url: https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_2364_2012.htm
+    consultado: 2026-12-10
+    nota: Función Pública falló por TLS; se usó el normograma de MinTIC.
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    La bitácora de {tecnica} sobre {activo} se firma con la llave pactada en
+    {autorizacion_id} (Decreto 2364, art. 7). Vence {vence}.
+  en: >-
+    The {tecnica} log for {activo} is signed with the key agreed in {autorizacion_id}
+    (Decree 2364, art. 7). Expires {vence}.

@@ -1,0 +1,25 @@
+id: cloudflare
+nombre: Cloudflare
+categoria: cdn
+deteccion:
+  cname_sufijos: [.cdn.cloudflare.net]  # partial setup
+  ns_sufijos: [.ns.cloudflare.com]
+  rangos_url: [https://www.cloudflare.com/ips-v4/, https://www.cloudflare.com/ips-v6/]
+  cabeceras:
+    - {nombre: cf-ray, patron: '.+', documentada: true}
+    - {nombre: cf-cache-status, patron: '.+', documentada: true}
+    - {nombre: server, patron: '^cloudflare$', documentada: false}
+url_politica: https://developers.cloudflare.com/fundamentals/reference/scans-penetration/
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]  # el DDoS simulado tiene guía aparte y solo sobre propiedades no compartidas
+ip_compartida: true
+quien_autoriza: dueño de la zona
+condiciones:
+  - Escaneos con límite de tasa; Cloudflare recomienda reglas de rate limiting.
+  - Excluir /cdn-cgi/ del alcance.
+  - Nunca *.cloudflare.com ni otros activos de Cloudflare (solo por su bug bounty).
+notas: >-
+  Política propia de escaneos y pentest, distinta del bug bounty (dateModified 2026-04-20).
+  Si puede probar un tercero contratado no está dicho [NV].

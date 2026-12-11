@@ -1,0 +1,40 @@
+# El cliente es Responsable y el auditor que toca datos personales es Encargado (legal §2.1,
+# interpretación). Las cláusulas del contrato van en co-dec-1074-transmision.
+id: co-ley-1581
+jurisdiccion: CO
+tipo: administrativo
+instrumento: Ley 1581 de 2012 (protección de datos personales), arts. 3, 4, 17, 18 y 23
+titulo_oficial: Régimen general de protección de datos personales
+resumen: >-
+  Quien trata datos personales por cuenta de otro (Encargado) debe protegerlos contra
+  adulteración, pérdida o acceso no autorizado, darles acceso solo a quien corresponde,
+  guardar reserva aun después de terminar la relación y no dejarlos disponibles en internet.
+  La SIC puede sancionar también a los Encargados.
+ingrediente_autorizacion:
+  literal: por cuenta del Responsable
+  tipo: autorizacion_titular
+  quien_autoriza: responsable_datos
+pena: >-
+  Sanciones de la SIC (art. 23): multas de hasta 2.000 SMMLV, suspensión del tratamiento
+  hasta por 6 meses, cierre temporal o cierre definitivo de la operación con datos sensibles
+tecnicas: [authz.idor, ingenieria_social.phishing, pasivo.dns_publico, pasivo.indices_terceros, pasivo.rdap]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+notas_riesgo: >-
+  Antes de la firma, nada de cosechar personas: aunque los datos sean públicos, quien accede
+  sin autorización previa debe cumplir la ley igual. La evidencia nunca va a pastebins,
+  tickets públicos ni repositorios (art. 4 f).
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1581_2012.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede tocar datos personales (Ley 1581). Evidencia mínima,
+    enmascarada y cifrada, por cuenta del cliente según {autorizacion_id}, y borrada al
+    cierre. Vence {vence}.
+  en: >-
+    {tecnica} against {activo} may touch personal data (Colombian Law 1581). Minimal, masked,
+    encrypted evidence, on the client's behalf under {autorizacion_id}, deleted at closing.
+    Expires {vence}.

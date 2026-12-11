@@ -1,0 +1,20 @@
+id: hostinger
+nombre: Hostinger
+categoria: hosting_compartido
+deteccion:
+  ns_sufijos: [.dns-parking.com]
+url_politica: https://www.hostinger.com/legal/universal-terms-of-service-agreement
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: prohibidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: nadie sin permiso escrito del hosting
+condiciones:
+  - >-
+    Solo pasivo. Los ToS (2026-09-29) prohíben «hacking or cracking», DDoS y «bypass or
+    interfere with any security-related features».
+notas: >-
+  Habilitable solo con permiso escrito de Hostinger, y eso exige cambiar este archivo por PR.
+  Su programa de divulgación (2026-07-13) excluye la infraestructura y los VPS de clientes:
+  https://www.hostinger.com/legal/responsible-disclosure-policy.

@@ -1,0 +1,21 @@
+id: azure
+nombre: Microsoft Azure
+categoria: nube
+deteccion:
+  cname_sufijos: [.azurewebsites.net, .azureedge.net, .trafficmanager.net]  # [NV]
+  ns_sufijos: [.azure-dns.com, .azure-dns.net, .azure-dns.org, .azure-dns.info]
+  # Página de descarga de los Service Tags; el JSON cambia de URL cada semana.
+  rangos_url: ['https://www.microsoft.com/download/details.aspx?id=56519']
+url_politica: https://www.microsoft.com/en-us/msrc/pentest-rules-of-engagement
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]  # cualquier DoS, también simulado
+ip_compartida: false
+quien_autoriza: dueño del recurso; un tercero solo con su autorización escrita explícita
+condiciones:
+  - Sin fuzzing ni pruebas con tráfico excesivo.
+  - Nunca tenants ni datos ajenos; nunca credenciales ajenas, tampoco filtradas.
+  - Sin post-explotación (movimiento lateral, pivoting, volcado de secretos); al escapar de un contenedor, detenerse.
+  - Phishing o ingeniería social solo a empleados del cliente, nunca de Microsoft.
+notas: Resumen en Learn (2026-07-24) https://learn.microsoft.com/en-us/azure/security/fundamentals/pen-testing; sin aviso previo desde 2017.

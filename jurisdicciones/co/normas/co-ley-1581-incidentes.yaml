@@ -1,0 +1,40 @@
+# Parcial: el plazo sale de un concepto de la SIC que no cita el numeral de la Circular
+# Única [NV].
+id: co-ley-1581-incidentes
+jurisdiccion: CO
+tipo: administrativo
+instrumento: Ley 1581 de 2012, arts. 17 n) y 18 k); concepto SIC 21-17773 del 20 de abril de 2021
+titulo_oficial: Reporte de violaciones a los códigos de seguridad
+resumen: >-
+  El Responsable y el Encargado deben informar a la SIC las violaciones a los códigos de
+  seguridad que pongan en riesgo los datos de los titulares, dentro de los 15 días hábiles
+  siguientes a que se detecten y lleguen a quien debe atenderlos.
+ingrediente_autorizacion:
+  literal: null
+  tipo: ninguno
+  quien_autoriza: ninguno
+pena: Las sanciones del art. 23 de la Ley 1581 por incumplir los deberes
+tecnicas: [reporte.incidente_previo]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+notas_riesgo: >-
+  Aplica a un incidente real previo (intrusión de un tercero, datos ya expuestos), no a una
+  falla que la prueba encontró y nadie explotó [interpretación, NV]. Quién reporta se pacta
+  en `datos.reporte_incidentes` de la autorización.
+fuentes:
+  - url: https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/cumplimiento-de-la-obligacion-del-reporte-de-incidentes-de-seguridad
+    consultado: 2026-12-10
+    nota: Base del plazo de 15 días hábiles; numeral de la Circular Única [NV].
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1581_2012.html
+    consultado: 2026-12-10
+estado_verificacion: parcial
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    Encontraste señales de un incidente previo en {activo}. Avisa de inmediato al cliente:
+    tiene 15 días hábiles para reportarlo a la SIC (referencia no verificada del todo).
+    Quién reporta lo dice {autorizacion_id} (vence {vence}). Técnica: {tecnica}.
+  en: >-
+    You found signs of a prior incident on {activo}. Tell the client immediately: they have
+    15 business days to report it to the SIC (reference not fully verified). Who reports is
+    set in {autorizacion_id} (expires {vence}). Technique: {tecnica}.

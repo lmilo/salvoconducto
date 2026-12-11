@@ -1,0 +1,34 @@
+id: CO
+nombre:
+  es: Colombia
+  en: Colombia
+idiomas: [es]
+# Persona natural comerciante: firma ella misma con cédula y matrícula mercantil
+# [interpretación, legal §4.1]; el modelo la trata como representante_legal de sí misma.
+firmantes_validos: [representante_legal, apoderado]
+prueba_facultad: >-
+  Certificado de existencia y representación legal de la Cámara de Comercio (C. Co., art.
+  117), revisando los límites estatutarios inscritos, que sí son oponibles (art. 196). Si
+  firma un apoderado, poder escrito otorgado por el representante, con copia anexa (art.
+  837). Que el certificado tenga menos de 30 días es práctica de mercado, no requisito legal.
+autoridad_datos: Superintendencia de Industria y Comercio (SIC)
+plazo_incidentes: >-
+  15 días hábiles desde que se detecta y llega a quien debe atenderlo, por la sede
+  electrónica de la SIC (concepto 21-17773; numeral de la Circular Única [NV])
+notas: >-
+  No hay safe harbor legal para investigadores ni procedimiento estatal de divulgación
+  coordinada (Decreto 338 de 2022 no lo crea); el único respaldo es la autorización escrita
+  del titular. Autoridades: SIC (datos), MinTIC/ColCERT (incidentes), Fiscalía (denuncia),
+  CSIRT Gobierno y sectoriales. A agosto de 2026 no existía una Agencia Nacional de
+  Seguridad Digital; su estado posterior es [NV].
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr003.html
+    consultado: 2026-12-10
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr005.html
+    consultado: 2026-12-10
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr025.html
+    consultado: 2026-12-10
+  - url: https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/cumplimiento-de-la-obligacion-del-reporte-de-incidentes-de-seguridad
+    consultado: 2026-12-10
+  - url: https://normograma.mintic.gov.co/mintic/compilacion/docs/decreto_0338_2022.htm
+    consultado: 2026-12-10

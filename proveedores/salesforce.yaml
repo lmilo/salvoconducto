@@ -1,0 +1,23 @@
+id: salesforce
+nombre: Salesforce
+categoria: saas
+deteccion: {}  # la investigación no trae señales de detección: el cliente debe declararlo
+url_politica: https://help.salesforce.com/s/articleView?id=000394469&language=en_US&type=1
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+# El cliente no necesita aprobación (desde 2023-01-31), pero subcontratar a un tercero sí:
+# el auditor es ese tercero.
+pruebas_activas: con_aprobacion
+tecnicas_prohibidas:
+  - dos.*
+  - malware.payload   # nada de EICAR ni malware
+ip_compartida: true
+quien_autoriza: cliente, con aprobación escrita previa de SFDC a favor del consultor (Security Assessment Agreement §2(c))
+condiciones:
+  - Pruebas automatizadas solo de viernes 21:00 a domingo 23:59, hora del Pacífico (America/Los_Angeles).
+  - Solo evaluación web de los servicios contratados y pruebas de red no intrusivas a las URL de la cuenta.
+  - Nunca IP de SFDC, cuentas ajenas ni ventanas de mantenimiento; sin escalar ni moverse lateralmente tras un RCE.
+  - Excluye los servicios del PDF https://www.salesforce.com/content/dam/web/en_us/www/documents/legal/misc/usla-excluded-services.pdf.
+notas: >-
+  Security Assessment Agreement: https://help.salesforce.com/s/articleView?id=000392845&language=en_US&type=1.
+  La ingeniería social no se menciona [NV].

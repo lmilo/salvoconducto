@@ -1,0 +1,22 @@
+id: pagos.transferencia
+nombre:
+  es: Pruebas de transferencias y pagos
+  en: Transfer and payment testing
+nivel: 5
+estado_defecto: A
+riesgo: alto
+descripcion:
+  es: >-
+    Prueba flujos de pago o transferencia solo en sandbox o con montos simbólicos firmados,
+    desde cuentas de prueba. Nunca mueve dinero de terceros.
+  en: >-
+    Tests payment or transfer flows only in a sandbox or with signed token amounts, from
+    test accounts. It never moves third parties' money.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, cuentas_prueba, revision_abogado]
+normas:
+  CO: [co-cp-269j, co-cp-269i]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1, gb-cma-s3]

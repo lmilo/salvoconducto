@@ -1,0 +1,20 @@
+id: shopify
+nombre: Shopify
+categoria: constructor
+deteccion:
+  cname_sufijos: [.myshopify.com]  # shops.myshopify.com
+  rangos: [23.227.38.65/32]  # A compartida por todas las tiendas
+  cabeceras:
+    - {nombre: x-shopid, patron: '.+', documentada: false}
+    - {nombre: x-shopify-stage, patron: '.+', documentada: false}
+url_politica: https://www.shopify.com/legal/terms
+fecha_verificacion: 2026-12-10
+estado_verificacion: parcial  # «Testing against live merchants is prohibited» solo por buscador
+pruebas_activas: prohibidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: nadie; no hay política de pruebas para comerciantes
+condiciones:
+  - Solo pasivo. El bug bounty solo acepta tiendas de prueba propias.
+  - ToS §1.8 (ingeniería inversa) y §1.9 (robots, spiders, scrapers u otros medios automatizados).
+notas: Bug bounty https://www.shopify.com/bugbounty/faq; ToS del 2026-10-20.

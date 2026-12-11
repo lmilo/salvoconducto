@@ -1,0 +1,228 @@
+{#-
+  Autorización para pruebas de seguridad (Colombia, español).
+  Variables: a (Autorizacion), tecnicas (dict id -> Tecnica), hash_documento (str, SHA-256 del
+  documento canónico). Bloques de PLAN §1.3. Redacción en tercera persona («EL CLIENTE»,
+  «EL AUDITOR»), como un contrato.
+-#}
+{%- macro lista_tecnicas(ids, abre_apagadas) -%}
+{%- for tid in ids %}
+{%- if tid.endswith('.*') %}
+{%- for k, t in tecnicas|dictsort if k.startswith(tid[:-1]) and (abre_apagadas or t.estado_defecto != 'A') %}
+- `{{ k }}`: {{ t.nombre.es }} (nivel {{ t.nivel }}, riesgo {{ t.riesgo }})
+{%- endfor %}
+{%- elif tid in tecnicas %}
+- `{{ tid }}`: {{ tecnicas[tid].nombre.es }} (nivel {{ tecnicas[tid].nivel }}, riesgo {{ tecnicas[tid].riesgo }})
+{%- else %}
+- `{{ tid }}`: **no existe en el catálogo; no autoriza nada**
+{%- endif %}
+{%- endfor %}
+{%- endmacro -%}
+{%- set cliente = a.partes.cliente -%}
+{%- set auditor = a.partes.auditor -%}
+{%- set canales = {'telefono': 'teléfono', 'correo': 'correo', 'whatsapp': 'WhatsApp', 'otro': 'otro'} -%}
+> **AVISO.** Plantilla: debe revisarla un abogado antes de usarla en un caso real; no es asesoría legal.
+
+# Autorización para pruebas de seguridad informática
+
+**Identificador:** `{{ a.id }}` · **Versión del formato:** {{ a.version }} · **Jurisdicciones:** {{ a.jurisdicciones|join(', ') }}
+
+**Huella del documento canónico (SHA-256):** `{{ hash_documento }}`
+
+Este documento es la versión legible de `autorizacion.yml`. Si los dos no coinciden, ninguna prueba está autorizada hasta que las partes firmen una versión que coincida.
+
+## 1. Partes
+
+**EL CLIENTE:** {{ cliente.razon_social }}, identificación tributaria {{ cliente.id_tributario }}, país {{ cliente.pais }}{% if cliente.domicilio %}, domicilio {{ cliente.domicilio }}{% endif %}{% if cliente.correo %}, correo {{ cliente.correo }}{% endif %}.
+
+**EL AUDITOR:** {{ auditor.razon_social }}, identificación tributaria {{ auditor.id_tributario }}, país {{ auditor.pais }}{% if auditor.domicilio %}, domicilio {{ auditor.domicilio }}{% endif %}{% if auditor.correo %}, correo {{ auditor.correo }}{% endif %}.
+
+## 2. Firmante y facultad
+
+Firma por EL CLIENTE **{{ a.firmante.nombre }}**, documento {{ a.firmante.documento }}, cargo {{ a.firmante.cargo }}, en calidad de **{{ 'representante legal' if a.firmante.facultad == 'representante_legal' else 'apoderado' }}**.
+
+{% if a.firmante.facultad == 'representante_legal' -%}
+La facultad consta en el certificado de existencia y representación legal{% if a.firmante.certificado %} número {{ a.firmante.certificado.numero }}, expedido por {{ a.firmante.certificado.entidad }} el {{ a.firmante.certificado.fecha_expedicion.isoformat() }}{% else %} **(falta el número y la fecha del certificado)**{% endif %}, conforme al art. 117 del Código de Comercio.
+{%- else -%}
+La facultad consta en el poder anexo{% if a.firmante.poder_anexo %} `{{ a.firmante.poder_anexo }}`{% else %} **(falta el poder anexo)**{% endif %}, que EL AUDITOR pudo exigir y revisar conforme al art. 837 del Código de Comercio.
+{%- endif %}
+
+{% if a.firmante.limite_cuantia -%}
+Los estatutos inscritos limitan la facultad del firmante así: {{ a.firmante.limite_cuantia }}. Si el valor del encargo supera ese límite, se anexa el acta del órgano social que lo autoriza (art. 196 del Código de Comercio).
+{%- else -%}
+El firmante declara que los estatutos inscritos no limitan su facultad para celebrar este acto o que el valor del encargo está dentro de esos límites (art. 196 del Código de Comercio).
+{%- endif %}
+
+## 3. Titularidad de los activos y activos de terceros
+
+EL CLIENTE declara que es titular de cada activo incluido en el alcance, o que tiene la facultad de autorizar las pruebas sobre él, y que quien firma tiene derecho a decidir sobre el tipo de acceso que aquí se autoriza.
+
+Cuando un activo está alojado o servido por un tercero (nube, CDN, hosting, plataforma o SaaS), esta autorización **no cubre la infraestructura de ese tercero ni a sus otros clientes**. Las pruebas sobre ese activo quedan sujetas a la política de pruebas del proveedor. EL AUDITOR excluirá del plan, aunque figuren aquí, las técnicas que esa política prohíba, y no ejecutará las que exijan una aprobación del proveedor que no esté anexa.
+
+{% if a.aprobaciones_proveedor -%}
+Aprobaciones de proveedores anexas:
+{% for ap in a.aprobaciones_proveedor -%}
+- {{ ap.proveedor }}: referencia {{ ap.referencia }}{% if ap.archivo %} (archivo `{{ ap.archivo }}`){% endif %}
+{%- endfor %}
+{%- else -%}
+No hay aprobaciones de proveedores anexas.
+{%- endif %}
+
+## 4. Alcance
+
+### 4.1 Activos incluidos
+
+| Host | Rutas | Puertos | Entorno | Notas |
+|---|---|---|---|---|
+{% for act in a.alcance.incluidos -%}
+| `{{ act.host }}` | {{ act.rutas|join(', ') }} | {{ act.puertos|join(', ') }} | {{ act.entorno }} | {{ act.notas or '' }} |
+{% endfor %}
+Solo están autorizadas las áreas listadas. Cualquier host, ruta, cuenta o servicio que no figure aquí está **fuera del alcance**, aunque se descubra durante la prueba o se llegue a él por una redirección.
+
+### 4.2 Exclusiones expresas
+
+{% if a.alcance.excluidos -%}
+{% for ex in a.alcance.excluidos -%}
+- `{{ ex }}`
+{% endfor -%}
+{%- else -%}
+No hay exclusiones adicionales a lo que queda fuera por no estar listado.
+{%- endif %}
+
+### 4.3 Direcciones IP dedicadas
+
+{% if a.alcance.ip_dedicada -%}
+EL CLIENTE confirma que estos hosts responden desde direcciones IP que no comparte con terceros: {% for h in a.alcance.ip_dedicada %}`{{ h }}`{{ ', ' if not loop.last }}{% endfor %}. En los demás, ninguna técnica que trabaje a nivel de IP (puertos, TLS, DNS activo) se ejecutará.
+{%- else -%}
+EL CLIENTE no confirma ninguna IP dedicada. Ninguna técnica que trabaje a nivel de IP (puertos, TLS, DNS activo) se ejecutará.
+{%- endif %}
+
+## 5. Técnicas
+
+### 5.1 Técnicas permitidas
+
+{{ lista_tecnicas(a.tecnicas.permitidas, false)|trim }}
+
+Un prefijo terminado en `.*` no habilita las técnicas que el catálogo marca como apagadas por defecto: esas solo quedan permitidas si se nombran una por una.
+
+### 5.2 Técnicas prohibidas
+
+{% if a.tecnicas.prohibidas -%}
+{{ lista_tecnicas(a.tecnicas.prohibidas, true)|trim }}
+{%- else -%}
+No hay prohibiciones expresas adicionales. Toda técnica no listada en 5.1 está prohibida.
+{%- endif %}
+
+Toda técnica que no figure en 5.1 está prohibida. EL AUDITOR no verificará contra su servicio de origen ninguna credencial o secreto que encuentre: lo reportará a EL CLIENTE.
+
+{% if a.cuentas_prueba -%}
+### 5.3 Cuentas de prueba
+
+| Rol | Host |
+|---|---|
+{% for c in a.cuentas_prueba -%}
+| {{ c.rol }} | `{{ c.host }}` |
+{% endfor %}
+Las credenciales se entregan por un canal separado y no se escriben en este documento. EL AUDITOR no usará ninguna otra cuenta.
+{% endif %}
+{%- if a.destinatarios_aprobados %}
+### 5.4 Destinatarios aprobados para ingeniería social
+
+{% for d in a.destinatarios_aprobados -%}
+- {{ d }}
+{% endfor %}
+
+Ningún otro destinatario puede recibir mensajes de prueba.
+{% endif %}
+{%- if a.respaldo_previo %}
+### 5.5 Respaldo previo
+
+{{ a.respaldo_previo }}
+{% endif %}
+{%- if a.consentimiento_suplantado %}
+### 5.6 Consentimiento de la persona suplantada
+
+{{ a.consentimiento_suplantado }}
+{% endif %}
+
+## 6. Calendario, horario y ritmo
+
+- **Vigencia:** desde {{ a.calendario.desde.isoformat() }} hasta {{ a.calendario.hasta.isoformat() }} ({{ a.calendario.zona_horaria }}).
+- **Horario:** {% if a.calendario.horario %}{% for f in a.calendario.horario %}{{ f.dias|join(', ') }} de {{ f.desde.strftime('%H:%M') }} a {{ f.hasta.strftime('%H:%M') }}{{ '; ' if not loop.last }}{% endfor %}{% else %}todo el día, dentro de la vigencia{% endif %}.
+- **Ritmo máximo:** {{ a.calendario.ritmo_max_rps }} peticiones por segundo, con {{ a.calendario.concurrencia_max }} conexiones concurrentes como máximo.
+
+Al vencer la vigencia o cerrarse la franja horaria, la herramienta corta el tráfico de forma automática. Permanecer en un sistema fuera de este calendario no está autorizado.
+
+## 7. Contactos de emergencia y procedimiento de parada
+
+{% for c in a.contactos.emergencia -%}
+- {{ c.nombre }} ({{ canales[c.canal] }}): {{ c.valor }}
+{% endfor %}
+
+**Procedimiento de parada:** {{ a.contactos.procedimiento_parada }}
+
+EL AUDITOR detendrá toda prueba en cuanto reciba una orden de parada por cualquiera de estos canales, sin necesidad de justificación.
+
+## 8. Revocación
+
+EL CLIENTE puede revocar esta autorización en cualquier momento, total o parcialmente, por cualquiera de los canales de la sección 7 o retirando la prueba técnica de control de la sección 11. La revocación surte efecto desde que se recibe. Todo acceso posterior a la revocación queda **sin autorización**. EL AUDITOR confirmará por escrito la hora en que detuvo las pruebas.
+
+## 9. Manejo de datos y confidencialidad
+
+- **Contrato de transmisión de datos personales:** {{ 'anexo a este documento' if a.datos.contrato_transmision else '**no anexo**: EL AUDITOR no tratará datos personales y detendrá la técnica que los exponga' }}.
+- **País de almacenamiento de la evidencia:** {{ a.datos.pais_almacenamiento }}.
+- **Retención de la bitácora:** {{ a.datos.retencion_bitacora_dias }} días, enmascarada y sin datos personales.
+- **Evidencia:** mínima, enmascarada antes de escribirse a disco y cifrada en reposo. {{ 'Se borra al cierre del encargo destruyendo la llave de cifrado.' if a.datos.borrado_evidencia_al_cierre else 'Su borrado se pacta por separado.' }}
+- **Incidentes de seguridad:** {{ a.datos.reporte_incidentes }}. Si durante la prueba se encuentran señales de un incidente real previo, EL AUDITOR avisará de inmediato a EL CLIENTE, que como Responsable tiene 15 días hábiles para reportarlo a la Superintendencia de Industria y Comercio.
+- **Entrega del reporte:** {{ a.datos.entrega_reporte }}.
+
+EL AUDITOR guardará reserva sobre la información de EL CLIENTE aun después de terminado el encargo, no la publicará y no la usará para fines propios.
+
+## 10. Firma electrónica pactada y bitácora
+
+Las partes acuerdan el siguiente mecanismo de firma electrónica para la bitácora de las pruebas:
+
+1. Cada acción queda en una bitácora encadenada por hash y firmada con la llave pública **{{ a.firma_pactada.algoritmo }}** de EL AUDITOR: `{{ a.firma_pactada.llave_publica }}`.
+2. La integridad se demuestra con la cadena de hash y con sellos de tiempo de terceros (RFC 3161).
+3. EL CLIENTE recibirá al cierre de cada sesión el hash final de la bitácora.
+4. La bitácora se entrega en su formato original, con un verificador, conforme al art. 247 del Código General del Proceso.
+
+Las partes reconocen este mecanismo como confiable y apropiado para el propósito de este encargo (Ley 527 de 1999, art. 7) y acuerdan que, salvo prueba en contrario, cumple los requisitos de firma electrónica en los términos del art. 7 del Decreto 2364 de 2012, compilado en el Decreto 1074 de 2015.
+
+## 11. Prueba técnica de control
+
+Antes de cualquier prueba activa, EL CLIENTE publicará en cada dominio registrable del alcance uno de estos dos elementos:
+
+- un registro TXT en `_salvoconducto.<dominio>`; o
+- el archivo `https://<host>/.well-known/salvoconducto.txt`.
+
+El valor lo entrega la herramienta y tiene la forma `sc1-{{ a.id }}-<hash corto>-<nonce>`, donde el hash corto se deriva de la huella de este documento (`{{ hash_documento }}`). Si el alcance o las técnicas cambian, cambia la huella y el valor debe publicarse de nuevo. La herramienta verifica el valor antes de cada corrida activa y se detiene si no lo encuentra. Un subdominio cuyo CNAME apunta a un tercero no queda cubierto por la prueba del dominio principal.
+
+## 12. Revisión de abogado
+
+{% set alto = [] -%}
+{% for tid in a.tecnicas.permitidas if tid in tecnicas and tecnicas[tid].riesgo in ['alto', 'bloqueado'] -%}
+{% set _ = alto.append(tid) -%}
+{% endfor -%}
+{% if a.revision_abogado -%}
+Las partes declaran que un abogado revisó este documento antes de la firma.
+{%- else -%}
+No consta revisión de abogado.{% if alto %} Por eso **no se ejecutarán** estas técnicas de riesgo alto aunque figuren en 5.1: {% for tid in alto %}`{{ tid }}`{{ ', ' if not loop.last }}{% endfor %}.{% endif %}
+{%- endif %}
+
+## 13. Firmas
+
+| | EL CLIENTE | EL AUDITOR |
+|---|---|---|
+| Nombre | {{ a.firmante.nombre }} | |
+| Cargo | {{ a.firmante.cargo }} | |
+| Firma | | |
+| Fecha | | |
+
+---
+
+**Notas para el abogado que revise esta plantilla** (se eliminan antes de firmar):
+
+- El art. 269C del Código Penal (interceptación) solo exceptúa la orden judicial previa; no hay jurisprudencia de que el consentimiento del titular baste.
+- El texto del Decreto 1074 de 2015 se leyó en una compilación al 31 de julio de 2019; no se verificaron cambios posteriores.
+- El plazo de 15 días hábiles sale de un concepto de la SIC que no cita el numeral de la Circular Única.
+- Que el certificado de existencia y representación tenga menos de 30 días es práctica de mercado, no requisito legal.

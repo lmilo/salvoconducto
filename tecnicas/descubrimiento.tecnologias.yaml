@@ -1,0 +1,23 @@
+id: descubrimiento.tecnologias
+nombre:
+  es: Detección de tecnologías y WAF
+  en: Technology and WAF detection
+nivel: 2
+estado_defecto: C
+riesgo: bajo
+descripcion:
+  es: >-
+    Identifica tecnologías con huellas locales y el WAF con wafw00f, que manda algunas
+    peticiones con apariencia maliciosa. No usa servicios de terceros que visiten el sitio.
+  en: >-
+    Identifies technologies with local fingerprints and the WAF with wafw00f, which sends a
+    few malicious-looking requests. It uses no third-party service that visits the site.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria]
+normas:
+  CO: [co-cp-269a]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

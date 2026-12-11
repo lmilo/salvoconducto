@@ -1,0 +1,90 @@
+{#-
+  Personal data transmission annex (Colombian Decree 1074 of 2015, art. 2.2.2.25.5.2;
+  formerly art. 25 of Decree 1377 of 2013). Variables: a (Autorizacion), tecnicas,
+  hash_documento. The client is the controller and the auditor the processor.
+-#}
+{%- set cliente = a.partes.cliente -%}
+{%- set auditor = a.partes.auditor -%}
+> **NOTICE.** Template: a lawyer must review it before it is used in a real case; this is not legal advice.
+
+# Annex: personal data transmission agreement
+
+**Authorisation this annex belongs to:** `{{ a.id }}` · **Fingerprint of the canonical document (SHA-256):** `{{ hash_documento }}`
+
+This is a translation of an agreement governed by Colombian law; in case of discrepancy, the Spanish version prevails.
+
+## 1. Parties and roles
+
+- **Data controller (Responsable):** {{ cliente.razon_social }}, tax ID {{ cliente.id_tributario }} (THE CONTROLLER), which decides on the databases and their processing.
+- **Data processor (Encargado):** {{ auditor.razon_social }}, tax ID {{ auditor.id_tributario }} (THE PROCESSOR), which processes personal data on behalf of THE CONTROLLER.
+
+The roles follow the definitions in art. 3 of Law 1581 of 2012.
+
+## 2. Scope of processing
+
+THE PROCESSOR will only process personal data it accesses incidentally while running the security tests authorised in `{{ a.id }}`, on the in-scope assets and between {{ a.calendario.desde.isoformat() }} and {{ a.calendario.hasta.isoformat() }}. It will not target personal data and will keep only the minimum evidence needed to prove a finding.
+
+## 3. Activities THE PROCESSOR carries out on behalf of THE CONTROLLER
+
+1. Record, masked, the minimum personal data that proves a finding.
+2. Store that evidence encrypted at rest, in {{ a.datos.pais_almacenamiento }}.
+3. Include only masked references in the report, never the full data.
+4. Delete the evidence at the close of the engagement{{ ' by destroying the encryption key' if a.datos.borrado_evidencia_al_cierre else ', as the parties agree separately' }}.
+
+No other activity involving personal data is authorised.
+
+## 4. Purpose and processing policy
+
+THE PROCESSOR will process the data only to verify the security of THE CONTROLLER's systems, will apply THE CONTROLLER's data processing policy and will respect the purpose authorised by the data subjects. It will not use the data for its own purposes; if it did, it would no longer be acting on behalf of THE CONTROLLER.
+
+## 5. Obligations of THE PROCESSOR
+
+THE PROCESSOR undertakes to:
+
+1. Process the data in accordance with the principles in art. 4 of Law 1581 of 2012.
+2. Safeguard the security of the databases and the evidence, with technical, human and administrative measures that prevent alteration, loss, consultation, use or unauthorised or fraudulent access (art. 4 g and art. 18 b).
+3. Keep the processing of personal data confidential, even after the relationship ends (art. 4 h).
+4. Give access to the information only to people entitled to it (art. 18 j), and never make it available on the internet or in public repositories, tickets or services (art. 4 f).
+5. Keep an internal manual of policies and procedures (art. 18 f) and follow the instructions of the Superintendence of Industry and Commerce (art. 18 l).
+6. Inform THE CONTROLLER without delay of any breach of security codes or risk in handling the information it detects, including signs of a prior incident found during testing.
+
+## 6. Obligations of THE CONTROLLER
+
+THE CONTROLLER will require THE PROCESSOR to respect the security and privacy conditions of the information (art. 17 i) and will inform it of its processing policy.
+
+## 7. Incident reporting to the SIC
+
+Breaches of security codes are reported to the Superintendence of Industry and Commerce within 15 business days of their detection. The parties agree: {{ a.datos.reporte_incidentes }}.
+
+## 8. International transmission
+
+{% if a.datos.pais_almacenamiento|lower in ['co', 'colombia'] -%}
+Evidence is stored in Colombia; there is no international transmission.
+{%- else -%}
+Evidence is stored in {{ a.datos.pais_almacenamiento }}. The parties state that this agreement meets the terms of art. 2.2.2.25.5.2 of Decree 1074 of 2015, so the transmission does not require informing the data subject or obtaining their consent (art. 2.2.2.25.5.1). The parties may also adopt the controller-to-processor model clauses of SIC External Circular 003 of 2025, whose use is optional.
+{%- endif %}
+
+## 9. Retention and return
+
+- Evidence is kept only for the duration of the engagement.
+- The testing log is kept for {{ a.datos.retencion_bitacora_dias }} days, masked and without personal data.
+- The report is delivered as follows: {{ a.datos.entrega_reporte }}.
+
+At the end, THE PROCESSOR will confirm in writing that the evidence was deleted.
+
+## 10. Signatures
+
+| | THE CONTROLLER | THE PROCESSOR |
+|---|---|---|
+| Name | {{ a.firmante.nombre }} | |
+| Signature | | |
+| Date | | |
+
+---
+
+**Notes for the reviewing lawyer** (remove before signing):
+
+- Decree 1074 of 2015 was read in a compilation dated 31 July 2019; later changes were not verified.
+- Treating the auditor as processor rather than controller is an interpretation.
+- The list of countries with an adequate level of protection (SIC Single Circular, Title V, no. 3.1) was not verified.
+- The section of the SIC Single Circular that sets the 15 business days was not verified.

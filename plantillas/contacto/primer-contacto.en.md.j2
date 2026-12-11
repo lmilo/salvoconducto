@@ -1,0 +1,30 @@
+{#-
+  First contact with an offer (legal §7.4). Variables:
+    negocio (str), remitente (str: name and contact details),
+    observaciones (list of {que, fuente}: what kind of thing was seen and which passive source
+    showed it, with no exploitable detail), canal (str: how it reaches them, e.g. "the contact
+    in your security.txt").
+  Rules: passive observations only; the offer is kept apart from any notice of a flaw; no
+  deadlines, payment for details, mentions of publishing, customers or authorities, or
+  third-party data; always the way out. The tool sends nothing: the user sends it by hand and
+  a copy goes to the log. The linter has the last word.
+-#}
+**Subject:** Public observations about the security of {{ negocio }}'s website
+
+Hello {{ negocio }} team,
+
+We are writing to you through {{ canal }}. We review the security of websites and web applications, and while looking at public information about {{ negocio }} we noticed a few things you may want to check:
+
+{% for o in observaciones -%}
+- {{ o.que }} (source: {{ o.fuente }})
+{% endfor %}
+
+All of this comes from public sources or from what any visitor to the site receives. We have not run any active test on your systems and will not do so without your written authorisation.
+
+If you are interested in a security audit, with the scope, dates and conditions agreed in writing, we would be glad to explain how we work.
+
+If you are not interested, we will not write again.
+
+Kind regards,
+
+{{ remitente }}

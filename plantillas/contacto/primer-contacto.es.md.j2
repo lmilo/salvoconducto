@@ -1,0 +1,31 @@
+{#-
+  Primer contacto con oferta (legal §7.4). Variables:
+    negocio (str), remitente (str: nombre y forma de contacto),
+    observaciones (lista de {que, fuente}: tipo de cosa observada y de qué fuente pasiva salió,
+    sin detalles explotables), canal (str: por dónde les llega, p. ej. «el contacto de su
+    security.txt»).
+  Reglas: solo observaciones pasivas; la oferta va separada de cualquier aviso de una falla;
+  sin plazos, pagos por detalles, menciones a publicar, a clientes o a autoridades, ni datos
+  de terceros; siempre la salida. Trato: «ustedes» (la empresa), nunca segunda persona
+  singular. La herramienta no envía nada: el usuario lo manda a mano y se guarda copia en la
+  bitácora. El linter tiene la última palabra.
+-#}
+**Asunto:** Observaciones públicas sobre la seguridad del sitio de {{ negocio }}
+
+Hola, equipo de {{ negocio }}:
+
+Les escribimos por {{ canal }}. Nos dedicamos a revisar la seguridad de sitios y aplicaciones web, y al mirar información pública sobre {{ negocio }} notamos algunas cosas que quizá quieran revisar:
+
+{% for o in observaciones -%}
+- {{ o.que }} (fuente: {{ o.fuente }})
+{% endfor %}
+
+Todo esto sale de fuentes públicas o de lo que recibe cualquier visitante del sitio. No hemos hecho ninguna prueba activa sobre sus sistemas y no la haremos sin una autorización escrita de ustedes.
+
+Si les interesa una auditoría de seguridad, con el alcance, las fechas y las condiciones acordadas por escrito, con gusto les contamos cómo trabajamos.
+
+Si no les interesa, no volveremos a escribirles.
+
+Saludos,
+
+{{ remitente }}

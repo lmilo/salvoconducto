@@ -1,0 +1,228 @@
+{#-
+  Security testing authorisation (Colombia, English).
+  Variables: a (Autorizacion), tecnicas (dict id -> Tecnica), hash_documento (str, SHA-256 of
+  the canonical document). Same blocks as the Spanish version (PLAN §1.3).
+-#}
+{%- macro lista_tecnicas(ids, abre_apagadas) -%}
+{%- for tid in ids %}
+{%- if tid.endswith('.*') %}
+{%- for k, t in tecnicas|dictsort if k.startswith(tid[:-1]) and (abre_apagadas or t.estado_defecto != 'A') %}
+- `{{ k }}`: {{ t.nombre.en }} (level {{ t.nivel }}, risk {{ t.riesgo }})
+{%- endfor %}
+{%- elif tid in tecnicas %}
+- `{{ tid }}`: {{ tecnicas[tid].nombre.en }} (level {{ tecnicas[tid].nivel }}, risk {{ tecnicas[tid].riesgo }})
+{%- else %}
+- `{{ tid }}`: **not in the catalogue; authorises nothing**
+{%- endif %}
+{%- endfor %}
+{%- endmacro -%}
+{%- set cliente = a.partes.cliente -%}
+{%- set auditor = a.partes.auditor -%}
+{%- set canales = {'telefono': 'phone', 'correo': 'email', 'whatsapp': 'WhatsApp', 'otro': 'other'} -%}
+> **NOTICE.** Template: a lawyer must review it before it is used in a real case; this is not legal advice.
+
+# Authorisation for information security testing
+
+**Identifier:** `{{ a.id }}` · **Format version:** {{ a.version }} · **Jurisdictions:** {{ a.jurisdicciones|join(', ') }}
+
+**Fingerprint of the canonical document (SHA-256):** `{{ hash_documento }}`
+
+This document is the readable version of `autorizacion.yml`. If the two do not match, no testing is authorised until the parties sign a matching version. This is a translation of a contract governed by Colombian law; in case of discrepancy, the Spanish version prevails.
+
+## 1. Parties
+
+**THE CLIENT:** {{ cliente.razon_social }}, tax ID {{ cliente.id_tributario }}, country {{ cliente.pais }}{% if cliente.domicilio %}, address {{ cliente.domicilio }}{% endif %}{% if cliente.correo %}, email {{ cliente.correo }}{% endif %}.
+
+**THE AUDITOR:** {{ auditor.razon_social }}, tax ID {{ auditor.id_tributario }}, country {{ auditor.pais }}{% if auditor.domicilio %}, address {{ auditor.domicilio }}{% endif %}{% if auditor.correo %}, email {{ auditor.correo }}{% endif %}.
+
+## 2. Signatory and authority
+
+Signing for THE CLIENT: **{{ a.firmante.nombre }}**, ID {{ a.firmante.documento }}, position {{ a.firmante.cargo }}, acting as **{{ 'legal representative' if a.firmante.facultad == 'representante_legal' else 'attorney-in-fact' }}**.
+
+{% if a.firmante.facultad == 'representante_legal' -%}
+The authority is shown in the certificate of existence and legal representation{% if a.firmante.certificado %} no. {{ a.firmante.certificado.numero }}, issued by {{ a.firmante.certificado.entidad }} on {{ a.firmante.certificado.fecha_expedicion.isoformat() }}{% else %} **(certificate number and date missing)**{% endif %}, under art. 117 of the Colombian Commercial Code.
+{%- else -%}
+The authority is shown in the annexed power of attorney{% if a.firmante.poder_anexo %} `{{ a.firmante.poder_anexo }}`{% else %} **(power of attorney missing)**{% endif %}, which THE AUDITOR was entitled to request and review under art. 837 of the Colombian Commercial Code.
+{%- endif %}
+
+{% if a.firmante.limite_cuantia -%}
+The registered by-laws limit the signatory's authority as follows: {{ a.firmante.limite_cuantia }}. If the value of the engagement exceeds that limit, the minutes of the corporate body that approves it are annexed (art. 196 of the Commercial Code).
+{%- else -%}
+The signatory states that the registered by-laws do not limit their authority to enter into this agreement, or that the value of the engagement is within those limits (art. 196 of the Commercial Code).
+{%- endif %}
+
+## 3. Ownership of assets and third-party assets
+
+THE CLIENT states that it owns each asset included in the scope, or is entitled to authorise testing on it, and that the signatory is entitled to decide on the kind of access authorised here.
+
+When an asset is hosted or served by a third party (cloud, CDN, hosting, platform or SaaS), this authorisation **does not cover that third party's infrastructure or its other customers**. Testing of that asset is subject to the provider's testing policy. THE AUDITOR will remove from the plan, even if listed here, any technique that policy prohibits, and will not run any technique that requires a provider approval that is not annexed.
+
+{% if a.aprobaciones_proveedor -%}
+Annexed provider approvals:
+{% for ap in a.aprobaciones_proveedor -%}
+- {{ ap.proveedor }}: reference {{ ap.referencia }}{% if ap.archivo %} (file `{{ ap.archivo }}`){% endif %}
+{%- endfor %}
+{%- else -%}
+No provider approvals are annexed.
+{%- endif %}
+
+## 4. Scope
+
+### 4.1 Included assets
+
+| Host | Paths | Ports | Environment | Notes |
+|---|---|---|---|---|
+{% for act in a.alcance.incluidos -%}
+| `{{ act.host }}` | {{ act.rutas|join(', ') }} | {{ act.puertos|join(', ') }} | {{ act.entorno }} | {{ act.notas or '' }} |
+{% endfor %}
+Only the listed areas are authorised. Any host, path, account or service not listed here is **out of scope**, even if it is discovered during testing or reached through a redirect.
+
+### 4.2 Express exclusions
+
+{% if a.alcance.excluidos -%}
+{% for ex in a.alcance.excluidos -%}
+- `{{ ex }}`
+{% endfor -%}
+{%- else -%}
+No exclusions beyond everything that is out of scope by not being listed.
+{%- endif %}
+
+### 4.3 Dedicated IP addresses
+
+{% if a.alcance.ip_dedicada -%}
+THE CLIENT confirms that these hosts answer from IP addresses not shared with third parties: {% for h in a.alcance.ip_dedicada %}`{{ h }}`{{ ', ' if not loop.last }}{% endfor %}. On all other hosts, no IP-level technique (ports, TLS, active DNS) will run.
+{%- else -%}
+THE CLIENT confirms no dedicated IP. No IP-level technique (ports, TLS, active DNS) will run.
+{%- endif %}
+
+## 5. Techniques
+
+### 5.1 Permitted techniques
+
+{{ lista_tecnicas(a.tecnicas.permitidas, false)|trim }}
+
+A prefix ending in `.*` does not enable techniques the catalogue marks as off by default: those are permitted only if named one by one.
+
+### 5.2 Prohibited techniques
+
+{% if a.tecnicas.prohibidas -%}
+{{ lista_tecnicas(a.tecnicas.prohibidas, true)|trim }}
+{%- else -%}
+No additional express prohibitions. Any technique not listed in 5.1 is prohibited.
+{%- endif %}
+
+Any technique not listed in 5.1 is prohibited. THE AUDITOR will not test any credential or secret it finds against its originating service: it will report it to THE CLIENT.
+
+{% if a.cuentas_prueba -%}
+### 5.3 Test accounts
+
+| Role | Host |
+|---|---|
+{% for c in a.cuentas_prueba -%}
+| {{ c.rol }} | `{{ c.host }}` |
+{% endfor %}
+Credentials are delivered through a separate channel and are not written in this document. THE AUDITOR will use no other account.
+{% endif %}
+{%- if a.destinatarios_aprobados %}
+### 5.4 Approved recipients for social engineering
+
+{% for d in a.destinatarios_aprobados -%}
+- {{ d }}
+{% endfor %}
+
+No other recipient may receive test messages.
+{% endif %}
+{%- if a.respaldo_previo %}
+### 5.5 Prior backup
+
+{{ a.respaldo_previo }}
+{% endif %}
+{%- if a.consentimiento_suplantado %}
+### 5.6 Consent of the impersonated person
+
+{{ a.consentimiento_suplantado }}
+{% endif %}
+
+## 6. Schedule, hours and rate
+
+- **Validity:** from {{ a.calendario.desde.isoformat() }} to {{ a.calendario.hasta.isoformat() }} ({{ a.calendario.zona_horaria }}).
+- **Hours:** {% if a.calendario.horario %}{% for f in a.calendario.horario %}{{ f.dias|join(', ') }} from {{ f.desde.strftime('%H:%M') }} to {{ f.hasta.strftime('%H:%M') }}{{ '; ' if not loop.last }}{% endfor %}{% else %}all day, within the validity period{% endif %}.
+- **Maximum rate:** {{ a.calendario.ritmo_max_rps }} requests per second, with at most {{ a.calendario.concurrencia_max }} concurrent connections.
+
+When the validity period ends or the time window closes, the tool cuts traffic automatically. Remaining in a system outside this schedule is not authorised.
+
+## 7. Emergency contacts and stop procedure
+
+{% for c in a.contactos.emergencia -%}
+- {{ c.nombre }} ({{ canales[c.canal] }}): {{ c.valor }}
+{% endfor %}
+
+**Stop procedure:** {{ a.contactos.procedimiento_parada }}
+
+THE AUDITOR will stop all testing as soon as it receives a stop order through any of these channels, with no justification required.
+
+## 8. Revocation
+
+THE CLIENT may revoke this authorisation at any time, in whole or in part, through any channel in section 7 or by removing the technical proof of control in section 11. Revocation takes effect on receipt. Any access after revocation is **unauthorised**. THE AUDITOR will confirm in writing the time at which it stopped testing.
+
+## 9. Data handling and confidentiality
+
+- **Personal data transmission agreement:** {{ 'annexed to this document' if a.datos.contrato_transmision else '**not annexed**: THE AUDITOR will not process personal data and will stop any technique that exposes it' }}.
+- **Evidence storage country:** {{ a.datos.pais_almacenamiento }}.
+- **Log retention:** {{ a.datos.retencion_bitacora_dias }} days, masked and without personal data.
+- **Evidence:** minimal, masked before it is written to disk and encrypted at rest. {{ 'Deleted at the close of the engagement by destroying the encryption key.' if a.datos.borrado_evidencia_al_cierre else 'Its deletion is agreed separately.' }}
+- **Security incidents:** {{ a.datos.reporte_incidentes }}. If testing finds signs of a real prior incident, THE AUDITOR will notify THE CLIENT immediately; as data controller, THE CLIENT has 15 business days to report it to the Colombian Superintendence of Industry and Commerce.
+- **Report delivery:** {{ a.datos.entrega_reporte }}.
+
+THE AUDITOR will keep THE CLIENT's information confidential even after the engagement ends, will not publish it and will not use it for its own purposes.
+
+## 10. Agreed electronic signature and log
+
+The parties agree on the following electronic signature mechanism for the testing log:
+
+1. Every action is recorded in a hash-chained log signed with THE AUDITOR's **{{ a.firma_pactada.algoritmo }}** public key: `{{ a.firma_pactada.llave_publica }}`.
+2. Integrity is shown by the hash chain and by third-party time stamps (RFC 3161).
+3. THE CLIENT will receive the final log hash at the close of each session.
+4. The log is delivered in its original format, with a verifier, under art. 247 of the Colombian General Code of Procedure.
+
+The parties recognise this mechanism as reliable and appropriate for the purpose of this engagement (Law 527 of 1999, art. 7) and agree that, unless proven otherwise, it meets the requirements of an electronic signature under art. 7 of Decree 2364 of 2012, compiled in Decree 1074 of 2015.
+
+## 11. Technical proof of control
+
+Before any active testing, THE CLIENT will publish on each registrable domain in scope one of the following:
+
+- a TXT record at `_salvoconducto.<domain>`; or
+- the file `https://<host>/.well-known/salvoconducto.txt`.
+
+The value is issued by the tool and has the form `sc1-{{ a.id }}-<short hash>-<nonce>`, where the short hash is derived from this document's fingerprint (`{{ hash_documento }}`). If the scope or the techniques change, the fingerprint changes and the value must be published again. The tool checks the value before every active run and stops if it is missing. A subdomain whose CNAME points to a third party is not covered by the proof on the main domain.
+
+## 12. Lawyer review
+
+{% set alto = [] -%}
+{% for tid in a.tecnicas.permitidas if tid in tecnicas and tecnicas[tid].riesgo in ['alto', 'bloqueado'] -%}
+{% set _ = alto.append(tid) -%}
+{% endfor -%}
+{% if a.revision_abogado -%}
+The parties state that a lawyer reviewed this document before signature.
+{%- else -%}
+No lawyer review is recorded.{% if alto %} Therefore these high-risk techniques **will not run** even if listed in 5.1: {% for tid in alto %}`{{ tid }}`{{ ', ' if not loop.last }}{% endfor %}.{% endif %}
+{%- endif %}
+
+## 13. Signatures
+
+| | THE CLIENT | THE AUDITOR |
+|---|---|---|
+| Name | {{ a.firmante.nombre }} | |
+| Position | {{ a.firmante.cargo }} | |
+| Signature | | |
+| Date | | |
+
+---
+
+**Notes for the reviewing lawyer** (remove before signing):
+
+- Art. 269C of the Colombian Criminal Code (interception) only excepts a prior court order; there is no case law holding that the owner's consent is enough.
+- Decree 1074 of 2015 was read in a compilation dated 31 July 2019; later changes were not verified.
+- The 15-business-day deadline comes from an SIC opinion that does not cite the relevant section of the SIC Single Circular.
+- A certificate issued less than 30 days ago is market practice, not a legal requirement.
+- The clause giving precedence to the Spanish version is a drafting choice to confirm.

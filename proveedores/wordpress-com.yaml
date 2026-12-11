@@ -1,0 +1,16 @@
+id: wordpress-com
+nombre: WordPress.com
+categoria: constructor
+deteccion:
+  ns_sufijos: [.wordpress.com]
+url_politica: https://wordpress.com/support/security/
+fecha_verificacion: 2026-12-10
+estado_verificacion: parcial  # lo prohibido no está detallado [NV]
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: dueño del sitio
+condiciones:
+  - Permiso tácito («You are free to test whatever you wish»), sin whitelisting; la IP del auditor puede quedar bloqueada.
+  - Solo capa 7 con ritmo bajo.
+notas: La A 192.0.78.x es [NV] y no se usa para detectar.

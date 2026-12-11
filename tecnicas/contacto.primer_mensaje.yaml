@@ -1,0 +1,23 @@
+# No es una técnica contra el sistema: es el riesgo de extorsión del primer contacto
+# (legal §7). La herramienta solo redacta; el envío lo hace el usuario a mano.
+id: contacto.primer_mensaje
+nombre:
+  es: Primer contacto con el negocio
+  en: First contact with the business
+nivel: 0
+estado_defecto: P
+riesgo: bajo
+descripcion:
+  es: >-
+    Redacta el aviso gratuito o la oferta de auditoría con las plantillas y el linter de
+    legal §7.4. No envía nada ni incluye detalles explotables, plazos ni condiciones.
+  en: >-
+    Drafts the free notice or the audit offer with the templates and the linter from legal
+    §7.4. It sends nothing and includes no exploitable details, deadlines or conditions.
+protocolos: [humano]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: []
+normas:
+  CO: [co-cp-244]
+  US: [us-cfaa-1030a7, us-875d, us-doj-jm-9-48]

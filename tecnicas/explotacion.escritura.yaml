@@ -1,0 +1,23 @@
+id: explotacion.escritura
+nombre:
+  es: Escritura o borrado de datos
+  en: Writing or deleting data
+nivel: 5
+estado_defecto: A
+riesgo: medio
+descripcion:
+  es: >-
+    Escribe, cambia o borra datos para demostrar una falla, solo en las tablas o recursos
+    permitidos, con respaldo previo y plan de reversión. Preferible en staging.
+  en: >-
+    Writes, changes or deletes data to prove a flaw, only in the permitted tables or
+    resources, with a prior backup and a rollback plan. Staging is preferred.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, respaldo_previo, procedimiento_revocacion, contrato_transmision]
+normas:
+  CO: [co-cp-269d, co-dec-1074-transmision]
+  US: [us-cfaa-1030a5]
+  GB: [gb-cma-s3]
+  INT: [int-budapest-art4]

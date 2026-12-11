@@ -1,0 +1,16 @@
+id: wpvip
+nombre: WordPress VIP
+categoria: paas
+deteccion:
+  cname_sufijos: [.go-vip.net, .go-vip.co]
+url_politica: https://docs.wpvip.com/security/penetration-testing/
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: con_aprobacion
+tecnicas_prohibidas: [dos.*]  # DoS y simulaciones de DoS
+ip_compartida: true
+quien_autoriza: cliente VIP, con aprobación de VIP Support
+condiciones:
+  - Ticket a VIP Support con objetivos y metodología; VIP los valida y aprueba antes de empezar.
+  - Solo los dominios mapeados a los entornos del cliente; nunca infraestructura de VIP ni otros clientes.
+notas: Política del 2025-08-20. Las IP de VIP no se publican en la investigación [NV].

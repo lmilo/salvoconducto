@@ -1,0 +1,24 @@
+# 269D porque el escaneo activo envía cargas que pueden crear o alterar registros.
+id: vuln.dast_activo
+nombre:
+  es: DAST activo (ZAP API scan y full scan)
+  en: Active DAST (ZAP API scan and full scan)
+nivel: 4
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    ZAP envía cargas de ataque (inyecciones, XSS) a los formularios y parámetros autorizados,
+    con ritmo limitado. Puede crear registros basura; no borra datos a propósito.
+  en: >-
+    ZAP sends attack payloads (injections, XSS) to the authorised forms and parameters, rate
+    limited. It may create junk records; it does not delete data on purpose.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo, procedimiento_revocacion]
+normas:
+  CO: [co-cp-269a, co-cp-269b, co-cp-269d]
+  US: [us-cfaa-1030a2, us-cfaa-1030a5]
+  GB: [gb-cma-s1, gb-cma-s3]
+  INT: [int-budapest-art2, int-budapest-art4, int-budapest-art5]

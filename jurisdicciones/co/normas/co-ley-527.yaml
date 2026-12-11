@@ -1,0 +1,35 @@
+# Aporta el valor probatorio de la bitácora: sin ella, el respaldo del auditor sería solo
+# su palabra.
+id: co-ley-527
+jurisdiccion: CO
+tipo: comercial
+instrumento: Ley 527 de 1999 (mensajes de datos y firmas digitales), arts. 5 a 12 y 28; CGP art. 247
+titulo_oficial: Valor jurídico y probatorio de los mensajes de datos
+resumen: >-
+  Los mensajes de datos tienen efectos jurídicos y sirven como prueba; se valoran por la
+  confiabilidad con que se generaron, conservaron e identificaron a su iniciador. Una llave
+  propia no da la presunción de la firma digital certificada.
+ingrediente_autorizacion:
+  literal: null
+  tipo: ninguno
+  quien_autoriza: ninguno
+pena: null
+tecnicas: []
+la_autorizacion_debe_nombrar: []
+riesgo_residual: bajo
+notas_riesgo: >-
+  La bitácora se entrega en su formato original (CGP art. 247), no solo impresa. Los sellos
+  de FreeTSA y Sectigo valen como indicio; el estampado de una entidad acreditada por ONAC
+  sería la opción de pago [NV: proveedores y precios].
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0527_1999.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    Cada acción de {tecnica} sobre {activo} queda en la bitácora de {autorizacion_id} como
+    mensaje de datos (Ley 527). Vence {vence}.
+  en: >-
+    Every {tecnica} action against {activo} is logged in the {autorizacion_id} log as a data
+    message (Colombian Law 527). Expires {vence}.

@@ -1,0 +1,23 @@
+id: vuln.api_lectura
+nombre:
+  es: Pruebas de API de solo lectura
+  en: Read-only API testing
+nivel: 3
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    Corre Schemathesis contra la especificación de la API filtrado a GET. Schemathesis v4
+    es destructivo por defecto, así que nunca envía POST, PUT, PATCH ni DELETE aquí.
+  en: >-
+    Runs Schemathesis against the API specification filtered to GET. Schemathesis v4 is
+    destructive by default, so here it never sends POST, PUT, PATCH or DELETE.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+normas:
+  CO: [co-cp-269a, co-cp-269b]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

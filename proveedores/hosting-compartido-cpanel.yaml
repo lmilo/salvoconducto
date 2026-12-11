@@ -1,0 +1,20 @@
+# Categoría genérica: cPanel es software y no tiene política; manda el AUP de cada host.
+id: hosting-compartido-cpanel
+nombre: Hosting compartido (cPanel)
+categoria: hosting_compartido
+deteccion:
+  ns_sufijos: [.bluehost.com]  # NS del hosting [NV]; server Apache/LiteSpeed no es concluyente
+url_politica: https://bluehost.com/terms/acceptable-use-policy
+fecha_verificacion: 2026-12-10
+estado_verificacion: parcial  # Namecheap respondió 403 y cPanel no tiene política [NV]
+pruebas_activas: prohibidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: nadie sin permiso escrito del hosting
+condiciones:
+  - >-
+    Solo pasivo. Bluehost (2025-09-05) prohíbe «Accessing another network without permission,
+    including to probe or scan for vulnerabilities», el DoS y «Interfering with the operation
+    of the Services».
+  - Cientos de sitios comparten la IP, así que cualquier prueba a nivel de IP toca a terceros.
+notas: GoDaddy https://www.godaddy.com/help/statement-of-support-website-security-40106.

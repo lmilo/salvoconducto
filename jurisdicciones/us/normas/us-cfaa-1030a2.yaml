@@ -1,0 +1,46 @@
+# Van Buren: el límite es por área («gates-up-or-down»), por eso el alcance va por activo y
+# ruta, no solo por dominio.
+id: us-cfaa-1030a2
+jurisdiccion: US
+tipo: penal
+instrumento: 18 U.S.C. §1030(a)(2) (Computer Fraud and Abuse Act)
+titulo_oficial: Fraud and related activity in connection with computers — obtaining information
+resumen: >-
+  Castiga acceder a un computador sin autorización o excediendo el acceso autorizado y así
+  obtener información, incluida la de cualquier computador protegido. Excede el acceso quien
+  entra a áreas que le están vedadas, no quien usa con mal propósito lo que sí podía ver.
+ingrediente_autorizacion:
+  literal: without authorization or exceeds authorized access
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: >-
+  Hasta 1 año; hasta 5 si es con fin comercial o de lucro, para cometer otro delito o si la
+  información vale más de USD 5.000; hasta 10 con condena previa
+tecnicas: [auth.credenciales, auth.fuerza_bruta, authz.idor, correo.mx_tls, descubrimiento.rutas, descubrimiento.tecnologias, explotacion.acceso, ingenieria_social.phishing, pagos.transferencia, pasivo.get_portada, pasivo.tls_handshake, secretos.js_publico, tls.escaneo, vuln.api_lectura, vuln.dast_activo, vuln.dast_pasivo, vuln.plantillas_no_intrusivas, vuln.takeover]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, procedimiento_revocacion]
+riesgo_residual: medio
+notas_riesgo: >-
+  Hay acción civil (inciso g) aunque el DOJ no acuse. Cada estado tiene su propia ley de
+  acceso no autorizado (p. ej., California Penal Code §502) [NV]. Van Buren dejó abierto si
+  cuentan los límites puestos por contrato (nota 8).
+jurisprudencia:
+  - id: Van Buren v. United States, n.º 19-783
+    fecha: '2021-06-03'
+    url: https://www.law.cornell.edu/supremecourt/text/19-783
+  - id: hiQ Labs v. LinkedIn, 9.º Circuito, n.º 17-16783
+    fecha: '2022-04-18'
+    url: https://cdn.ca9.uscourts.gov/datastore/opinions/2022/04/18/17-16783.pdf
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/18/1030
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo}: en EE. UU. el CFAA §1030(a)(2) castiga acceder «without
+    authorization or exceeds authorized access». {autorizacion_id} cubre solo las áreas
+    nombradas, hasta {vence}.
+  en: >-
+    {tecnica} against {activo}: in the US, CFAA §1030(a)(2) punishes access "without
+    authorization or exceeds authorized access". {autorizacion_id} covers only the named
+    areas, until {vence}.

@@ -1,0 +1,25 @@
+# Prohibida en IP compartida: las consultas van a los NS autoritativos, que casi siempre son
+# del proveedor DNS y no del cliente; AWS prohíbe el zone walking en Route 53.
+id: descubrimiento.dns_enum
+nombre:
+  es: Enumeración DNS activa
+  en: Active DNS enumeration
+nivel: 2
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    Busca subdominios y selectores DKIM con listas comunes, con límite de ritmo, e intenta
+    AXFR una vez. No recorre NSEC y no consulta nombres fuera del dominio autorizado.
+  en: >-
+    Looks for subdomains and DKIM selectors using common wordlists, rate limited, and tries
+    AXFR once. It does not walk NSEC and queries no names outside the authorised domain.
+protocolos: [dns]
+prohibida_en_ip_compartida: true
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+normas:
+  CO: [co-cp-269a, co-cp-269b]
+  US: [us-cfaa-1030a5]
+  GB: [gb-cma-s1, gb-cma-s3]
+  INT: [int-budapest-art2, int-budapest-art5]

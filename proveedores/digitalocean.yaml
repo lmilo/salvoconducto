@@ -1,0 +1,18 @@
+id: digitalocean
+nombre: DigitalOcean
+categoria: nube
+deteccion:
+  cname_sufijos: [.ondigitalocean.app]
+  ns_sufijos: [.digitalocean.com]
+  rangos_url: [https://digitalocean.com/geo/google.csv]
+url_politica: https://www.digitalocean.com/legal/acceptable-use-policy
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: false
+quien_autoriza: dueño de la cuenta
+condiciones:
+  - Solo si la prueba no afecta a otros en la plataforma ni al hipervisor.
+  - Nunca sistemas o redes de DigitalOcean sin su consentimiento escrito.
+notas: FAQ https://www.digitalocean.com/trust/faq; AUP del 2026-03-20.

@@ -1,0 +1,34 @@
+id: co-ccom-196
+jurisdiccion: CO
+tipo: comercial
+instrumento: Código de Comercio, art. 196 (igual regla para las SAS, Ley 1258 de 2008, art. 26)
+titulo_oficial: Facultades y limitaciones de los representantes legales
+resumen: >-
+  El representante legal puede celebrar los actos del objeto social; los límites a sus
+  facultades solo valen frente a terceros si constan en los estatutos inscritos. Si los hay
+  (por ejemplo, de cuantía), hace falta el acta del órgano que autoriza.
+ingrediente_autorizacion:
+  literal: no serán oponibles a terceros
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: []
+la_autorizacion_debe_nombrar: [firmante_con_facultad]
+riesgo_residual: bajo
+notas_riesgo: >-
+  Los límites inscritos sí son oponibles al auditor. Si el contrato los supera, se anexa el
+  acta de la junta o la asamblea.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr005.html
+    consultado: 2026-12-10
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1258_2008.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    Revisa en el certificado si los estatutos limitan al firmante de {autorizacion_id} (C.
+    Co., art. 196). Activo: {activo}; técnica: {tecnica}; vence {vence}.
+  en: >-
+    Check the certificate for by-law limits on the signatory of {autorizacion_id}
+    (Commercial Code, art. 196). Asset: {activo}; technique: {tecnica}; expires {vence}.

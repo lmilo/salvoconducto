@@ -1,0 +1,24 @@
+# Van Buren: el límite se mide por área, así que la autorización nombra roles y cuentas.
+id: auth.credenciales
+nombre:
+  es: Pruebas autenticadas con cuentas de prueba
+  en: Authenticated testing with test accounts
+nivel: 4
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    Inicia sesión con las cuentas de prueba que entregó el cliente y prueba solo las áreas
+    de sus roles. Nunca usa credenciales filtradas ni de usuarios reales.
+  en: >-
+    Logs in with the test accounts supplied by the client and tests only the areas of their
+    roles. It never uses leaked credentials or real users' credentials.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, cuentas_prueba, procedimiento_revocacion]
+normas:
+  CO: [co-cp-269a, co-cp-269h]
+  US: [us-cfaa-1030a2, us-doj-jm-9-48]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

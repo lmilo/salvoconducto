@@ -1,0 +1,23 @@
+id: vuln.plantillas_no_intrusivas
+nombre:
+  es: Plantillas de vulnerabilidades no intrusivas
+  en: Non-intrusive vulnerability templates
+nivel: 3
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    Corre nuclei sin las etiquetas intrusive, dos ni fuzz, para detectar fallas conocidas.
+    Detecta, no explota.
+  en: >-
+    Runs nuclei without the intrusive, dos and fuzz tags to detect known flaws. It detects;
+    it does not exploit.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+normas:
+  CO: [co-cp-269a, co-cp-269b]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

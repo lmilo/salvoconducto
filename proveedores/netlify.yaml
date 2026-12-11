@@ -1,0 +1,20 @@
+id: netlify
+nombre: Netlify
+categoria: paas
+deteccion:
+  cname_sufijos: [.netlify.app, .netlify.com]  # apex-loadbalancer.netlify.com
+  # NS dns[1-4].p0X.nsone.net no se usa: NS1 es un DNS genérico con muchos otros clientes.
+  rangos: [75.2.60.5/32]
+  cabeceras:
+    - {nombre: x-nf-request-id, patron: '.+', documentada: false}
+    - {nombre: server, patron: '^Netlify$', documentada: false}
+url_politica: https://www.netlify.com/trust-center.md
+fecha_verificacion: 2026-12-10
+estado_verificacion: nv  # el texto de la política está detrás de una solicitud
+pruebas_activas: con_aprobacion
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: dueño de una cuenta Enterprise con permiso expreso de Netlify
+condiciones:
+  - Escanear sin permiso expreso viola los ToS; según el staff, el permiso se da a Enterprise y por Ventas [NV].
+notas: Foro (2022) https://answers.netlify.com/t/request-for-a-penetration-test/69595 [NV].

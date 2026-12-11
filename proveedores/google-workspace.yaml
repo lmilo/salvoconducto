@@ -1,0 +1,23 @@
+# Correo del cliente: solo se audita su DNS (MX, SPF, DKIM, DMARC, MTA-STS).
+id: google-workspace
+nombre: Google Workspace
+categoria: correo
+deteccion: {}  # el modelo no tiene campo MX: la señal está en `notas`
+url_politica: https://workspace.google.com/terms/use_policy.html
+fecha_verificacion: 2026-12-10
+estado_verificacion: parcial  # no hay política de pentest específica [NV]
+pruebas_activas: prohibidas
+tecnicas_prohibidas:
+  - dos.*
+  - auth.*          # nada contra el login de Google
+  - correo.mx_tls   # el MX es de Google: solo DNS
+ip_compartida: true
+quien_autoriza: nadie; la plataforma solo se prueba por el VRP de Google
+condiciones:
+  - Solo DNS y configuración del dominio del cliente.
+  - >-
+    El AUP (modificado 2025-10-13) prohíbe «realizar pruebas o procesos de ingeniería inversa
+    con los Servicios para detectar limitaciones y vulnerabilidades».
+notas: >-
+  Detección por MX smtp.google.com (actual) o aspmx.l.google.com (legado), SPF
+  include:_spf.google.com y DKIM google._domainkey (https://support.google.com/a/answer/174124).

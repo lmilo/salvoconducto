@@ -1,0 +1,60 @@
+# Esquema y valores tomados de legal §(a), que usa justo esta norma como ejemplo.
+id: co-cp-269a
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269A, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Acceso abusivo a un sistema informático
+resumen: >-
+  Castiga entrar a un sistema informático, total o parcialmente, tenga o no medida de
+  seguridad, sin autorización o por fuera de lo acordado, y también quedarse en él contra la
+  voluntad de quien puede excluirte. Es de mera conducta: no exige daño.
+ingrediente_autorizacion:
+  literal: sin autorización o por fuera de lo acordado
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: Prisión de 48 a 96 meses y multa de 100 a 1.000 SMMLV
+tecnicas: [auth.credenciales, auth.fuerza_bruta, authz.idor, correo.mx_tls, descubrimiento.dns_enum, descubrimiento.puertos, descubrimiento.rutas, descubrimiento.tecnologias, explotacion.acceso, pasivo.get_portada, pasivo.tls_handshake, secretos.js_publico, tls.escaneo, vuln.api_lectura, vuln.dast_activo, vuln.dast_pasivo, vuln.plantillas_no_intrusivas, vuln.takeover]
+la_autorizacion_debe_nombrar:
+  - activos_exactos
+  - tecnica_explicita
+  - ventana_horaria
+  - firmante_con_facultad
+  - procedimiento_revocacion  # 2.ª modalidad: mantenerse tras revocar o vencer la ventana
+riesgo_residual: medio
+notas_riesgo: >-
+  La Corte mide el delito contra los límites de lo acordado (SP030-2023, SP903-2024): por eso
+  el alcance debe ser exacto y el corte al vencer, automático. Se agrava (269H) si el sistema
+  es estatal o del sector financiero, o si se abusa de la confianza contractual. Ni la ley ni
+  la jurisprudencia dicen expresamente que una GET a una portada pública esté autorizada de
+  forma implícita.
+jurisprudencia:
+  - id: CSJ SP030-2023, Rad. 58252
+    fecha: '2023-02-08'
+    url: https://cortesuprema.gov.co/corte/wp-content/uploads/relatorias/pe/b1mar2023/SP030-2023(58252).pdf
+  - id: CSJ SP903-2024, Rad. 65376
+    fecha: '2024-04-24'
+    url: https://cortesuprema.gov.co/wp-content/uploads/2024/06/SP903-202465376.pdf
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Las «Notas de Vigencia» de la página no se pudieron leer [NV parcial]; sin anotación «modificado por».
+  - url: https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1273_2009.htm
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia:
+  desde: 2009-01-05
+  hasta: null
+  ultima_revision: 2026-12-10
+revisar_cada_dias: 180
+mensaje_previo:
+  es: >-
+    Vas a ejecutar {tecnica} sobre {activo}. En Colombia el art. 269A del Código Penal castiga
+    el acceso «sin autorización o por fuera de lo acordado» (48 a 96 meses). La autorización
+    {autorizacion_id} cubre este activo y esta técnica hasta {vence}; salirse del alcance es
+    delito, no solo incumplimiento.
+  en: >-
+    You are about to run {tecnica} against {activo}. In Colombia, art. 269A of the Criminal
+    Code punishes access "without authorisation or outside what was agreed" (48 to 96 months).
+    Authorisation {autorizacion_id} covers this asset and technique until {vence}; going out
+    of scope is a crime, not just a breach of contract.

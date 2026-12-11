@@ -1,0 +1,21 @@
+salvoconducto
+Copyright 2026 Camilo Rincón
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+The name "salvoconducto" is not licensed under Apache-2.0 (section 6); see TRADEMARKS.md.
+
+Third-party components invoked as separate, unmodified programs or containers
+(not redistributed here):
+- mitmproxy (MIT) https://github.com/mitmproxy/mitmproxy
+- dnslib (BSD-2-Clause) https://github.com/paulc/dnslib
+- nftables (GPL-2.0) https://netfilter.org/projects/nftables/
+- httpx by ProjectDiscovery (MIT) https://github.com/projectdiscovery/httpx
+- OWASP Juice Shop (MIT), local benchmark only https://github.com/juice-shop/juice-shop
+
+Code included:
+- verificar_paquete.py implements Ed25519 verification following the reference code in
+  RFC 8032, section 6 (Copyright (c) IETF Trust and the persons identified as authors;
+  Simplified BSD License).
+
+Python dependencies: pydantic, PyYAML, Typer, httpx (encode), dnspython, tldextract,
+cryptography, rfc8785 (Trail of Bits), rfc3161-client (Trail of Bits, optional), Jinja2.

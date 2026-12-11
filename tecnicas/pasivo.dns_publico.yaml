@@ -1,0 +1,24 @@
+# N0 · tráfico de cualquier visitante o servidor de correo (PLAN §2.1, fuente 1).
+id: pasivo.dns_publico
+nombre:
+  es: Consulta de DNS público
+  en: Public DNS lookup
+nivel: 0
+estado_defecto: P
+riesgo: bajo
+descripcion:
+  es: >-
+    Consulta registros publicados (A, AAAA, CNAME, MX, TXT, CAA, NS, SOA, _dmarc, _mta-sts,
+    _smtp._tls y el selector DKIM documentado del proveedor del MX). No hace AXFR, no recorre
+    NSEC ni adivina nombres o selectores.
+  en: >-
+    Queries published records (A, AAAA, CNAME, MX, TXT, CAA, NS, SOA, _dmarc, _mta-sts,
+    _smtp._tls and the DKIM selector documented by the MX provider). It does not try AXFR,
+    walk NSEC or guess names or selectors.
+protocolos: [dns]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: []
+# Ley 1581 solo si en un registro aparece una persona (p. ej., un correo personal en un TXT).
+normas:
+  CO: [co-ley-1581]

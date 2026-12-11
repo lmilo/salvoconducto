@@ -1,0 +1,24 @@
+# Nunca en IP compartida (PLAN §2.2 y proveedores §A.2): toca a todos los vecinos de la IP.
+id: descubrimiento.puertos
+nombre:
+  es: Escaneo de puertos
+  en: Port scan
+nivel: 2
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    Escaneo CONNECT (naabu -s c) de los puertos autorizados en IP dedicadas y confirmadas
+    por el cliente, con ritmo limitado. No usa paquetes crudos ni toca rangos de CDN.
+  en: >-
+    CONNECT scan (naabu -s c) of the authorised ports on dedicated IPs confirmed by the
+    client, rate limited. It sends no raw packets and never touches CDN ranges.
+protocolos: [tcp]
+prohibida_en_ip_compartida: true
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+normas:
+  CO: [co-cp-269a, co-cp-269b]
+  US: [us-cfaa-1030a5]
+  GB: [gb-cma-s1, gb-cma-s3]
+  INT: [int-budapest-art2, int-budapest-art5]

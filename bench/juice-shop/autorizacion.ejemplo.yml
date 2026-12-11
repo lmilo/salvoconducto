@@ -1,0 +1,46 @@
+# Autorización de EJEMPLO para el laboratorio local Juice Shop (OWASP, MIT).
+# `salvoconducto lab autorizacion juice-shop` la instancia con tu llave, un id nuevo y
+# una ventana de 7 días. Datos ficticios: no sirve como modelo legal de un caso real.
+version: 1
+id: AUT-00000000-000000
+idioma: es
+jurisdicciones: [CO]
+partes:
+  cliente: {razon_social: Laboratorio Juice Shop (ficticio), id_tributario: '000000000-0', pais: CO}
+  auditor: {razon_social: Operador de salvoconducto, id_tributario: '000000000-1', pais: CO}
+firmante:
+  nombre: Titular del laboratorio
+  documento: N/A
+  cargo: Operador (titular del contenedor local)
+  facultad: representante_legal
+  certificado: {numero: LAB, fecha_expedicion: 2000-01-01}
+alcance:
+  incluidos:
+    - {host: juice.lab.test, puertos: [3000], entorno: laboratorio}
+  excluidos: []
+tecnicas:
+  permitidas:
+    - descubrimiento.tecnologias
+    - descubrimiento.rutas
+    - vuln.plantillas_no_intrusivas
+    - vuln.dast_pasivo
+    - secretos.js_publico
+calendario:
+  desde: 2000-01-01T00:00:00+00:00
+  hasta: 2000-01-08T00:00:00+00:00
+  zona_horaria: UTC
+  horario:
+    - {dias: [lun, mar, mie, jue, vie, sab, dom], desde: '00:00', hasta: '23:59:59'}
+  ritmo_max_rps: 10
+contactos:
+  emergencia:
+    - {nombre: Operador, canal: otro, valor: consola local}
+  procedimiento_parada: salvoconducto compuerta cerrar <id>, efecto inmediato en el kernel.
+datos:
+  contrato_transmision: true
+  pais_almacenamiento: CO
+  retencion_bitacora_dias: 30
+  borrado_evidencia_al_cierre: true
+  reporte_incidentes: no aplica (datos ficticios)
+  entrega_reporte: local
+firma_pactada: {algoritmo: ed25519, llave_publica: REEMPLAZAR}

@@ -1,0 +1,33 @@
+# Transversal: no se ata a técnicas; la exige toda autorización firmada en Colombia.
+id: co-ccom-117
+jurisdiccion: CO
+tipo: comercial
+instrumento: Código de Comercio, art. 117
+titulo_oficial: Prueba de la existencia y representación de la sociedad
+resumen: >-
+  La representación de una sociedad se prueba con el certificado de la cámara de comercio,
+  que dice quiénes son los representantes, sus facultades y sus límites.
+ingrediente_autorizacion:
+  literal: Para probar la representación de una sociedad bastará la certificación de la cámara respectiva
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: []
+la_autorizacion_debe_nombrar: [firmante_con_facultad]
+riesgo_residual: bajo
+notas_riesgo: >-
+  Que el certificado tenga menos de 30 días es práctica de mercado, no requisito legal [NV
+  como requisito].
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/codigo_comercio_pr003.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    La facultad del firmante de {autorizacion_id} se prueba con el certificado de cámara de
+    comercio (C. Co., art. 117). Activo: {activo}; técnica: {tecnica}; vence {vence}.
+  en: >-
+    The signatory's authority for {autorizacion_id} is proven with the chamber of commerce
+    certificate (Commercial Code, art. 117). Asset: {activo}; technique: {tecnica}; expires
+    {vence}.

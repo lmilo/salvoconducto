@@ -1,0 +1,24 @@
+id: descubrimiento.rutas
+nombre:
+  es: Rastreo y fuzzing de rutas
+  en: Crawling and path fuzzing
+nivel: 2
+estado_defecto: C
+riesgo: medio
+descripcion:
+  es: >-
+    Recorre el sitio (katana) y prueba rutas de una lista (ffuf) solo en los hosts y rutas
+    autorizados, con ritmo por host. No envía formularios ni sigue enlaces a otros hosts.
+  en: >-
+    Crawls the site (katana) and tries paths from a wordlist (ffuf) only on the authorised
+    hosts and paths, rate limited per host. It submits no forms and follows no links to
+    other hosts.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+normas:
+  CO: [co-cp-269a, co-cp-269b]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1]
+  INT: [int-budapest-art2]

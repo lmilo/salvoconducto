@@ -1,0 +1,36 @@
+# Un solo proveedor para CloudFront, S3 y ELB. S3 y los servicios no listados no tienen
+# permiso sin aprobación: el guardián los trata como con_aprobacion por `condiciones`.
+id: aws
+nombre: Amazon Web Services
+categoria: nube
+deteccion:
+  cname_sufijos: [.cloudfront.net, .amazonaws.com]  # S3 (<bucket>.s3.<region>.amazonaws.com) y ELB
+  ns_sufijos: []  # NS *.awsdns-* [NV] y no es un sufijo fijo
+  rangos_url: [https://ip-ranges.amazonaws.com/ip-ranges.json]
+  cabeceras:
+    - {nombre: via, patron: 'cloudfront\.net \(CloudFront\)', documentada: false}
+    - {nombre: x-amz-cf-id, patron: '.+', documentada: false}
+    - {nombre: x-amz-cf-pop, patron: '.+', documentada: false}
+    - {nombre: server, patron: '^AmazonS3$', documentada: false}
+url_politica: https://aws.amazon.com/security/penetration-testing/
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: permitidas
+tecnicas_prohibidas:
+  - dos.*                    # DoS y DDoS, también simulados; flooding de puertos, protocolo y peticiones
+  - descubrimiento.dns_enum  # zone walking en Route 53 prohibido
+ip_compartida: false  # CloudFront y ELB sí son compartidos: el guardián exige ip_dedicada confirmada
+quien_autoriza: dueño de la cuenta (responde por los terceros que contrate)
+condiciones:
+  - >-
+    Sin aprobación solo los servicios listados: EC2, WAF, NAT GW, ELB, RDS, CloudFront, Aurora,
+    API Gateway, AppSync, Lambda y Lambda@Edge, Lightsail, Elastic Beanstalk, ECS, Fargate,
+    OpenSearch, FSx, Transit GW, Bedrock AgentCore y Global Accelerator.
+  - S3 y cualquier servicio no listado requieren aprobación de AWS (Support o account rep) antes de probarlos.
+  - C2, red/blue/purple team, phishing simulado, malware e iPerf requieren el Simulated Events form con 2 semanas de anticipación.
+  - Prohibidos el takeover de buckets y de subdominios y el DNS hijacking o pharming; vuln.takeover solo detecta y nunca reclama.
+  - El flooding de login y de API está prohibido; auth.fuerza_bruta va con el ritmo del plan.
+  - No se hace pentest saliente desde API Gateway ni AgentCore.
+notas: >-
+  DDoS simulado solo con partners aprobados, objetivo con Shield Advanced y 14 días de
+  anticipación (https://aws.amazon.com/security/ddos-simulation-testing/).

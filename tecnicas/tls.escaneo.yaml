@@ -1,0 +1,25 @@
+# Prohibida en IP compartida: enumerar protocolos y suites se negocia con el terminador TLS
+# del proveedor antes de que exista una cabecera Host (proveedores §A.2: «TLS por IP»).
+id: tls.escaneo
+nombre:
+  es: Escaneo de configuración TLS
+  en: TLS configuration scan
+nivel: 2
+estado_defecto: C
+riesgo: bajo
+descripcion:
+  es: >-
+    Corre testssl.sh en local contra los hosts autorizados para enumerar protocolos, suites
+    y fallas conocidas de TLS. No usa SSL Labs ni ningún servicio de terceros.
+  en: >-
+    Runs testssl.sh locally against the authorised hosts to enumerate protocols, cipher
+    suites and known TLS flaws. It uses neither SSL Labs nor any third-party service.
+protocolos: [tls]
+prohibida_en_ip_compartida: true
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+normas:
+  CO: [co-cp-269a, co-cp-269b]
+  US: [us-cfaa-1030a2]
+  GB: [gb-cma-s1, gb-cma-s3]
+  INT: [int-budapest-art2, int-budapest-art5]

@@ -1,0 +1,32 @@
+id: us-2511
+jurisdiccion: US
+tipo: penal
+instrumento: 18 U.S.C. §2511 (Wiretap Act)
+titulo_oficial: Interception and disclosure of wire, oral, or electronic communications prohibited
+resumen: >-
+  Castiga interceptar intencionalmente comunicaciones electrónicas. No es delito si una de
+  las partes consintió antes, o si el dueño u operador del computador protegido autoriza la
+  interceptación de un intruso.
+ingrediente_autorizacion:
+  literal: the owner or operator of the protected computer authorizes the interception
+  tipo: consentimiento_partes
+  quien_autoriza: operador_red
+pena: Hasta 5 años
+tecnicas: [red.interceptacion]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, cuentas_prueba, revision_abogado]
+riesgo_residual: alto
+notas_riesgo: >-
+  La excepción (2)(d) exige el consentimiento de una parte de la comunicación: con tráfico
+  propio o de cuentas de prueba, el auditor es esa parte. Con tráfico de usuarios reales no.
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/18/2511
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} toca el Wiretap Act (18 U.S.C. §2511, hasta 5 años). Solo
+    tráfico propio o de cuentas de prueba, como dice {autorizacion_id}, hasta {vence}.
+  en: >-
+    {tecnica} against {activo} falls under the Wiretap Act (18 U.S.C. §2511, up to 5 years).
+    Only your own or test-account traffic, as {autorizacion_id} states, until {vence}.

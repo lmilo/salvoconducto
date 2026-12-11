@@ -1,0 +1,39 @@
+id: co-cp-269e
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269E, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Uso de software malicioso
+resumen: >-
+  Castiga producir, traficar, adquirir, distribuir, vender, enviar, introducir o sacar del
+  país software malicioso o programas de efectos dañinos sin estar facultado.
+ingrediente_autorizacion:
+  literal: sin estar facultado para ello
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: Prisión de 48 a 96 meses y multa de 100 a 1.000 SMMLV
+tecnicas: [malware.payload]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, procedimiento_revocacion]
+riesgo_residual: alto
+notas_riesgo: >-
+  No copia la excepción de «pruebas autorizadas» del art. 6.2 de Budapest; la Ley 1928 sirve
+  solo como criterio de interpretación. La autorización debe listar las cargas permitidas,
+  nada auto-propagable, y cómo se desinstalan.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018.html
+    consultado: 2026-12-10
+    nota: Budapest art. 6.2.
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} introduce código en el sistema. El art. 269E castiga el software
+    malicioso «sin estar facultado para ello» (48 a 96 meses). Solo las cargas listadas en la
+    autorización {autorizacion_id}, con desinstalación, hasta {vence}.
+  en: >-
+    {tecnica} against {activo} introduces code into the system. Art. 269E punishes malicious
+    software "without being entitled to do so" (48 to 96 months). Only the payloads listed in
+    authorisation {autorizacion_id}, with uninstall, until {vence}.

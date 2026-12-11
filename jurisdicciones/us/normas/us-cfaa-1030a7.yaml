@@ -1,0 +1,33 @@
+id: us-cfaa-1030a7
+jurisdiccion: US
+tipo: penal
+instrumento: 18 U.S.C. §1030(a)(7) (Computer Fraud and Abuse Act)
+titulo_oficial: Fraud and related activity in connection with computers — extortion
+resumen: >-
+  Castiga, con intención de extorsionar, comunicar una amenaza de dañar un computador
+  protegido, de obtener información sin autorización o de afectar su confidencialidad, o
+  exigir pago en relación con un daño causado.
+ingrediente_autorizacion:
+  literal: with intent to extort
+  tipo: ninguno
+  quien_autoriza: ninguno
+pena: Hasta 5 años (10 si reincide)
+tecnicas: [contacto.primer_mensaje]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+notas_riesgo: >-
+  En el caso de W.D. Missouri (2024-2025) el riesgo nació de haber probado sin permiso; el
+  correo ofreciendo consultoría fue la evidencia [verificación parcial; estatuto exacto NV].
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/18/1030
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    Mensaje sobre {activo}: el CFAA §1030(a)(7) castiga amenazar «with intent to extort». Ni
+    plazos ni pagos atados a la falla. Referencia: {autorizacion_id}, {vence}; {tecnica}.
+  en: >-
+    Message about {activo}: CFAA §1030(a)(7) punishes threats made "with intent to extort".
+    No deadlines or payments tied to the flaw. Reference: {autorizacion_id}, {vence};
+    {tecnica}.

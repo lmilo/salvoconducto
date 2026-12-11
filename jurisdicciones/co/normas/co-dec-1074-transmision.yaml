@@ -1,0 +1,40 @@
+# Parcial: el texto leído es la compilación de Cancillería al 31 de julio de 2019; no se
+# verificó si hubo cambios después [NV].
+id: co-dec-1074-transmision
+jurisdiccion: CO
+tipo: administrativo
+instrumento: Decreto 1074 de 2015, arts. 2.2.2.25.5.1 y 2.2.2.25.5.2 (antes arts. 24 y 25 del Decreto 1377 de 2013)
+titulo_oficial: Contrato de transmisión de datos personales
+resumen: >-
+  Cuando el Responsable entrega datos a un Encargado, el contrato debe fijar los alcances del
+  tratamiento, las actividades del Encargado y sus obligaciones; con ese contrato, la
+  transmisión internacional no exige informar ni pedir consentimiento a cada titular.
+ingrediente_autorizacion:
+  literal: cuando exista un contrato en los términos del artículo 2.2.2.25.5.2
+  tipo: consentimiento_partes
+  quien_autoriza: responsable_datos
+pena: null
+tecnicas: [authz.idor, explotacion.acceso, explotacion.escritura, ingenieria_social.phishing, red.interceptacion]
+la_autorizacion_debe_nombrar: [contrato_transmision]
+riesgo_residual: medio
+notas_riesgo: >-
+  Si la evidencia se sube a una nube fuera de Colombia, la autorización debe nombrar el
+  proveedor y el país. La Circular Externa SIC 003 de 2025 ofrece cláusulas modelo
+  facultativas; la lista de países adecuados que cita no se verificó [NV].
+fuentes:
+  - url: https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1074_2015_pr026.pdf
+    consultado: 2026-12-10
+    corte_fuente: 2019-07-31
+  - url: https://sedeelectronica.sic.gov.co/sites/default/files/normativa/Circular%20Externa%20003%20de%202025.pdf
+    consultado: 2026-12-10
+estado_verificacion: parcial
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} trata datos personales por cuenta del cliente. Hace falta el
+    contrato de transmisión anexo a {autorizacion_id} (Decreto 1074, art. 2.2.2.25.5.2;
+    referencia no verificada después de 2019). Vence {vence}.
+  en: >-
+    {tecnica} against {activo} processes personal data on the client's behalf. The data
+    transmission agreement annexed to {autorizacion_id} is required (Decree 1074, art.
+    2.2.2.25.5.2; reference not verified after 2019). Expires {vence}.

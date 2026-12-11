@@ -1,0 +1,36 @@
+id: co-cp-269j
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269J, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Transferencia no consentida de activos
+resumen: >-
+  Castiga lograr, con ánimo de lucro y por manipulación informática, la transferencia no
+  consentida de un activo en perjuicio de un tercero, y fabricar, introducir, poseer o
+  facilitar programas destinados a ese delito o a una estafa.
+ingrediente_autorizacion:
+  literal: transferencia no consentida
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: >-
+  Prisión de 48 a 120 meses y multa de 200 a 1.500 SMMLV; aumenta en la mitad si la cuantía
+  supera 200 SMMLV
+tecnicas: [malware.payload, pagos.transferencia]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, cuentas_prueba, revision_abogado]
+riesgo_residual: alto
+notas_riesgo: >-
+  El inciso sobre programas exige que estén destinados a cometer el delito. Montos y cuentas
+  de prueba deben quedar escritos en la autorización.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} toca el art. 269J (transferencia no consentida de activos, 48 a
+    120 meses). Solo lo que {autorizacion_id} nombra, con revisión de abogado, hasta {vence}.
+  en: >-
+    {tecnica} against {activo} falls under art. 269J (non-consensual transfer of assets, 48
+    to 120 months). Only what {autorizacion_id} names, with a lawyer's review, until {vence}.

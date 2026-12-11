@@ -1,0 +1,26 @@
+# Medio y no alto: con cuentas de prueba y umbral pactado no bloquea a usuarios reales.
+# AWS prohíbe el «login flooding»: el ritmo lo fija el plan, no la herramienta.
+id: auth.fuerza_bruta
+nombre:
+  es: Fuerza bruta de contraseñas
+  en: Password brute force
+nivel: 5
+estado_defecto: A
+riesgo: medio
+descripcion:
+  es: >-
+    Prueba contraseñas contra las cuentas objetivo nombradas, bajo el umbral de bloqueo
+    pactado y con ritmo limitado. Nunca contra cuentas reales no listadas ni con
+    credenciales filtradas.
+  en: >-
+    Tries passwords against the named target accounts, below the agreed lockout threshold
+    and rate limited. Never against unlisted real accounts or with leaked credentials.
+protocolos: [http]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, cuentas_prueba, ritmo]
+normas:
+  CO: [co-cp-269a, co-cp-269b]
+  US: [us-cfaa-1030a2, us-cfaa-1030a5]
+  GB: [gb-cma-s1, gb-cma-s3]
+  INT: [int-budapest-art2, int-budapest-art5]

@@ -1,0 +1,25 @@
+# Alto por criterio: ningún proveedor lo permite sin coordinación (proveedores §A.0, regla 1)
+# y el 269B no exige daño grave, a diferencia del art. 5 de Budapest.
+id: dos.estres
+nombre:
+  es: Pruebas de carga o denegación de servicio
+  en: Load or denial-of-service testing
+nivel: 5
+estado_defecto: A
+riesgo: alto
+descripcion:
+  es: >-
+    Genera carga hasta el volumen máximo pactado, en horario de baja demanda y con la
+    aprobación escrita del proveedor. Nunca sobre infraestructura compartida.
+  en: >-
+    Generates load up to the agreed maximum volume, at low-demand hours and with the
+    provider's written approval. Never on shared infrastructure.
+protocolos: [http, tcp]
+prohibida_en_ip_compartida: true
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo, aprobacion_proveedor, revision_abogado]
+normas:
+  CO: [co-cp-269b]
+  US: [us-cfaa-1030a5]
+  GB: [gb-cma-s3, gb-cma-s3za]
+  INT: [int-budapest-art5]

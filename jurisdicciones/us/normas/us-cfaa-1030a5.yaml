@@ -1,0 +1,34 @@
+id: us-cfaa-1030a5
+jurisdiccion: US
+tipo: penal
+instrumento: 18 U.S.C. §1030(a)(5)(A)-(C) (Computer Fraud and Abuse Act)
+titulo_oficial: Fraud and related activity in connection with computers — damage
+resumen: >-
+  Castiga transmitir un programa, código o comando que cause daño intencional sin
+  autorización, y el acceso no autorizado que cause daño de forma temeraria o que cause daño
+  y pérdida.
+ingrediente_autorizacion:
+  literal: intentionally causes damage without authorization
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: >-
+  (A) hasta 10 años con los daños calificados de (c)(4); (B) hasta 5 años con daños
+  calificados; (C) hasta 1 año (10 si reincide)
+tecnicas: [auth.fuerza_bruta, descubrimiento.dns_enum, descubrimiento.puertos, dos.estres, explotacion.acceso, explotacion.escritura, malware.payload, vuln.dast_activo]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+riesgo_residual: medio
+notas_riesgo: >-
+  La acción civil del inciso (g) procede, por ejemplo, con una pérdida agregada de USD 5.000
+  en un año; el plazo es de 2 años. El proveedor de hosting también puede demandar.
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/18/1030
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede causar daño: el CFAA §1030(a)(5) lo castiga si es «without
+    authorization». Respeta el ritmo de {autorizacion_id}, que vence {vence}.
+  en: >-
+    {tecnica} against {activo} may cause damage: CFAA §1030(a)(5) punishes it when "without
+    authorization". Keep to the rate in {autorizacion_id}, which expires {vence}.

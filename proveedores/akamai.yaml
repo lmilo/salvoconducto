@@ -1,0 +1,21 @@
+id: akamai
+nombre: Akamai
+categoria: cdn
+deteccion:
+  cname_sufijos: [.edgesuite.net, .edgekey.net, .akamaized.net, .akamaiedge.net]  # .akamaiedge.net [NV]
+  ns_sufijos: [.akam.net]  # [NV]
+  cabeceras:
+    - {nombre: server, patron: '^AkamaiGHost$', documentada: false}
+url_politica: https://www.akamai.com/site/en/documents/corporate/acceptable-use-policy.pdf
+fecha_verificacion: 2026-12-10
+estado_verificacion: verificado
+pruebas_activas: con_aprobacion
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: Akamai por escrito, además del dueño de la cuenta
+condiciones:
+  - Probar a través del edge exige permiso escrito previo de Akamai (se pide por el account rep).
+  - El origen del cliente, si es suyo y se prueba directo, se rige por la política de donde viva.
+notas: >-
+  AUP V7, vigente desde 2026-08-01. Akamai no publica las IP del edge [NV]; solo las CIDR de
+  edge a origen, que no sirven para detectar.

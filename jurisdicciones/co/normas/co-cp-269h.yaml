@@ -1,0 +1,40 @@
+# Agravante, no tipo autónomo: no se neutraliza con autorización, se evita quedándose
+# dentro del alcance (num. 3) y marcando alto el riesgo si el objetivo es estatal o
+# financiero (num. 1).
+id: co-cp-269h
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269H, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Circunstancias de agravación punitiva
+resumen: >-
+  Sube de la mitad a las tres cuartas partes las penas del título si, entre otros casos, el
+  sistema es estatal o del sector financiero, o si se actúa aprovechando la confianza de
+  quien tiene un vínculo contractual con el poseedor de la información.
+ingrediente_autorizacion:
+  literal: aprovechando la confianza depositada por el poseedor de la información o por quien tuviere un vínculo contractual con este
+  tipo: ninguno
+  quien_autoriza: ninguno
+pena: Aumento de la mitad a las tres cuartas partes de la pena del delito base
+tecnicas: [auth.credenciales, authz.idor, explotacion.acceso]
+la_autorizacion_debe_nombrar: [activos_exactos, procedimiento_revocacion]
+riesgo_residual: medio
+notas_riesgo: >-
+  El num. 3 describe al auditor contratado que se sale del alcance. Si el objetivo es del
+  Estado o del sector financiero (num. 1), el guardián debe tratar el encargo como de riesgo
+  alto y exigir revisión adicional.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    Con {tecnica} sobre {activo}, salirte del alcance de {autorizacion_id} sería 269A
+    agravado por el art. 269H num. 3 (abuso de la confianza contractual). Mantente dentro
+    del alcance hasta {vence}.
+  en: >-
+    With {tecnica} against {activo}, leaving the scope of {autorizacion_id} would be art.
+    269A aggravated by art. 269H no. 3 (abuse of contractual trust). Stay in scope until
+    {vence}.

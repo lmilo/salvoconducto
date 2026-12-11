@@ -1,0 +1,88 @@
+{#-
+  Anexo de transmisión de datos personales (Decreto 1074 de 2015, art. 2.2.2.25.5.2; antes
+  art. 25 del Decreto 1377 de 2013). Variables: a (Autorizacion), tecnicas, hash_documento.
+  El cliente es Responsable y el auditor, Encargado (legal §2.1, interpretación).
+-#}
+{%- set cliente = a.partes.cliente -%}
+{%- set auditor = a.partes.auditor -%}
+> **AVISO.** Plantilla: debe revisarla un abogado antes de usarla en un caso real; no es asesoría legal.
+
+# Anexo: contrato de transmisión de datos personales
+
+**Autorización a la que se anexa:** `{{ a.id }}` · **Huella del documento canónico (SHA-256):** `{{ hash_documento }}`
+
+## 1. Partes y calidades
+
+- **Responsable del Tratamiento:** {{ cliente.razon_social }}, identificación tributaria {{ cliente.id_tributario }} (en adelante, EL RESPONSABLE), que decide sobre las bases de datos y su tratamiento.
+- **Encargado del Tratamiento:** {{ auditor.razon_social }}, identificación tributaria {{ auditor.id_tributario }} (en adelante, EL ENCARGADO), que trata datos personales por cuenta de EL RESPONSABLE.
+
+Las calidades siguen las definiciones del art. 3 de la Ley 1581 de 2012.
+
+## 2. Alcance del tratamiento
+
+EL ENCARGADO solo tratará los datos personales a los que acceda de manera incidental al ejecutar las pruebas de seguridad autorizadas en `{{ a.id }}`, sobre los activos del alcance y entre {{ a.calendario.desde.isoformat() }} y {{ a.calendario.hasta.isoformat() }}. No buscará datos personales como objetivo de la prueba y tomará solo la evidencia mínima para demostrar un hallazgo.
+
+## 3. Actividades que EL ENCARGADO realiza por cuenta de EL RESPONSABLE
+
+1. Registrar, enmascarado, el dato personal mínimo que demuestre un hallazgo.
+2. Guardar esa evidencia cifrada en reposo, en {{ a.datos.pais_almacenamiento }}.
+3. Incluir en el reporte solo referencias enmascaradas, nunca el dato completo.
+4. Borrar la evidencia al cierre del encargo{{ ' destruyendo la llave de cifrado' if a.datos.borrado_evidencia_al_cierre else ', en la forma que las partes pacten por separado' }}.
+
+Ninguna otra actividad sobre datos personales está autorizada.
+
+## 4. Finalidad y política de tratamiento
+
+EL ENCARGADO tratará los datos solo para la finalidad de verificar la seguridad de los sistemas de EL RESPONSABLE, aplicará la política de tratamiento de información de EL RESPONSABLE y respetará la finalidad que los titulares autorizaron. No usará los datos para fines propios; si lo hiciera, dejaría de actuar por cuenta de EL RESPONSABLE.
+
+## 5. Obligaciones de EL ENCARGADO
+
+EL ENCARGADO se obliga a:
+
+1. Tratar los datos conforme a los principios del art. 4 de la Ley 1581 de 2012.
+2. Salvaguardar la seguridad de las bases de datos y de la evidencia, con medidas técnicas, humanas y administrativas que eviten su adulteración, pérdida, consulta, uso o acceso no autorizado o fraudulento (art. 4 g y art. 18 b).
+3. Guardar confidencialidad respecto del tratamiento de los datos personales, aun después de terminada la relación (art. 4 h).
+4. Permitir el acceso a la información solo a las personas que pueden tener acceso a ella (art. 18 j), y no dejarla disponible en internet ni en repositorios, tickets o servicios públicos (art. 4 f).
+5. Contar con un manual interno de políticas y procedimientos (art. 18 f) y cumplir las instrucciones de la Superintendencia de Industria y Comercio (art. 18 l).
+6. Informar a EL RESPONSABLE, sin demora, cualquier violación a los códigos de seguridad o riesgo en la administración de la información que detecte, incluidas las señales de un incidente previo encontrado durante las pruebas.
+
+## 6. Obligaciones de EL RESPONSABLE
+
+EL RESPONSABLE exigirá a EL ENCARGADO el respeto a las condiciones de seguridad y privacidad de la información (art. 17 i) y le informará su política de tratamiento.
+
+## 7. Reporte de incidentes a la SIC
+
+Las violaciones a los códigos de seguridad se informan a la Superintendencia de Industria y Comercio dentro de los 15 días hábiles siguientes a su detección. Las partes acuerdan: {{ a.datos.reporte_incidentes }}.
+
+## 8. Transmisión internacional
+
+{% if a.datos.pais_almacenamiento|lower in ['co', 'colombia'] -%}
+La evidencia se almacena en Colombia; no hay transmisión internacional.
+{%- else -%}
+La evidencia se almacena en {{ a.datos.pais_almacenamiento }}. Las partes declaran que este contrato cumple los términos del art. 2.2.2.25.5.2 del Decreto 1074 de 2015, por lo que la transmisión no requiere informar al titular ni obtener su consentimiento (art. 2.2.2.25.5.1). Las partes pueden adoptar además las cláusulas contractuales modelo de Responsable a Encargado de la Circular Externa SIC 003 de 2025, cuyo uso es facultativo.
+{%- endif %}
+
+## 9. Retención y devolución
+
+- La evidencia se conserva solo mientras dure el encargo.
+- La bitácora de las pruebas se conserva {{ a.datos.retencion_bitacora_dias }} días, enmascarada y sin datos personales.
+- El reporte se entrega así: {{ a.datos.entrega_reporte }}.
+
+Al terminar, EL ENCARGADO confirmará por escrito el borrado de la evidencia.
+
+## 10. Firmas
+
+| | EL RESPONSABLE | EL ENCARGADO |
+|---|---|---|
+| Nombre | {{ a.firmante.nombre }} | |
+| Firma | | |
+| Fecha | | |
+
+---
+
+**Notas para el abogado que revise esta plantilla** (se eliminan antes de firmar):
+
+- El texto del Decreto 1074 de 2015 se leyó en una compilación al 31 de julio de 2019; no se verificaron cambios posteriores.
+- Que el auditor sea Encargado, y no Responsable, es una interpretación.
+- La lista de países con nivel adecuado de protección (Circular Única de la SIC, Título V, num. 3.1) no se verificó.
+- El numeral de la Circular Única que fija los 15 días hábiles no se verificó.

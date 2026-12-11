@@ -1,0 +1,26 @@
+# Riesgo alto (legal §1.3): el 269C solo exceptúa la «orden judicial previa» y no hay
+# jurisprudencia de que el consentimiento del titular baste. Solo tráfico propio o de
+# cuentas de prueba, y con concepto de abogado.
+id: red.interceptacion
+nombre:
+  es: Interceptación de tráfico
+  en: Traffic interception
+nivel: 5
+estado_defecto: A
+riesgo: alto
+descripcion:
+  es: >-
+    Captura o intercepta tráfico (sniffing, MITM) solo del propio auditor o de las cuentas de
+    prueba, en los segmentos nombrados. Nunca tráfico de usuarios reales.
+  en: >-
+    Captures or intercepts traffic (sniffing, MITM) only from the auditor's own sessions or
+    the test accounts, on the named segments. Never real users' traffic.
+protocolos: [tcp, tls, http]
+prohibida_en_ip_compartida: true
+simulacro: true
+requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, cuentas_prueba, contrato_transmision, revision_abogado]
+normas:
+  CO: [co-cp-269c, co-cp-269f, co-dec-1074-transmision]
+  US: [us-2511]
+  GB: [gb-ipa-s3]
+  INT: [int-budapest-art3]

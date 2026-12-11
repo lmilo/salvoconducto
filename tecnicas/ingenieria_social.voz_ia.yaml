@@ -1,0 +1,23 @@
+# Alto (legal §b). US y GB sin norma codificada: en la investigación quedaron [NV].
+id: ingenieria_social.voz_ia
+nombre:
+  es: Suplantación con voz o rostro generados por IA
+  en: AI-generated voice or face impersonation
+nivel: 5
+estado_defecto: A
+riesgo: alto
+descripcion:
+  es: >-
+    Usa voz o imagen sintética de una persona real solo si esa persona consintió por
+    escrito, y solo con los destinatarios aprobados. Nunca suplanta a alguien sin ese
+    consentimiento.
+  en: >-
+    Uses a real person's synthetic voice or image only if that person consented in writing,
+    and only with the approved recipients. It never impersonates anyone without that
+    consent.
+protocolos: [humano]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: [tecnica_explicita, ventana_horaria, lista_destinatarios, consentimiento_suplantado, revision_abogado]
+normas:
+  CO: [co-cp-296]

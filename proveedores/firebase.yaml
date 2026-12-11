@@ -1,0 +1,17 @@
+# Hereda la política de Google Cloud; la A del apex es compartida (anycast).
+id: firebase
+nombre: Firebase Hosting
+categoria: paas
+deteccion:
+  cname_sufijos: [.web.app, .firebaseapp.com]  # [NV]
+  rangos: [199.36.158.100/32]
+url_politica: https://support.google.com/cloud/answer/6262505
+fecha_verificacion: 2026-12-10
+estado_verificacion: parcial
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: true
+quien_autoriza: dueño del proyecto
+condiciones:
+  - Solo pruebas HTTP de capa 7 dirigidas al Host autorizado; nada a nivel de IP.
+notas: A del apex documentada en https://firebase.google.com/docs/hosting/custom-domain.

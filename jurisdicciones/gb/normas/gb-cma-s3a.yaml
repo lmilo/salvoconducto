@@ -1,0 +1,35 @@
+id: gb-cma-s3a
+jurisdiccion: GB
+tipo: penal
+instrumento: Computer Misuse Act 1990, s.3A
+titulo_oficial: Making, supplying or obtaining articles for use in offence under section 1, 3 or 3ZA
+resumen: >-
+  Castiga hacer, adaptar, ofrecer u obtener programas o datos con intención de usarlos en
+  delitos de la CMA, o suministrarlos creyendo que probablemente se usarán para eso. Tener
+  la herramienta, por sí solo, no es delito.
+ingrediente_autorizacion:
+  literal: null
+  tipo: ninguno
+  quien_autoriza: ninguno
+pena: Hasta 2 años (on indictment)
+tecnicas: [malware.payload]
+la_autorizacion_debe_nombrar: [tecnica_explicita]
+riesgo_residual: medio
+notas_riesgo: >-
+  Según la CPS (guía del 3 de agosto de 2023), «possession alone is not an offence»; pesa si
+  la herramienta se hizo principalmente para delinquir y si se usa ampliamente con fines
+  legítimos. La guía no trata a pentesters.
+fuentes:
+  - url: https://www.legislation.gov.uk/ukpga/1990/18
+    consultado: 2026-12-10
+  - url: https://www.cps.gov.uk/legal-guidance/computer-misuse-act
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} usa cargas ofensivas: CMA s.3A. Solo las listadas en
+    {autorizacion_id}, hasta {vence}.
+  en: >-
+    {tecnica} against {activo} uses offensive payloads: CMA s.3A. Only those listed in
+    {autorizacion_id}, until {vence}.

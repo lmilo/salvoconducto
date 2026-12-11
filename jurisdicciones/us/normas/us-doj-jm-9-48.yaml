@@ -1,0 +1,37 @@
+# Política de la fiscalía federal, no ley: no crea derechos, no ata a fiscales estatales ni
+# impide demandas civiles.
+id: us-doj-jm-9-48
+jurisdiccion: US
+tipo: politica_fiscal
+instrumento: Justice Manual 9-48.000 (Computer Fraud), actualizado en mayo de 2022
+titulo_oficial: Computer Fraud and Abuse Act charging policy
+resumen: >-
+  Los fiscales federales deben abstenerse de acusar la investigación de seguridad de buena
+  fe. No es de buena fe la que busca fallas para extorsionar al dueño. Si quien autorizó
+  revoca de forma expresa, desde ese momento el acceso cuenta como no autorizado.
+ingrediente_autorizacion:
+  literal: good-faith security research
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: [auth.credenciales, contacto.primer_mensaje, explotacion.acceso]
+la_autorizacion_debe_nombrar: [procedimiento_revocacion]
+riesgo_residual: medio
+notas_riesgo: >-
+  La política es «intended solely for the guidance of attorneys for the government». La
+  fecha exacta del anuncio de 2022 no se verificó [NV]. Que no proteja frente a demandas
+  civiles es deducción [interpretación].
+fuentes:
+  - url: https://www.justice.gov/jm/jm-9-48000-computer-fraud
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo}: según el Justice Manual 9-48.000, si el cliente revoca
+    {autorizacion_id}, cualquier acceso posterior cuenta como no autorizado. Vence {vence};
+    detente al recibir la revocación.
+  en: >-
+    {tecnica} against {activo}: under Justice Manual 9-48.000, if the client revokes
+    {autorizacion_id}, any later access counts as unauthorised. Expires {vence}; stop on
+    revocation.

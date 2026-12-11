@@ -1,0 +1,31 @@
+id: int-budapest-art4
+jurisdiccion: INT
+tipo: tratado
+instrumento: Convenio sobre la Ciberdelincuencia (Budapest, 2001), art. 4
+titulo_oficial: Ataques a la integridad de los datos
+resumen: >-
+  Los Estados deben castigar dañar, borrar, deteriorar, alterar o suprimir datos informáticos
+  de forma deliberada e ilegítima; pueden reservarse exigir daños graves.
+ingrediente_autorizacion:
+  literal: deliberada e ilegítima
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: [explotacion.escritura, vuln.dast_activo]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: bajo
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018.html
+    consultado: 2026-12-10
+    nota: Texto del Convenio aprobado por la Ley 1928 de 2018 (C-224 de 2019 lo declaró exequible).
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018_pr001.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede alterar datos (Budapest, art. 4). La ley nacional manda;
+    cobertura: {autorizacion_id} hasta {vence}.
+  en: >-
+    {tecnica} against {activo} may alter data (Budapest art. 4). National law governs;
+    coverage: {autorizacion_id} until {vence}.

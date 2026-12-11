@@ -1,0 +1,38 @@
+# El 6.2 es la única excepción expresa para «pruebas autorizadas» en todo el corpus; el
+# 269E colombiano no la copia.
+id: int-budapest-art6
+jurisdiccion: INT
+tipo: tratado
+instrumento: Convenio sobre la Ciberdelincuencia (Budapest, 2001), art. 6
+titulo_oficial: Abuso de los dispositivos
+resumen: >-
+  Los Estados deben castigar producir, vender, obtener, importar o difundir dispositivos o
+  programas diseñados principalmente para cometer los delitos de los arts. 2 a 5, o
+  contraseñas y códigos de acceso con ese fin. El apartado 2 aclara que no hay
+  responsabilidad cuando el objeto no es delinquir, como en las pruebas autorizadas.
+ingrediente_autorizacion:
+  literal: como es el caso de las pruebas autorizadas o de la protección de un sistema informático
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: null
+tecnicas: [malware.payload]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: bajo
+notas_riesgo: >-
+  En Colombia sirve como criterio de interpretación a favor del auditor autorizado frente al
+  269E [interpretación].
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018.html
+    consultado: 2026-12-10
+    nota: Texto del Convenio aprobado por la Ley 1928 de 2018 (C-224 de 2019 lo declaró exequible).
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_1928_2018_pr001.html
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo}: el art. 6.2 de Budapest excluye las «pruebas autorizadas», pero
+    la ley nacional manda. Cobertura: {autorizacion_id} hasta {vence}.
+  en: >-
+    {tecnica} against {activo}: Budapest art. 6.2 excludes "authorised testing", but national
+    law governs. Coverage: {autorizacion_id} until {vence}.

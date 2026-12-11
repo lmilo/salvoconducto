@@ -1,0 +1,19 @@
+id: gcp
+nombre: Google Cloud
+categoria: nube
+deteccion:
+  ns_sufijos: [.googledomains.com]  # ns-cloud-*.googledomains.com (Cloud DNS)
+  rangos_url: [https://www.gstatic.com/ipranges/cloud.json]
+url_politica: https://support.google.com/cloud/answer/6262505
+fecha_verificacion: 2026-12-10
+estado_verificacion: parcial  # AUP no leído completo; terceros contratados no mencionados [NV]
+pruebas_activas: permitidas
+tecnicas_prohibidas: [dos.*]
+ip_compartida: false
+quien_autoriza: dueño del proyecto
+condiciones:
+  - Cumplir el AUP y los ToS; afectar solo proyectos propios del cliente.
+  - Las fallas de la plataforma de Google van por su VRP, no en el reporte del cliente.
+notas: >-
+  «you are not required to contact us». AUP: https://cloud.google.com/terms/aup. Si un tercero
+  contratado puede probar no está dicho [NV].

@@ -1,0 +1,30 @@
+id: gb-cma-s3za
+jurisdiccion: GB
+tipo: penal
+instrumento: Computer Misuse Act 1990, s.3ZA
+titulo_oficial: Unauthorised acts causing, or creating risk of, serious damage
+resumen: >-
+  Castiga el acto no autorizado que causa, o crea un riesgo significativo de causar, un daño
+  grave de tipo material al bienestar humano, el ambiente, la economía o la seguridad
+  nacional.
+ingrediente_autorizacion:
+  literal: unauthorised act
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: Hasta 14 años; perpetua si hay riesgo para la vida o la seguridad nacional
+tecnicas: [dos.estres]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, revision_abogado]
+riesgo_residual: alto
+fuentes:
+  - url: https://www.legislation.gov.uk/ukpga/1990/18
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    ATENCIÓN: {tecnica} sobre {activo} puede afectar servicios esenciales: CMA s.3ZA (hasta 14
+    años o perpetua). Solo con lo que nombra {autorizacion_id} y revisión de abogado, hasta
+    {vence}.
+  en: >-
+    WARNING: {tecnica} against {activo} may affect essential services: CMA s.3ZA (up to 14
+    years or life). Only what {autorizacion_id} names, with a lawyer's review, until {vence}.

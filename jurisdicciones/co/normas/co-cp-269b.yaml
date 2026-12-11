@@ -1,0 +1,40 @@
+id: co-cp-269b
+jurisdiccion: CO
+tipo: penal
+instrumento: Código Penal (Ley 599 de 2000), art. 269B, adicionado por la Ley 1273 de 2009, art. 1
+titulo_oficial: Obstaculización ilegítima de sistema informático o red de telecomunicación
+resumen: >-
+  Castiga impedir u obstaculizar el funcionamiento o el acceso normal a un sistema, a sus
+  datos o a una red, sin estar facultado. Es subsidiario: cede ante un delito con pena mayor.
+ingrediente_autorizacion:
+  literal: sin estar facultado para ello
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: >-
+  Prisión de 48 a 96 meses y multa de 100 a 1.000 SMMLV, siempre que la conducta no
+  constituya delito sancionado con una pena mayor
+tecnicas: [auth.fuerza_bruta, descubrimiento.dns_enum, descubrimiento.puertos, descubrimiento.rutas, dos.estres, tls.escaneo, vuln.api_lectura, vuln.dast_activo, vuln.plantillas_no_intrusivas]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
+riesgo_residual: medio
+notas_riesgo: >-
+  A diferencia del art. 5 de Budapest, el texto no exige que la obstaculización sea grave.
+  Bloquear cuentas reales con fuerza bruta o degradar el servicio con un escaneo también
+  entra aquí. Para DoS hace falta además el permiso del proveedor.
+fuentes:
+  - url: http://www.secretariasenado.gov.co/senado/basedoc/ley_0599_2000_pr010.html
+    consultado: 2026-12-10
+    corte_fuente: 2026-11-30
+    nota: Notas de vigencia no legibles [NV parcial].
+  - url: https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_1273_2009.htm
+    consultado: 2026-12-10
+estado_verificacion: verificado
+vigencia: {desde: 2009-01-05, hasta: null, ultima_revision: 2026-12-10}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede degradar el servicio. El art. 269B castiga obstaculizar un
+    sistema «sin estar facultado para ello» (48 a 96 meses). La autorización {autorizacion_id}
+    fija el ritmo máximo y vence {vence}; respeta el ritmo del plan.
+  en: >-
+    {tecnica} against {activo} may degrade the service. Art. 269B punishes obstructing a
+    system "without being entitled to do so" (48 to 96 months). Authorisation
+    {autorizacion_id} sets the maximum rate and expires {vence}; keep to the plan's rate.

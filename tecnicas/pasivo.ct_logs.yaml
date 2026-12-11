@@ -1,0 +1,19 @@
+id: pasivo.ct_logs
+nombre:
+  es: Registros de Certificate Transparency
+  en: Certificate Transparency logs
+nivel: 0
+estado_defecto: P
+riesgo: bajo
+descripcion:
+  es: >-
+    Consulta crt.sh (con caché, máximo 5 peticiones por minuto) o Cert Spotter para ver
+    certificados emitidos y sus nombres. No envía tráfico al objetivo.
+  en: >-
+    Queries crt.sh (cached, at most 5 requests per minute) or Cert Spotter for issued
+    certificates and their names. It sends no traffic to the target.
+protocolos: [terceros]
+prohibida_en_ip_compartida: false
+simulacro: true
+requiere_nombrar: []
+normas: {}
