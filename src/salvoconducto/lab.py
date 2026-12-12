@@ -237,6 +237,97 @@ def _compose(lb: dict, nombre: str, *args: str, entorno: dict | None = None):
     )  # fmt: skip
 
 
+def ca_lab() -> Path:
+    """CA propia del laboratorio (fuera del repo). La compuerta confía en ella SOLO en
+    encargos de laboratorio, para poder auditar el HTTPS de los labs; testssl, que va
+    directo, la ve como lo que es: una cadena no confiable."""
+    import datetime as dt
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    d = dir_lab() / 'ca'
+    cert_p, llave_p = d / 'ca.pem', d / 'ca.key'
+    if cert_p.exists() and llave_p.exists():
+        return cert_p
+    d.mkdir(mode=0o700, exist_ok=True)
+    llave = ec.generate_private_key(ec.SECP256R1())
+    nombre = x509.Name(
+        [x509.NameAttribute(NameOID.COMMON_NAME, 'CA del laboratorio de salvoconducto')]
+    )
+    ahora = dt.datetime.now(dt.UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(nombre)
+        .issuer_name(nombre)
+        .public_key(llave.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(ahora - dt.timedelta(hours=1))
+        .not_valid_after(ahora + dt.timedelta(days=825))
+        .add_extension(x509.BasicConstraints(ca=True, path_length=0), critical=True)
+        .add_extension(
+            x509.KeyUsage(False, False, False, False, False, True, True, False, False),
+            critical=True,
+        )
+        .sign(llave, hashes.SHA256())
+    )
+    fd = os.open(llave_p, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, 'wb') as f:
+        f.write(
+            llave.private_bytes(
+                serialization.Encoding.PEM,
+                serialization.PrivateFormat.PKCS8,
+                serialization.NoEncryption(),
+            )
+        )
+    cert_p.write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    return cert_p
+
+
+def certificado_lab(host: str) -> Path:
+    """Certificado del host firmado por la CA del laboratorio. Carpeta legible por el
+    usuario sin privilegios del contenedor: es un lab con datos ficticios."""
+    import datetime as dt
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    ca_p = ca_lab()
+    ca = x509.load_pem_x509_certificate(ca_p.read_bytes())
+    ca_llave = serialization.load_pem_private_key((ca_p.parent / 'ca.key').read_bytes(), None)
+    d = dir_lab() / f'tls-{host}'
+    d.mkdir(exist_ok=True)
+    os.chmod(d, 0o755)
+    llave = ec.generate_private_key(ec.SECP256R1())
+    ahora = dt.datetime.now(dt.UTC)
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, host)]))
+        .issuer_name(ca.subject)
+        .public_key(llave.public_key())
+        .serial_number(x509.random_serial_number())
+        .not_valid_before(ahora - dt.timedelta(hours=1))
+        .not_valid_after(ahora + dt.timedelta(days=90))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName(host)]), critical=False)
+        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+        .sign(ca_llave, hashes.SHA256())
+    )
+    (d / 'cert.pem').write_bytes(cert.public_bytes(serialization.Encoding.PEM))
+    (d / 'key.pem').write_bytes(
+        llave.private_bytes(
+            serialization.Encoding.PEM,
+            serialization.PrivateFormat.PKCS8,
+            serialization.NoEncryption(),
+        )
+    )
+    os.chmod(d / 'key.pem', 0o644)
+    return d
+
+
 def _cuentas_sembradas(lb: dict, semilla: str) -> dict[str, str]:
     """Las cuentas de la app sembrada salen de la semilla (fallas.cuentas)."""
     import importlib.util
@@ -275,6 +366,8 @@ def arriba(nombre: str) -> dict:
         return lb
     args = ['run', '-d', '--name', cont, '--label', f'{ETIQUETA}={nombre}',
             '--network', RED, '--ip', lb['ip']]  # fmt: skip
+    if lb.get('tls'):
+        args += ['-v', f'{certificado_lab(lb["host"])}:/tls:ro']
     for k in entorno:
         args += ['-e', k]  # el valor va por el entorno del proceso: la semilla no queda en argv
     subprocess.run(

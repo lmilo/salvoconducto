@@ -251,12 +251,15 @@ class H(http.server.BaseHTTPRequestHandler):
 
 
 def _tls() -> ssl.SSLContext:
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    if os.path.exists('/tls/cert.pem'):  # firmado por la CA del laboratorio (lab.py)
+        ctx.load_cert_chain('/tls/cert.pem', '/tls/key.pem')
+        return ctx
     subprocess.run(
         ['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '30',
          '-subj', '/CN=sembrada.lab.test', '-keyout', '/tmp/k.pem', '-out', '/tmp/c.pem'],
         check=True, capture_output=True,
     )  # fmt: skip
-    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.load_cert_chain('/tmp/c.pem', '/tmp/k.pem')
     return ctx
 

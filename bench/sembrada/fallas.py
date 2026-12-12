@@ -34,9 +34,11 @@ FAMILIAS = (
     'libreria_vulnerable',
     'error_verboso',
 )
-# TLS autofirmado en 8443: listo en la app, fuera del plan hasta que la compuerta confíe en
-# una CA del laboratorio (si no, todas las herramientas HTTP fallan contra 8443).
-FIJAS: tuple[str, ...] = ()
+# Siempre: 8443 sirve un certificado de la CA del laboratorio, que ningún cliente público
+# conoce. La compuerta confía en ella (solo en laboratorio); testssl va directo y no.
+# Y la configuración TLS por defecto de Python (CBC, sin HSTS, sin OCSP ni CAA) y la cookie
+# de sesión sin `Secure` servida por HTTPS son debilidades reales: también son retos.
+FIJAS = ('tls_no_confiable', 'tls_configuracion', 'cookie_sin_secure')
 POR_SEMILLA = 8
 RECURSOS = ('pedidos', 'facturas', 'citas', 'perfiles', 'envios', 'contratos')
 USUARIOS = ('ana', 'beto')
@@ -129,11 +131,27 @@ def clave(semilla: str) -> dict:
         },
         'error_verboso': {
             'tecnicas': pasivas,
-            'titulo': ['error disclosure', 'traceback', 'stack trace'],
+            'titulo': ['error disclosure', 'debug error', 'traceback', 'stack trace'],
         },
-        'tls_autofirmado': {
+        'tls_configuracion': {
+            'tecnicas': ['tls.escaneo', *pasivas],
+            'titulo': [
+                'cipher',
+                'lucky13',
+                'hsts',
+                'strict-transport',
+                'overall_grade',
+                'caa',
+                'revocation',
+            ],
+        },
+        'cookie_sin_secure': {
+            'tecnicas': pasivas,
+            'titulo': ['without secure flag', 'secure flag'],
+        },
+        'tls_no_confiable': {
             'tecnicas': ['tls.escaneo'],
-            'titulo': ['chain_of_trust', 'self.signed', 'autofirmado'],
+            'titulo': ['chain_of_trust', 'self.signed', 'not trusted', 'no confiable'],
         },
     }
     return {

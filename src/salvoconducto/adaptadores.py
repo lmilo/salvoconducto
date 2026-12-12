@@ -166,7 +166,7 @@ def _cwe(v) -> list[str]:
 # Rutas cuyo solo acceso ya es un problema probable: el agente las revisa.
 RUTA_SENSIBLE = re.compile(
     r'(/\.git(/|$)|/\.env|/\.svn|/\.ds_store|\.bak$|\.old$|\.orig$|\.swp$|~$|\.sql$|\.zip$|'
-    r'\.tar(\.gz)?$|/backup|/dump$|/ftp(/|$)|/metrics$|/actuator|/server-status|/phpinfo|'
+    r'\.tar(\.gz)?$|\.ini$|/config(/|$)|/database(/|$)|/backup|/dump$|/ftp(/|$)|/metrics$|/actuator|/server-status|/phpinfo|'
     r'/swagger|/api-docs|/openapi|/graphql$|/debug|/logs?(/|$)|/admin|/console)',
     re.IGNORECASE,
 )

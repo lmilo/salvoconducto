@@ -69,6 +69,40 @@ class Peticion(BaseModel):
         return self
 
 
+def capturar(spec: str, texto: str, cabeceras: list[list[str]]) -> str:
+    """De dónde sale una variable capturada:
+      a.b.0            → camino en el cuerpo JSON (por defecto)
+      cookie:NOMBRE    → valor de la cookie que puso el servidor (Set-Cookie)
+      cabecera:NOMBRE  → valor de una cabecera de la respuesta
+      regex:PATRON     → primer grupo del patrón en el cuerpo (p. ej. el token CSRF de un
+                         formulario HTML)
+    El valor nunca se muestra: solo queda el nombre de la variable."""
+    tipo, _, arg = spec.partition(':') if spec.split(':', 1)[0] in _FUENTES else ('json', '', spec)
+    if tipo == 'json':
+        return str(_extraer(json.loads(texto), arg))
+    if tipo == 'cookie':
+        for k, v in cabeceras:
+            if k.lower() == 'set-cookie':
+                nombre, _, resto = v.partition('=')
+                if nombre.strip() == arg:
+                    return resto.split(';', 1)[0].strip()
+        raise KeyError(f'la respuesta no puso la cookie {arg}')
+    if tipo == 'cabecera':
+        for k, v in cabeceras:
+            if k.lower() == arg.lower():
+                return v
+        raise KeyError(f'la respuesta no trae la cabecera {arg}')
+    if len(arg) > 300:
+        raise ValueError('patrón demasiado largo')
+    m = re.search(arg, texto)
+    if m is None or not m.groups():
+        raise KeyError('el patrón no encontró nada (o no tiene un grupo)')
+    return m.group(1)
+
+
+_FUENTES = {'json', 'cookie', 'cabecera', 'regex'}
+
+
 class Guion(BaseModel):
     model_config = ConfigDict(extra='forbid')
     tecnica: str
@@ -237,14 +271,12 @@ def ejecutar(
             todas = {k.lower(): v for k, v in datos['cabeceras']}
             r.cabeceras = {k: _cabecera(k, v) for k, v in todas.items() if k in _CABECERAS_VISIBLES}
             r.cuerpo = enmascarar(texto[:MUESTRA])
-            if p.capturar:
+            for nombre, spec in p.capturar.items():
                 try:
-                    js = json.loads(texto)
-                    for nombre, camino in p.capturar.items():
-                        variables[nombre] = str(_extraer(js, camino))
-                        r.capturado.append(nombre)
-                except (json.JSONDecodeError, KeyError, IndexError) as e:
-                    r.motivo = f'no se pudo capturar {e}'
+                    variables[nombre] = capturar(spec, texto, datos['cabeceras'])
+                    r.capturado.append(nombre)
+                except (json.JSONDecodeError, KeyError, IndexError, ValueError) as e:
+                    r.motivo = f'no se pudo capturar {nombre}: {e}'
             transcripcion = json.dumps(
                 {
                     'peticion': {

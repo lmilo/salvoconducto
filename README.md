@@ -108,28 +108,34 @@ explotar; lo demás queda fuera a propósito y la clave lo dice.
 | DVWA | 17 % (2/12) | 33 % | 100 % | 12 685 |
 | App sembrada, semilla 1 | 75 % (6/8) | 77 % | 100 % | 14 556 |
 | App sembrada, semilla 2 | 100 % (8/8) | 100 % | 100 % | 12 448 |
+| App sembrada, semilla 3 (HTTP + HTTPS) | 100 % (11/11) | 100 % | n/a | 24 906 |
 
 - **App sembrada** (`bench/sembrada`): 8 de 14 familias de fallas, con rutas y valores
   que decide una semilla rotada en cada `lab up`; la clave se recalcula de la semilla y el
   hook del plugin no deja leerla. Juice Shop publica sus soluciones; esta no. La semilla 1
   sacó a la luz tres falsos positivos de la herramienta (401 y `security.txt` contados como
   rutas expuestas) y una lista de rutas sin `metrics` ni `openapi.json`; se corrigieron
-  antes de la semilla 2, que tocó otras fallas. Hacen falta más semillas para un número
-  estable.
-- **DVWA**: casi todo está detrás de un login con token anti-CSRF; `request` todavía no
-  captura de HTML ni de cookies, así que el barrido solo ve dos páginas.
+  antes de la semilla 2, que tocó otras fallas. La semilla 3 añade 8443 con un certificado
+  de la CA del laboratorio y tres retos fijos (cadena no confiable, configuración TLS por
+  defecto, cookie sin `Secure`); su IDOR quedó apagado y la prueba dio 403, así que no se
+  registró nada. Hacen falta más semillas para un número estable.
+- **DVWA**: casi todo está detrás de un login con token anti-CSRF. `request` ya captura
+  cookies, cabeceras y tokens de HTML (`cookie:`, `cabecera:`, `regex:`) y entra con la
+  cuenta de prueba, pero el barrido automático sigue sin sesión: el número no cambia hasta
+  que el agente grabe las pruebas autenticadas.
 - **crAPI**: los 5 retos detectables salen de la prueba de autorización por objeto; además
   encontró un `.env` con credenciales que no está entre sus retos (por eso baja la
   precisión «herramientas»: no hay reto con el que cruzarlo).
-- **Sin probar en vivo**: naabu, testssl, Schemathesis y takeover. La app sembrada sirve
-  HTTPS autofirmado en 8443, pero la compuerta verifica el certificado del destino (como debe
-  con un cliente real); falta que confíe en una CA propia del laboratorio.
+- **HTTPS en laboratorio**: la compuerta confía en una CA propia del laboratorio
+  (`lab.ca_lab`) solo en encargos de laboratorio; con un cliente real verifica contra las CA
+  públicas. katana, ffuf, httpx, ZAP, nuclei y testssl corrieron por 8443.
+- **Sin probar en vivo**: naabu, Schemathesis y takeover.
 - **Costo en tokens**: sin medir (`bench --tokens N` lo registra).
 
 ## Instalación (desarrollo)
 
 ```bash
-mise install && uv sync --extra tsa --extra pdf   # pdf: WeasyPrint (necesita pango)
+mise install && uv sync --extra tsa --extra pdf   # pdf: WeasyPrint (necesita pango; con libharfbuzz-subset el PDF tarda segundos, sin ella ~15 s)
 docker build -t salvoconducto/compuerta:0.1.0 compuerta
 for d in imagenes/*/; do   # una imagen por herramienta, versión en el Dockerfile
   n=$(basename $d); v=$(grep -m1 -oP '(?<=ARG VERSION=)\S+' $d/Dockerfile || echo 0.1.0)

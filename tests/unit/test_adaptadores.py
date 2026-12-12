@@ -139,7 +139,12 @@ def test_ffuf_no_cuenta_como_accesible_lo_que_redirige_al_login():
         {'status': 301, 'url': 'http://j.test:3000/ftp', 'redirectlocation': '/ftp/'},
     ]  # fmt: skip
     s = _s('\n'.join(json.dumps(f) for f in filas))
-    assert [h.url for h in ad.FFUF.parsear(s, CTX)] == ['http://j.test:3000/ftp']
+    # /config (301 a sí mismo con barra) y /php.ini (200) sí cuentan; el 302 al login no.
+    assert [h.url for h in ad.FFUF.parsear(s, CTX)] == [
+        'http://dvwa.lab.test:80/config',
+        'http://dvwa.lab.test:80/php.ini',
+        'http://j.test:3000/ftp',
+    ]
     # La ruta sigue en la superficie: existe, aunque esté detrás del login.
     assert 'http://dvwa.lab.test:80/phpinfo.php' in ad.FFUF.superficie(s, CTX)['rutas']
 

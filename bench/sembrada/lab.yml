@@ -5,4 +5,5 @@ ip: 192.0.2.40
 puerto: 8080
 licencia: Apache-2.0
 semilla: true
+tls: 8443  # certificado de la CA del laboratorio (lab.ca_lab)
 construir: {imagen: 'salvoconducto/sembrada:0.1.0', contexto: .}

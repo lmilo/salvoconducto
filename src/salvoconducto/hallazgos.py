@@ -11,9 +11,12 @@ Reglas (PLAN §6, falsos positivos):
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
 import json
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -134,13 +137,24 @@ class Almacen:
     def __init__(self, ruta: Path):
         self.ruta = ruta
 
+    @contextmanager
+    def _cerrojo(self) -> Iterator[None]:
+        """Leer-modificar-escribir en exclusiva: el barrido y el agente agregan a la vez."""
+        self.ruta.parent.mkdir(parents=True, exist_ok=True)
+        with open(self.ruta.with_suffix('.cerrojo'), 'w') as f:
+            fcntl.flock(f, fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(f, fcntl.LOCK_UN)
+
     def cargar(self) -> list[Hallazgo]:
         if not self.ruta.exists():
             return []
         return [Hallazgo.model_validate(x) for x in json.loads(self.ruta.read_text('utf-8'))]
 
     def _guardar(self, hs: list[Hallazgo]) -> None:
-        tmp = self.ruta.with_suffix('.tmp')
+        tmp = self.ruta.with_suffix(f'.{os.getpid()}.tmp')
         tmp.write_text(
             json.dumps([h.model_dump(mode='json') for h in hs], ensure_ascii=False, indent=1),
             encoding='utf-8',
@@ -149,6 +163,10 @@ class Almacen:
 
     def agregar(self, nuevos: list[Hallazgo]) -> tuple[int, int]:
         """(nuevos, repetidos)."""
+        with self._cerrojo():
+            return self._agregar(nuevos)
+
+    def _agregar(self, nuevos: list[Hallazgo]) -> tuple[int, int]:
         hs = self.cargar()
         por_huella = {h.huella: h for h in hs}
         n = r = 0
@@ -178,6 +196,10 @@ class Almacen:
         raise KeyError(f'no existe el hallazgo {hid}')
 
     def actualizar(self, h: Hallazgo) -> None:
+        with self._cerrojo():
+            self._actualizar(h)
+
+    def _actualizar(self, h: Hallazgo) -> None:
         hs = self.cargar()
         for i, x in enumerate(hs):
             if x.id == h.id:

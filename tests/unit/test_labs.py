@@ -96,7 +96,7 @@ def test_autorizacion_de_ejemplo_coincide_con_el_lab(nombre):
     a = yaml.safe_load((BENCH / nombre / 'autorizacion.ejemplo.yml').read_text('utf-8'))
     incluidos = a['alcance']['incluidos']
     assert [(x['host'], x['puertos'], x['entorno']) for x in incluidos] == [
-        (lb['host'], [lb['puerto']], 'laboratorio')
+        (lb['host'], [lb['puerto']] + ([lb['tls']] if lb.get('tls') else []), 'laboratorio')
     ]
     tecnicas = catalogo().tecnicas
     assert all(t in tecnicas for t in a['tecnicas']['permitidas'])
@@ -277,3 +277,18 @@ def test_bola_del_agente_hace_fallar_el_control(tmp_path):
     filas = cob.matriz(Plan(), [{'tecnica': 'authz.idor', 'ok': True}], [guardado], {})
     (fila,) = [f for f in filas if 'authz.idor' in f.control.tecnicas]
     assert fila.estado == 'falla'
+
+
+def test_certificado_del_lab_lo_firma_la_ca_del_lab(tmp_path, monkeypatch):
+    from cryptography import x509
+
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path))
+    ca_p = lab.ca_lab()
+    assert lab.ca_lab() == ca_p  # se reusa, no se regenera
+    assert stat.S_IMODE((ca_p.parent / 'ca.key').stat().st_mode) == 0o600
+    d = lab.certificado_lab('sembrada.lab.test')
+    ca = x509.load_pem_x509_certificate(ca_p.read_bytes())
+    cert = x509.load_pem_x509_certificate((d / 'cert.pem').read_bytes())
+    cert.verify_directly_issued_by(ca)
+    san = cert.extensions.get_extension_for_class(x509.SubjectAlternativeName).value
+    assert san.get_values_for_type(x509.DNSName) == ['sembrada.lab.test']

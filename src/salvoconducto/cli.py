@@ -566,8 +566,13 @@ def cmp_abrir(auth_id: AuthId) -> None:
         c.aplicar(p)
     else:
         if _es_lab(a):
+            import shutil
+
             from salvoconducto import lab
 
+            # Solo en laboratorio: el proxy confía en la CA del lab para el HTTPS de los labs.
+            c.dir_config.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(lab.ca_lab(), c.dir_config / 'lab-ca.pem')
             c.levantar(p, red_docker=lab.RED, ip=lab.IP_COMPUERTA)
         else:
             c.levantar(p)

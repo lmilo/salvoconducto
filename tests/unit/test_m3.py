@@ -375,3 +375,50 @@ def test_propuesta_de_remediacion_prioriza_lo_confirmado():
     assert len(rem.propuesta(doble, [idor, csp, info])) == 2  # H-2 no se cobra dos veces
     v = rem.veredicto(ps, matriz)
     assert 'un problema grave' in v and '2 áreas sin revisar' in v
+
+
+def test_almacen_no_pierde_hallazgos_con_escrituras_simultaneas(tmp_path):
+    from concurrent.futures import ProcessPoolExecutor
+
+    ruta = tmp_path / 'hallazgos.json'
+    with ProcessPoolExecutor(4) as ex:
+        list(ex.map(_agregar_uno, [(ruta, i) for i in range(24)]))
+    from salvoconducto.hallazgos import Almacen
+
+    hs = Almacen(ruta).cargar()
+    assert len(hs) == 24 and len({h.id for h in hs}) == 24
+
+
+def _agregar_uno(args):
+    from salvoconducto.hallazgos import Almacen, Hallazgo
+
+    ruta, i = args
+    h = Hallazgo(
+        tecnica='t',
+        herramienta='h',
+        host='a.test',
+        titulo=f'hallazgo {i}',
+        url=f'http://a.test/{i}',
+    )
+    Almacen(ruta).agregar([h])
+
+
+def test_capturar_de_html_cookies_y_cabeceras():
+    from salvoconducto.peticiones import capturar
+
+    html = "<form><input type='hidden' name='user_token' value='9f8e7d6c' /></form>"
+    cab = [
+        ['Set-Cookie', 'security=low; path=/'],
+        ['Set-Cookie', 'PHPSESSID=abc123; path=/; HttpOnly'],
+        ['Location', '/index.php'],
+    ]
+    assert capturar(r"regex:name='user_token' value='([0-9a-f]+)'", html, cab) == '9f8e7d6c'
+    assert capturar('cookie:PHPSESSID', html, cab) == 'abc123'
+    assert capturar('cabecera:location', html, cab) == '/index.php'
+    assert capturar('a.b.1', '{"a": {"b": [0, 7]}}', []) == '7'  # sintaxis de siempre
+    import pytest
+
+    with pytest.raises(KeyError):
+        capturar('cookie:otra', html, cab)
+    with pytest.raises(KeyError):
+        capturar('regex:no-hay-grupo', html, cab)
