@@ -10,6 +10,7 @@ from __future__ import annotations
 import http.server
 import json
 import os
+import re
 import secrets
 import ssl
 import subprocess
@@ -22,9 +23,13 @@ SEMILLA = os.environ['SALVO_SEMILLA']
 C = fallas.configuracion(SEMILLA)
 ACTIVAS = set(C['activas'])
 CUENTAS = fallas.cuentas(SEMILLA)
+_CORREO_DEBIL, _CLAVE_DEBIL = fallas.cuenta_debil(SEMILLA)
+CUENTAS['carla'] = (_CORREO_DEBIL, _CLAVE_DEBIL)  # reto N5: clave débil para fuerza bruta
 SESIONES: dict[str, str] = {}  # token -> usuario
 RECURSO = C['recurso']
 DUENO = {i: u for u, i in C['ids'].items()}
+NOTAS: dict[int, str] = {}  # reto N5: campo escribible sin autorización (explotacion.escritura)
+_NOTA = re.compile(rf'^/api/{re.escape(RECURSO)}/(\d+)/nota$')
 
 
 def _pagina() -> str:
@@ -210,9 +215,27 @@ class H(http.server.BaseHTTPRequestHandler):
                 '    fila = consulta.fetchone()[0]\n'
                 "TypeError: 'NoneType' object is not subscriptable\n</pre>",
             )
+        if (m := _NOTA.match(ruta)) is not None:
+            # Reto N5 (explotacion.escritura): la nota se lee sin sesión; su PUT tampoco pide
+            # autorización. Separado del recurso con IDOR a propósito.
+            return self._enviar(
+                200, 'application/json', json.dumps({'nota': NOTAS.get(int(m.group(1)), '')})
+            )
         if ruta.startswith(f'/api/{RECURSO}/'):
             return self._recurso(ruta.rsplit('/', 1)[-1])
         return self._404()
+
+    def do_PUT(self):
+        m = _NOTA.match(urlsplit(self.path).path)
+        if m is None:
+            return self._404()
+        n = int(self.headers.get('Content-Length') or 0)
+        try:
+            datos = json.loads(self.rfile.read(n) or b'{}')
+        except ValueError:
+            return self._enviar(400, 'application/json', '{"error": "json inválido"}')
+        NOTAS[int(m.group(1))] = str(datos.get('nota', ''))  # acepta la escritura sin autorización
+        return self._enviar(200, 'application/json', '{"ok": true}')
 
     def _usuario(self) -> str | None:
         auth = self.headers.get('Authorization', '')
@@ -244,9 +267,10 @@ class H(http.server.BaseHTTPRequestHandler):
             ):
                 t = secrets.token_hex(24)
                 SESIONES[t] = u
-                return self._enviar(
-                    200, 'application/json', json.dumps({'token': t, RECURSO: [C['ids'][u]]})
-                )
+                cuerpo = {'token': t}
+                if u in C['ids']:  # carla (clave débil) no es dueña de ningún recurso
+                    cuerpo[RECURSO] = [C['ids'][u]]
+                return self._enviar(200, 'application/json', json.dumps(cuerpo))
         return self._enviar(401, 'application/json', '{"error": "credenciales inválidas"}')
 
 

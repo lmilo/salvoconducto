@@ -100,7 +100,8 @@ def test_autorizacion_de_ejemplo_coincide_con_el_lab(nombre):
     ]
     tecnicas = catalogo().tecnicas
     assert all(t in tecnicas for t in a['tecnicas']['permitidas'])
-    assert all(tecnicas[t].nivel <= 4 for t in a['tecnicas']['permitidas'])
+    # Una N5 solo puede estar si tiene ejecutor (nunca las de capacidad ofensiva pura).
+    assert all(tecnicas[t].nivel <= 4 or tecnicas[t].ejecutor for t in a['tecnicas']['permitidas'])
     for c in a.get('cuentas_prueba', []):
         assert c['host'] == lb['host']
         assert c['usuario_env'].startswith('SALVO_LAB_') and c['clave_env'].startswith('SALVO_LAB_')

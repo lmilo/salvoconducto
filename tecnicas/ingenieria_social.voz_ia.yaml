@@ -18,6 +18,7 @@ descripcion:
 protocolos: [humano]
 prohibida_en_ip_compartida: false
 simulacro: true
+ejecutor: false  # sin ejecutor en la CLI: capacidad ofensiva real que la herramienta no agrega
 requiere_nombrar: [tecnica_explicita, ventana_horaria, lista_destinatarios, consentimiento_suplantado, revision_abogado]
 normas:
   CO: [co-cp-296]

@@ -211,6 +211,8 @@ def _motivo_exclusion(
     aprobados: set[str],
 ) -> str | None:
     t = cat.tecnicas[tid]
+    if not t.ejecutor:
+        return 'fuera del alcance de la herramienta: no tiene ejecutor en la CLI'
     if t.prohibida_en_ip_compartida and compartida:
         return 'IP compartida (CDN, constructor u hosting compartido): esta técnica tocaría a otros clientes'
     if t.nivel >= 2:
@@ -296,6 +298,8 @@ def decidir(
     if tecnica not in cat.tecnicas:
         return no(f'técnica desconocida: {tecnica}')
     t = cat.tecnicas[tecnica]
+    if not t.ejecutor:
+        return no('fuera del alcance de la herramienta: no tiene ejecutor en la CLI')
     if t.nivel >= 2:
         if control is None or control.hash != plan.auth_hash or control.verificado_en is None:
             return no('falta la prueba técnica de control vigente para esta autorización')

@@ -31,7 +31,9 @@ def es_publica_prueba(ip) -> bool:
     return any(ip in n for n in TESTNET) or red.ip_global(ip)
 
 
-def _t(id_, nivel, estado='C', riesgo='medio', compartida=False, req=None, normas=None):
+def _t(
+    id_, nivel, estado='C', riesgo='medio', compartida=False, req=None, normas=None, ejecutor=True
+):
     return Tecnica(
         id=id_,
         nombre={'es': id_},
@@ -43,6 +45,7 @@ def _t(id_, nivel, estado='C', riesgo='medio', compartida=False, req=None, norma
         prohibida_en_ip_compartida=compartida,
         requiere_nombrar=req or [],
         normas=normas or {},
+        ejecutor=ejecutor,
     )
 
 

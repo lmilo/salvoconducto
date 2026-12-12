@@ -200,16 +200,25 @@ def _preguntar(motivo: str) -> dict:
     }
 
 
-def es_cierre(comando: str) -> bool:
-    """`salvoconducto cerrar` (o `salvo cerrar`), aunque venga dentro de `uv run`."""
+def _subcomando_cli(comando: str, sub: str) -> bool:
+    """`salvoconducto <sub>` (o `salvo <sub>`), aunque venga dentro de `uv run`."""
     segmentos, _ = _dividir(comando)
     for seg in segmentos:
         tokens = _tokens(seg)
-        if _es_cli(seg) and 'cerrar' in tokens:
-            i = tokens.index('cerrar')
+        if _es_cli(seg) and sub in tokens:
+            i = tokens.index(sub)
             if i > 0 and os.path.basename(tokens[i - 1]) in PREFIJOS_CLI:
                 return True
     return False
+
+
+def es_cierre(comando: str) -> bool:
+    return _subcomando_cli(comando, 'cerrar')
+
+
+def es_n5_real(comando: str) -> bool:
+    """`salvoconducto n5 ...` sin `--simulacro`: la corrida que de verdad toca el objetivo."""
+    return _subcomando_cli(comando, 'n5') and '--simulacro' not in _tokens(comando)
 
 
 _AYUDA = (
@@ -261,6 +270,14 @@ def decidir_pre(entrada: dict, base: Path | None = None) -> dict | None:
             return _preguntar(
                 'salvoconducto cerrar destruye la llave de la evidencia (irreversible). '
                 'Confírmalo solo si el reporte ya se entregó.'
+            )
+        if es_n5_real(comando):
+            # Técnica N5: fuerza bruta de cuentas de prueba o escritura en el objetivo.
+            # La aprueba una persona aunque la sesión deje pasar todo; el simulacro no.
+            return _preguntar(
+                'salvoconducto n5 ejecuta una técnica de alto riesgo (fuerza bruta o '
+                'escritura) contra el objetivo. Confírmala solo si la autorización la nombra '
+                'y ya corriste el simulacro.'
             )
         if _RE_EVIDENCIA.search(comando) and not es_solo_cli(comando):
             return _negar(

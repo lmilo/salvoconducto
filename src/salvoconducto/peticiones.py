@@ -123,6 +123,7 @@ class Respuesta:
     cuerpo: str = ''
     capturado: list[str] = field(default_factory=list)
     evidencia: str | None = None
+    sha_evidencia: str | None = None
 
 
 def _sustituir(v, valores: dict[str, str]):
@@ -292,6 +293,7 @@ def ejecutar(
             )
             pieza = boveda.guardar(f'request-{p.nombre}', transcripcion)
             r.evidencia, sha_evidencia = pieza.archivo, pieza.sha256
+            r.sha_evidencia = sha_evidencia
         b.anotar(
             'accion',
             objetivo=d.host,

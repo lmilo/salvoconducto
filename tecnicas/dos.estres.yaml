@@ -17,6 +17,7 @@ descripcion:
 protocolos: [http, tcp]
 prohibida_en_ip_compartida: true
 simulacro: true
+ejecutor: false  # sin ejecutor en la CLI: capacidad ofensiva real que la herramienta no agrega
 requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo, aprobacion_proveedor, revision_abogado]
 normas:
   CO: [co-cp-269b]

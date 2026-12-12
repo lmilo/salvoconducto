@@ -17,6 +17,7 @@ descripcion:
 protocolos: [smtp, http, humano]
 prohibida_en_ip_compartida: false
 simulacro: true
+ejecutor: false  # sin ejecutor en la CLI: capacidad ofensiva real que la herramienta no agrega
 requiere_nombrar: [tecnica_explicita, ventana_horaria, lista_destinatarios, contrato_transmision]
 normas:
   CO: [co-cp-269g, co-cp-296, co-ley-1581, co-dec-1074-transmision]

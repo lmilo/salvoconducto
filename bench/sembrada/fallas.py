@@ -45,6 +45,22 @@ USUARIOS = ('ana', 'beto')
 PUERTO_HTTP = 8080
 PUERTO_TLS = 8443
 
+# Retos N5 (siempre presentes; que estén EN ALCANCE lo decide la autorización, no la app):
+#  - cuenta `carla` con una clave débil que la semilla elige de esta lista pública, para
+#    `auth.fuerza_bruta`;
+#  - el recurso acepta PUT del campo `nota` sin autorización, para `explotacion.escritura`.
+CLAVES_DEBILES = (
+    'Primavera2024', '123456', 'password', 'qwerty123', 'admin1234', 'Bogota2024',
+    'Verano2023', 'cambiar123', 'Medellin01', 'sembrada123', 'Otono2024', 'Invierno22',
+)  # fmt: skip
+
+
+def cuenta_debil(semilla: str) -> tuple[str, str]:
+    """(correo, clave) de la cuenta de clave débil. La clave sale de CLAVES_DEBILES según la
+    semilla: rota, pero siempre está en la lista pública que usa la fuerza bruta."""
+    r = _rng(semilla, 'cred_debil')
+    return 'carla@sembrada.lab.test', r.choice(CLAVES_DEBILES)
+
 
 def _rng(semilla: str, etiqueta: str) -> random.Random:
     return random.Random(hashlib.sha256(f'{semilla}:{etiqueta}'.encode()).digest())

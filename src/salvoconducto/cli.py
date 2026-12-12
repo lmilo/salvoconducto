@@ -707,6 +707,71 @@ def request_cmd(auth_id: AuthId, archivo: Path) -> None:
         raise typer.Exit(2)
 
 
+def _hubo_simulacro(b, tecnica: str) -> bool:
+    """La corrida real de una técnica N5 exige que antes se haya hecho su simulacro en este
+    mismo encargo. Se busca en la bitácora encadenada, que no se puede falsear sin romperla."""
+    import json as _json
+
+    if not b.archivo.exists():
+        return False
+    for ln in b.archivo.read_text(encoding='utf-8').splitlines():
+        try:
+            e = _json.loads(ln)
+        except ValueError:
+            continue
+        if e.get('tipo') == 'simulacro' and e.get('tecnica') == tecnica:
+            return True
+    return False
+
+
+@app.command('n5')
+def n5_cmd(
+    auth_id: AuthId,
+    archivo: Path,
+    simulacro: bool = typer.Option(
+        False, '--simulacro', help='Imprime lo que haría sin enviar nada. Obligatorio la 1.ª vez.'
+    ),
+    confirmar: str | None = typer.Option(
+        None, help='Para la corrida real: repite el id de la autorización.'
+    ),
+) -> None:
+    """Técnicas N5 con ejecutor (fuerza bruta de cuentas de prueba, escritura reversible).
+
+    Doble puerta: la primera corrida de cada técnica por encargo DEBE ser `--simulacro`; la
+    real exige `--confirmar <AUTH>`. El plugin además pregunta antes de dejarla correr.
+    """
+    from salvoconducto import n5
+
+    try:
+        entrada = n5.cargar(archivo.read_text(encoding='utf-8'))
+    except n5.N5Error as ex:
+        _salir(f'archivo N5 inválido: {ex}')
+    m = _motor(auth_id)
+    if not simulacro:
+        if confirmar != auth_id:
+            _salir(f'para la corrida real repite el id: --confirmar {auth_id} (o usa --simulacro)')
+        if not _hubo_simulacro(m.b, entrada.tecnica):
+            _salir(f'primero el simulacro: salvoconducto n5 {auth_id} {archivo} --simulacro')
+    if _es_lab(m.a):
+        from salvoconducto import lab
+
+        for nombre, lb in lab.labs().items():
+            if lb['host'] in {o.host for o in m.plan.objetivos}:
+                lab.cargar_cuentas(nombre)
+    try:
+        r = n5.correr(entrada, m, simulacro=simulacro)
+    except n5.N5Error as ex:
+        _salir(str(ex))
+    for ln in r.lineas:
+        typer.echo(ln)
+    if r.hallazgos:
+        n, _ = m.almacen.agregar(r.hallazgos)
+        for h in r.hallazgos:
+            m.b.anotar('hallazgo', objetivo=h.host, tecnica=r.tecnica, nota=h.titulo)
+        typer.secho(f'{n} hallazgo(s) registrado(s)', fg=typer.colors.YELLOW)
+    typer.secho(r.resumen, fg=typer.colors.CYAN)
+
+
 @lab_app.command('autorizacion')
 def lab_autorizacion(nombre: str = typer.Argument('juice-shop')) -> None:
     """Crea un encargo desde la autorización de ejemplo del laboratorio (fechas y llave actuales)."""

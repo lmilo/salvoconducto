@@ -32,6 +32,7 @@ TECNICAS_DIRECTAS = {'descubrimiento.puertos', 'tls.escaneo', 'correo.mx_tls'}
 # Métodos de escritura que habilita cada técnica en el proxy.
 METODOS_POR_TECNICA = {
     'auth.credenciales': ['POST'],
+    'auth.fuerza_bruta': ['POST'],
     'authz.idor': ['POST'],
     'vuln.dast_activo': ['POST'],
     'explotacion.acceso': ['POST'],

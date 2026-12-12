@@ -18,6 +18,7 @@ descripcion:
 protocolos: [http]
 prohibida_en_ip_compartida: false
 simulacro: true
+ejecutor: true
 requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, cuentas_prueba, ritmo]
 normas:
   CO: [co-cp-269a, co-cp-269b]

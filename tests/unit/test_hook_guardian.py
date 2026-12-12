@@ -177,6 +177,21 @@ def test_cerrar_siempre_pregunta(tmp_path):
     )
 
 
+def test_n5_real_pregunta_pero_el_simulacro_no(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location('g4', 'hooks/guardian.py')
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    real = 'salvoconducto n5 AUT-20270110-abcdef guion.yml --confirmar AUT-20270110-abcdef'
+    r = g.decidir_pre({'tool_name': 'Bash', 'tool_input': {'command': real}}, base=tmp_path)
+    assert r['hookSpecificOutput']['permissionDecision'] == 'ask'
+    sim = 'uv run salvoconducto n5 AUT-20270110-abcdef guion.yml --simulacro'
+    assert (
+        g.decidir_pre({'tool_name': 'Bash', 'tool_input': {'command': sim}}, base=tmp_path) is None
+    )
+
+
 def test_semilla_del_laboratorio_no_se_lee(tmp_path):
     import importlib.util
 

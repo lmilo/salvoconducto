@@ -26,7 +26,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from salvoconducto import llaves
 
 GENESIS = '0' * 64
-TIPOS = {'evento', 'pasivo', 'accion', 'bloqueo', 'control', 'contacto', 'hallazgo'}
+TIPOS = {'evento', 'pasivo', 'accion', 'bloqueo', 'control', 'contacto', 'hallazgo', 'simulacro'}
 TSA_POR_DEFECTO = ('https://freetsa.org/tsr', 'http://timestamp.sectigo.com')
 
 

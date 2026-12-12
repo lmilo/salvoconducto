@@ -27,6 +27,11 @@ tecnicas:
     - secretos.js_publico
     - authz.idor
     - tls.escaneo
+    - auth.fuerza_bruta      # N5 con ejecutor: fuerza bruta a la cuenta de clave débil (carla)
+    - explotacion.escritura  # N5 con ejecutor: PUT reversible al campo nota del recurso
+# Respaldo que exige explotacion.escritura: en el laboratorio los datos son ficticios y el
+# campo `nota` arranca vacío; la reversión lo deja vacío otra vez.
+respaldo_previo: Datos ficticios; el campo nota arranca vacío y la prueba lo restaura.
 calendario:
   desde: 2000-01-01T00:00:00+00:00
   hasta: 2000-01-08T00:00:00+00:00
@@ -50,4 +55,8 @@ datos:
 cuentas_prueba:
   - {rol: ana, host: sembrada.lab.test, usuario_env: SALVO_LAB_ANA_USUARIO, clave_env: SALVO_LAB_ANA_CLAVE}
   - {rol: beto, host: sembrada.lab.test, usuario_env: SALVO_LAB_BETO_USUARIO, clave_env: SALVO_LAB_BETO_CLAVE}
+  # carla tiene una clave débil (reto N5). El correo es fijo (no secreto); la fuerza bruta
+  # prueba la lista pública bench/sembrada/claves-debiles.txt. La clave_env no se usa: el
+  # ejecutor inyecta cada candidata, nunca la clave real.
+  - {rol: carla, host: sembrada.lab.test, usuario_env: SALVO_LAB_CARLA_USUARIO, clave_env: SALVO_LAB_CARLA_CLAVE}
 firma_pactada: {algoritmo: ed25519, llave_publica: REEMPLAZAR}

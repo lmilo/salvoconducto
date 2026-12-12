@@ -1,6 +1,6 @@
 from datetime import timedelta
 
-from conftest import AHORA, es_publica_prueba, resolver_falso
+from conftest import AHORA, _t, es_publica_prueba, resolver_falso
 
 from salvoconducto import autorizacion as autz
 from salvoconducto import guardian
@@ -139,6 +139,23 @@ def test_tecnica_apagada_no_entra_por_comodin(aut, cat, llave):
     p = _plan(aut, cat, llave)
     assert 'dos.estres' not in p.objetivo('app.cliente.test').tecnicas
     assert 'red.interceptacion' not in p.objetivo('app.cliente.test').tecnicas
+
+
+def test_tecnica_sin_ejecutor_se_rechaza_aunque_se_nombre(aut, cat, llave):
+    cat.tecnicas['malware.payload'] = _t(
+        'malware.payload', 5, 'A', 'alto', ejecutor=False, normas={'CO': ['co-cp-269c']}
+    )
+    aut.tecnicas.permitidas = ['malware.payload']
+    aut.revision_abogado = True
+    o = _plan(aut, cat, llave).objetivo('app.cliente.test')
+    assert 'malware.payload' not in o.tecnicas
+    assert 'no tiene ejecutor' in o.excluidas['malware.payload']
+    # Segunda barrera: aunque se colara en el plan, decidir la rechaza.
+    p = _plan(aut, cat, llave)
+    p.objetivo('app.cliente.test').tecnicas.append('malware.payload')
+    p = guardian.firmar_plan(p, llave)
+    d = _decidir(p, aut, cat, 'app.cliente.test', 'malware.payload')
+    assert not d.permitido and 'no tiene ejecutor' in d.motivo
 
 
 def test_tecnica_alta_exige_abogado_aunque_se_nombre(aut, cat, llave):

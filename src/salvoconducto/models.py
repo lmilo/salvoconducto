@@ -51,6 +51,9 @@ class Tecnica(Estricto):
     protocolos: list[Literal['dns', 'http', 'tls', 'tcp', 'smtp', 'terceros', 'humano']]
     prohibida_en_ip_compartida: bool = False
     simulacro: bool = True  # tiene modo que imprime sin enviar
+    ejecutor: bool = (
+        True  # la CLI sabe correrla; si no, se rechaza aunque la nombre la autorización
+    )
     requiere_nombrar: list[str] = Field(default_factory=list)
     normas: dict[str, list[str]] = Field(default_factory=dict)  # {CO: [co-cp-269a], ...}
 
