@@ -96,3 +96,59 @@ def test_cargar_settings(tmp_path):
     fuentes = dict(doctor.cargar_settings(cwd, home))
     assert fuentes['usuario'] == BUENO
     assert fuentes['proyecto local'] == {}
+
+
+def test_nombre_remoto():
+    assert (
+        doctor.nombre_remoto('salvoconducto/nuclei:3.11.1')
+        == 'ghcr.io/lmilo/salvoconducto-nuclei:3.11.1'
+    )
+    assert (
+        doctor.nombre_remoto('salvoconducto/compuerta:0.1.0')
+        == 'ghcr.io/lmilo/salvoconducto-compuerta:0.1.0'
+    )
+
+
+def test_firmas_sin_cosign_avisa_no_falla():
+    res = doctor.evaluar_firmas(
+        {'salvoconducto/nuclei:3.11.1'}, cosign_disp=False, verificar=lambda r: True
+    )
+    assert estado(res) == ['aviso']
+    assert 'cosign no está instalado' in res[0][2]
+
+
+def test_firmas_verifica_cada_imagen_presente():
+    pres = {'salvoconducto/nuclei:3.11.1', 'salvoconducto/zap:2.17.1'}
+    vistos = []
+
+    def verificar(ref):
+        vistos.append(ref)
+        return 'nuclei' in ref  # nuclei verifica, zap no
+
+    res = doctor.evaluar_firmas(pres, cosign_disp=True, verificar=verificar)
+    por_ref = {r[1]: r[0] for r in res}
+    assert por_ref['firma salvoconducto/nuclei:3.11.1'] == 'ok'
+    assert por_ref['firma salvoconducto/zap:2.17.1'] == 'aviso'  # no verificada: aviso, no falla
+    assert 'ghcr.io/lmilo/salvoconducto-nuclei:3.11.1' in vistos
+
+
+def test_firmas_sin_imagenes_presentes_avisa():
+    res = doctor.evaluar_firmas(set(), cosign_disp=True, verificar=lambda r: True)
+    assert estado(res) == ['aviso']
+
+
+def test_verificar_firma_arma_el_comando_cosign():
+    llamada = {}
+
+    def correr(*a):
+        llamada['args'] = a
+        import subprocess
+
+        return subprocess.CompletedProcess(a, 0, '', '')
+
+    assert (
+        doctor.verificar_firma('ghcr.io/lmilo/salvoconducto-nuclei:3.11.1', correr=correr) is True
+    )
+    assert llamada['args'][0] == 'verify'
+    assert doctor.COSIGN_EMISOR in llamada['args']
+    assert llamada['args'][-1] == 'ghcr.io/lmilo/salvoconducto-nuclei:3.11.1'

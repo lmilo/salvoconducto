@@ -1,0 +1,106 @@
+name: imagenes
+
+# Construye las 13 imágenes (11 de imagenes/ + compuerta + sembrada), las publica en GHCR
+# bajo ghcr.io/lmilo/salvoconducto-*, las firma con cosign keyless (OIDC, sin llave larga) y
+# les adjunta un SBOM SPDX firmado. Se dispara en un tag v* o a mano (workflow_dispatch) para
+# probar en una rama antes de la v1.0.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      etiqueta:
+        description: Etiqueta extra para una corrida de prueba (además de la versión del Dockerfile).
+        default: prueba
+        required: false
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write # OIDC: cosign keyless y las atestaciones
+
+env:
+  REGISTRO: ghcr.io/lmilo
+
+jobs:
+  construir:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nombre: betterleaks, contexto: imagenes/betterleaks }
+          - { nombre: ffuf, contexto: imagenes/ffuf }
+          - { nombre: httpx, contexto: imagenes/httpx }
+          - { nombre: katana, contexto: imagenes/katana }
+          - { nombre: naabu, contexto: imagenes/naabu }
+          - { nombre: nuclei, contexto: imagenes/nuclei }
+          - { nombre: peticion, contexto: imagenes/peticion }
+          - { nombre: schemathesis, contexto: imagenes/schemathesis }
+          - { nombre: sonda, contexto: imagenes/sonda }
+          - { nombre: testssl, contexto: imagenes/testssl }
+          - { nombre: zap, contexto: imagenes/zap }
+          - { nombre: compuerta, contexto: compuerta }
+          - { nombre: sembrada, contexto: bench/sembrada }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Versión y referencia
+        id: ref
+        run: |
+          v=$(grep -m1 -oP '(?<=ARG VERSION=)\S+' "${{ matrix.contexto }}/Dockerfile" || echo 0.1.0)
+          img="${REGISTRO}/salvoconducto-${{ matrix.nombre }}"
+          tags="${img}:${v}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tags="${tags},${img}:${{ github.event.inputs.etiqueta }}"
+          fi
+          {
+            echo "imagen=${img}"
+            echo "version=${v}"
+            echo "tags=${tags}"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Construir y publicar
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.contexto }}
+          push: true
+          tags: ${{ steps.ref.outputs.tags }}
+          provenance: true
+          sbom: false
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Firmar (cosign keyless)
+        env:
+          REF: ${{ steps.ref.outputs.imagen }}@${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "$REF"
+
+      - name: SBOM (SPDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ steps.ref.outputs.imagen }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: sbom.spdx.json
+
+      - name: Atestar el SBOM (firmado)
+        env:
+          REF: ${{ steps.ref.outputs.imagen }}@${{ steps.build.outputs.digest }}
+        run: cosign attest --yes --predicate sbom.spdx.json --type spdxjson "$REF"
+
+      - name: Resumen
+        env:
+          REF: ${{ steps.ref.outputs.imagen }}@${{ steps.build.outputs.digest }}
+        run: echo "Publicada y firmada $REF" >> "$GITHUB_STEP_SUMMARY"

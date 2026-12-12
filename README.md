@@ -145,6 +145,20 @@ salvoconducto doctor       # confirma imágenes, llave y sandbox de Claude Code
 uv run pytest
 ```
 
+En vez de construirlas, puedes bajar las imágenes firmadas de GHCR (publicadas por
+`.github/workflows/imagenes.yml` con cosign keyless y SBOM SPDX). Baja **por digest**, nunca
+por etiqueta móvil, y verifica la firma antes de usarlas:
+
+```bash
+img=ghcr.io/lmilo/salvoconducto-nuclei
+dig=$(cosign verify --certificate-identity-regexp \
+  '^https://github\.com/lmilo/salvoconducto/\.github/workflows/imagenes\.yml@refs/(tags|heads)/.+$' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  "$img:3.11.1" -o json | jq -r '.[0].critical.image."docker-manifest-digest"')
+docker pull "$img@$dig" && docker tag "$img@$dig" salvoconducto/nuclei:3.11.1
+salvoconducto doctor --firmas   # con cosign instalado, verifica la firma GHCR; sin él, avisa
+```
+
 Laboratorio local de punta a punta:
 
 ```bash

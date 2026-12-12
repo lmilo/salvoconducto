@@ -1141,12 +1141,20 @@ def cerrar_cmd(
 
 
 @app.command('doctor')
-def doctor_cmd() -> None:
+def doctor_cmd(
+    firmas: Annotated[
+        bool,
+        typer.Option(
+            '--firmas',
+            help='Verifica también la firma cosign de las imágenes en GHCR (toca la red; necesita cosign).',
+        ),
+    ] = False,
+) -> None:
     """Revisa Docker, imágenes, llave del operador y el sandbox de Claude Code (capa 4)."""
     from salvoconducto import doctor
 
     colores = {'ok': typer.colors.GREEN, 'aviso': typer.colors.YELLOW, 'falla': typer.colors.RED}
-    filas = doctor.revisar()
+    filas = doctor.revisar(firmas=firmas)
     for estado, nombre, msg in filas:
         typer.secho(f'[{estado}] {nombre}: {msg}', fg=colores.get(estado))
     if any(f[0] == 'falla' for f in filas):

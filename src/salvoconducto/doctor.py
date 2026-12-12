@@ -32,6 +32,12 @@ def _imagenes() -> tuple[str, ...]:
 
 IMAGENES: tuple[str, ...] = _imagenes()
 
+GHCR_BASE = 'ghcr.io/lmilo'
+# Identidad del certificado keyless que emite el workflow imagenes.yml (ver .github/workflows).
+# Admite corridas por tag (v1.0) y por rama (prueba con workflow_dispatch).
+COSIGN_IDENTIDAD = r'^https://github\.com/lmilo/salvoconducto/\.github/workflows/imagenes\.yml@refs/(tags|heads)/.+$'
+COSIGN_EMISOR = 'https://token.actions.githubusercontent.com'
+
 MANAGED_SETTINGS = Path('/etc/claude-code/managed-settings.json')
 _CAPA4_APAGADA = (
     'La capa 4 (sandbox de Claude Code) está apagada; la compuerta sigue funcionando igual.'
@@ -76,6 +82,72 @@ def evaluar_imagenes(presentes: set[str], imagenes: tuple[str, ...] = IMAGENES) 
         else:
             out.append(
                 ('falla', f'imagen {img}', 'falta; constrúyela desde el directorio del repo.')
+            )
+    return out
+
+
+def nombre_remoto(local: str) -> str:
+    """`salvoconducto/nuclei:3.11.1` → `ghcr.io/lmilo/salvoconducto-nuclei:3.11.1`."""
+    cuerpo = local.split('/', 1)[1] if '/' in local else local
+    herramienta, _, version = cuerpo.partition(':')
+    ref = f'{GHCR_BASE}/salvoconducto-{herramienta}'
+    return f'{ref}:{version}' if version else ref
+
+
+def cosign_disponible() -> bool:
+    return shutil.which('cosign') is not None
+
+
+def verificar_firma(ref: str, correr=None) -> bool:
+    """True si cosign valida la firma keyless del workflow sobre `ref` (toca la red)."""
+    correr = correr or (
+        lambda *a: subprocess.run(['cosign', *a], capture_output=True, text=True, timeout=60)
+    )
+    r = correr(
+        'verify',
+        '--certificate-identity-regexp',
+        COSIGN_IDENTIDAD,
+        '--certificate-oidc-issuer',
+        COSIGN_EMISOR,
+        ref,
+    )
+    return r.returncode == 0
+
+
+def evaluar_firmas(
+    presentes: set[str],
+    cosign_disp: bool,
+    verificar,
+    imagenes: tuple[str, ...] = IMAGENES,
+) -> list[Resultado]:
+    """Verifica la firma del equivalente en GHCR de cada imagen presente. Sin cosign avisa,
+    no falla: el build local sigue siendo válido. Una firma INVÁLIDA sí es falla; que la
+    imagen no esté publicada o no esté firmada es aviso."""
+    objetivo = [img for img in imagenes if img in presentes]
+    if not objetivo:
+        return [('aviso', 'firmas', 'ninguna imagen presente que verificar.')]
+    if not cosign_disp:
+        return [
+            (
+                'aviso',
+                'firmas',
+                'cosign no está instalado: no se verifica la firma GHCR. El build local sigue '
+                'siendo válido. Instala cosign para comprobar la cadena de confianza.',
+            )
+        ]
+    out: list[Resultado] = []
+    for img in objetivo:
+        ref = nombre_remoto(img)
+        if verificar(ref):
+            out.append(('ok', f'firma {img}', f'cosign verifica {ref}.'))
+        else:
+            out.append(
+                (
+                    'aviso',
+                    f'firma {img}',
+                    f'cosign no verificó {ref} (puede no estar publicada o firmada). '
+                    'Si la bajaste de GHCR, trátala como no confiable.',
+                )
             )
     return out
 
@@ -175,12 +247,17 @@ def evaluar_pdf(disponible: bool) -> Resultado:
     )
 
 
-def revisar(cwd: Path | None = None, home: Path | None = None) -> list[Resultado]:
+def revisar(
+    cwd: Path | None = None, home: Path | None = None, firmas: bool = False
+) -> list[Resultado]:
     out: list[Resultado] = []
     docker = docker_disponible()
     out.append(evaluar_docker(docker))
     if docker:
-        out += evaluar_imagenes(imagenes_presentes())
+        presentes = imagenes_presentes()
+        out += evaluar_imagenes(presentes)
+        if firmas:
+            out += evaluar_firmas(presentes, cosign_disponible(), verificar_firma)
     else:
         out.append(('aviso', 'imágenes', 'no se revisan sin Docker.'))
     out.append(evaluar_llave(llaves.ruta_llave(), bool(os.environ.get('SALVOCONDUCTO_CLAVE'))))
