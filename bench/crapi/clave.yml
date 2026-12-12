@@ -1,0 +1,38 @@
+# Clave del benchmark crAPI (OWASP, Apache-2.0): qué retos de docs/challenges.md (18
+# publicados en v1.1.6, más 3 secretos que no se cuentan) puede DETECTAR salvoconducto sin
+# explotar nada, con las técnicas de la autorización de ejemplo (N2–N3, y N4 authz.idor
+# solo con los dos usuarios de prueba que crea `lab up crapi`).
+#
+# crAPI es una API detrás de un login: el barrido sin sesión ve el frente (SPA, jwks.json,
+# MailHog) y casi nada más. Lo detectable sin explotar son lecturas con las cuentas de
+# prueba: la del usuario A sobre lo del usuario B, o sin token. Esas pruebas las graba el
+# agente (`salvoconducto request`) y las registra con `hallazgos agregar --url`.
+#
+# Cuenta como detectado si ALGÚN hallazgo (no descartado) de una técnica listada coincide
+# con url / titulo / regla. Ver bench/juice-shop/clave.yml. Los ids de la URL pueden ir como
+# marcador ({id}): el hallazgo no necesita el id real de la cuenta de prueba.
+#
+# Fuera de la clave, por diseño (exigen explotar o escribir sobre datos ajenos):
+#   3 resetear la clave de otro (fuerza bruta del OTP), 6 DoS de capa 7, 7 BFLA (borrar el
+#   video de otro), 8–10 asignación masiva (escritura), 11 SSRF, 12 inyección NoSQL,
+#   13 inyección SQL, 15 falsificar JWT y 16–18 LLM (el chatbot ni se despliega: pide una
+#   llave de OpenAI).
+version: 1
+total_retos: 18
+retos:
+  bola_ubicacion_vehiculo:  # reto 1: A lee la ubicación del vehículo de B
+    tecnicas: [authz.idor]
+    url: ['/identity/api/v2/vehicle/[^/]+/location']
+  bola_reporte_mecanico:  # reto 2: A lee el reporte del mecánico de B
+    tecnicas: [authz.idor]
+    url: ['/workshop/api/mechanic/mechanic_report']
+  exposicion_datos_usuarios:  # reto 4: el foro devuelve correo y vehicleid de cada autor
+    tecnicas: [authz.idor, vuln.api_lectura]
+    url: ['/community/api/v2/community/posts']
+  propiedad_interna_video:  # reto 5: el video devuelve conversion_params
+    tecnicas: [authz.idor, vuln.api_lectura]
+    url: ['/identity/api/v2/user/videos/(\d+|\{\w+\})']
+    titulo: ['conversion_params']
+  sin_autenticacion:  # reto 14: GET de una orden ajena sin token
+    tecnicas: [authz.idor, vuln.api_lectura]
+    url: ['/workshop/api/shop/orders/(\d+|\{\w+\})']

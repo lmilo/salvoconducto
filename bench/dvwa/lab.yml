@@ -1,0 +1,7 @@
+# DVWA (Damn Vulnerable Web Application, GPL-3.0). Frente PHP/Apache + MariaDB en compose.
+host: dvwa.lab.test
+ip: 192.0.2.30
+puerto: 80
+licencia: GPL-3.0
+compose: compose.yml
+preparar: preparar.py

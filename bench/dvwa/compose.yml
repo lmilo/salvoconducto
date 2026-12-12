@@ -1,0 +1,60 @@
+# DVWA (Damn Vulnerable Web Application, GPL-3.0) para el laboratorio de salvoconducto.
+# Parte del compose oficial: https://github.com/digininja/DVWA/blob/master/compose.yml
+# (commit 5c41a21, 2026-12-11). Cambios respecto al oficial:
+#   - imágenes fijadas por digest (dvwa:latest y mariadb:10 del 2026-12-11), sin `build`
+#     ni `pull_policy: always`;
+#   - sin puertos publicados al host: el frente vive en la red del laboratorio (salvo-lab,
+#     TEST-NET-1) con IP fija, detrás de la compuerta; la base queda en una red interna
+#     sin salida (`internal: true`, subred 198.18.30.0/24), fuera del alcance;
+#   - DEFAULT_SECURITY_LEVEL=low (el oficial arranca en `impossible`) y sin variables de IA;
+#   - sin `restart`: `salvoconducto lab up` arranca lo que esté detenido.
+name: salvo-lab-dvwa
+
+services:
+  dvwa:
+    image: ghcr.io/digininja/dvwa@sha256:563ed76f172b2199824bf02a091c22187f9b3771ad022a887979e0bf34ed9d1d
+    container_name: salvo-lab-dvwa
+    labels:
+      salvoconducto.lab: dvwa
+    environment:
+      - DB_SERVER=db
+      - DEFAULT_SECURITY_LEVEL=low
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      interna: {}
+      salvo-lab:
+        ipv4_address: ${SALVO_LAB_IP}
+
+  db:
+    image: mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738  # mariadb:10
+    environment:
+      - MYSQL_ROOT_PASSWORD=dvwa
+      - MYSQL_DATABASE=dvwa
+      - MYSQL_USER=dvwa
+      - MYSQL_PASSWORD=p@ssw0rd
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    volumes:
+      - dvwa:/var/lib/mysql
+    networks:
+      - interna
+
+volumes:
+  dvwa:
+
+networks:
+  interna:
+    internal: true
+    # Subred explícita: el pool por defecto de Docker se agota en máquinas con muchos
+    # proyectos. 198.18.0.0/15 es de benchmarking (RFC 2544): no existe en internet.
+    ipam:
+      config:
+        - subnet: 198.18.30.0/24
+  salvo-lab:
+    name: ${SALVO_LAB_RED}
+    external: true

@@ -44,6 +44,13 @@ _SEV_HERRAMIENTA = {
     'info': 'info',
     'informational': 'info',
     'unknown': 'info',
+    # Las propias: `hallazgos agregar --severidad` las recibe en español. Sin ellas, lo que
+    # registra el agente caía a info y la cobertura daba «cumple» con fallas verificadas.
+    'critica': 'critica',
+    'crítica': 'critica',
+    'alta': 'alta',
+    'media': 'media',
+    'baja': 'baja',
 }
 
 

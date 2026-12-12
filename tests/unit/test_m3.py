@@ -350,3 +350,28 @@ def test_ruta_segura_del_proxy():
     assert m.ruta_segura(con_credencial) == '/https://***@x.test/'
     assert 'pepe' not in m.ruta_segura('/redir/pepe@dominio.test')
     assert m.ruta_segura('/rest/basket/3') == '/rest/basket/3'
+
+
+def test_propuesta_de_remediacion_prioriza_lo_confirmado():
+    from salvoconducto import remediacion as rem
+    from salvoconducto.cobertura import CONTROLES, Fila
+    from salvoconducto.hallazgos import Hallazgo
+
+    c = {x.id: x for x in CONTROLES}
+    base = dict(tecnica='t', herramienta='h', host='a.test', titulo='x')
+    idor = Hallazgo(id='H-1', severidad='alta', estado='verificado', origen='agente', **base)
+    csp = Hallazgo(id='H-2', severidad='media', estado='sin_verificar', **base)
+    info = Hallazgo(id='H-3', severidad='info', estado='sin_verificar', **base)
+    matriz = [
+        Fila(c['web.cabeceras'], 'no_verificado', 'm', ['H-2', 'H-3']),
+        Fila(c['authz.objetos'], 'falla', 'm', ['H-1']),
+        Fila(c['tls.configuracion'], 'no_verificado', 'm', []),
+    ]
+    ps = rem.propuesta(matriz, [idor, csp, info])
+    assert [p.control for p in ps] == ['authz.objetos', 'web.cabeceras']
+    assert ps[0].confirmado and ps[0].prioridad == 'Esta semana'
+    assert [h.id for h in ps[1].hallazgos] == ['H-2']  # lo informativo no entra
+    doble = matriz + [Fila(c['web.componentes'], 'no_verificado', 'm', ['H-2'])]
+    assert len(rem.propuesta(doble, [idor, csp, info])) == 2  # H-2 no se cobra dos veces
+    v = rem.veredicto(ps, matriz)
+    assert 'un problema grave' in v and '2 áreas sin revisar' in v

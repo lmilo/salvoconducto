@@ -15,6 +15,8 @@
 
 ## 1. Resumen ejecutivo
 
+**En pocas palabras:** {{ veredicto }}
+
 {% if verificados %}
 Encontramos **{{ verificados | length }} problema(s) de seguridad confirmados** en los sistemas autorizados:
 {% for s in severidades if conteo[s] %}
@@ -35,6 +37,18 @@ Además, las herramientas automáticas señalaron **{{ sin_verificar | length }}
 
 **Cobertura:** de {{ matriz | length }} controles revisados, {{ conteo_cobertura['cumple'] }} cumplen, {{ conteo_cobertura['falla'] }} fallan, {{ conteo_cobertura['no_aplica'] }} no aplican y {{ conteo_cobertura['no_verificado'] }} quedaron sin verificar (con su motivo en la sección 5). Un control sin verificar no significa que esté bien.
 
+{% if paquetes %}
+### Qué proponemos corregir
+
+| Prioridad | Qué corregir | Qué le puede pasar a tu negocio | Quién lo hace | Horas (referencia) | Hallazgos |
+|---|---|---|---|---|---|
+{% for p in paquetes %}
+| **{{ p.prioridad }}**{% if not p.confirmado %} (por confirmar){% endif %} | {{ p.explicacion.trabajo | celda }} | {{ p.explicacion.riesgo | celda }} | {{ p.explicacion.responsable }} | {{ p.horas[0] }}–{{ p.horas[1] }} | {{ p.hallazgos | map(attribute='id') | join(', ') }} |
+{% endfor %}
+
+Total orientativo: **{{ horas_total[0] }}–{{ horas_total[1] }} horas**. Es una referencia para un sitio pequeño; la cotización final depende de cómo esté construido el sistema.
+
+{% endif %}
 ## 2. Alcance y método
 
 Solo se probó lo que la autorización firmada nombra, dentro de su ventana y al ritmo pactado

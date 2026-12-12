@@ -15,6 +15,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 from salvoconducto import cobertura as cob
+from salvoconducto import remediacion as rem
 from salvoconducto.activo import leer_corridas
 from salvoconducto.catalogo import Catalogo, raiz_datos
 from salvoconducto.encargo import Encargo
@@ -67,6 +68,7 @@ def contexto(e: Encargo, a: Autorizacion, plan: Plan, cat: Catalogo) -> dict:
     matriz = cob.matriz(plan, corridas, hs, cob.cargar_decisiones(e.raiz / 'cobertura.json'))
     sup_p = e.raiz / 'superficie.json'
     verificados = [h for h in hs if h.estado == 'verificado']
+    paquetes = rem.propuesta(matriz, hs)
     return {
         'a': a,
         'plan': plan,
@@ -87,6 +89,12 @@ def contexto(e: Encargo, a: Autorizacion, plan: Plan, cat: Catalogo) -> dict:
         'fallidas': _fallidas_vigentes(corridas),
         'superficie': json.loads(sup_p.read_text('utf-8')) if sup_p.exists() else {},
         'bitacora': _cabeza_bitacora(e.bitacora),
+        'paquetes': paquetes,
+        'veredicto': rem.veredicto(paquetes, matriz),
+        'horas_total': (
+            sum(p.horas[0] for p in paquetes),
+            sum(p.horas[1] for p in paquetes),
+        ),
     }
 
 

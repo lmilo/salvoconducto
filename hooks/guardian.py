@@ -158,6 +158,10 @@ def es_solo_cli(comando: str) -> bool:
     return all(_es_cli(s) for s in segmentos)
 
 
+# La semilla y las cuentas del laboratorio sembrado son la clave del benchmark: si el agente
+# las lee, el recall que se mide es el de leer respuestas.
+_RE_CLAVE_LAB = re.compile(r'salvoconducto/lab/[^\s\'"]*\.(semilla|cuentas)\b')
+
 _RE_EVIDENCIA = re.compile(r'(?:encargos|AUT-\d{8}-[0-9a-f]{6})/(?:[^\s\'"]*/)?evidencia(?:/|\b)')
 
 
@@ -186,6 +190,28 @@ def _negar(motivo: str) -> dict:
     }
 
 
+def _preguntar(motivo: str) -> dict:
+    return {
+        'hookSpecificOutput': {
+            'hookEventName': 'PreToolUse',
+            'permissionDecision': 'ask',
+            'permissionDecisionReason': motivo,
+        }
+    }
+
+
+def es_cierre(comando: str) -> bool:
+    """`salvoconducto cerrar` (o `salvo cerrar`), aunque venga dentro de `uv run`."""
+    segmentos, _ = _dividir(comando)
+    for seg in segmentos:
+        tokens = _tokens(seg)
+        if _es_cli(seg) and 'cerrar' in tokens:
+            i = tokens.index('cerrar')
+            if i > 0 and os.path.basename(tokens[i - 1]) in PREFIJOS_CLI:
+                return True
+    return False
+
+
 _AYUDA = (
     'Todo contacto con el alcance pasa por la CLI (`salvoconducto ejecutar|request|barrido`), '
     'que aplica compuerta, plan y bitácora. Si necesitas encadenar, haz una llamada por comando.'
@@ -193,7 +219,7 @@ _AYUDA = (
 
 
 def decidir_pre(entrada: dict, base: Path | None = None) -> dict | None:
-    """None = sin objeción; dict = JSON de denegación."""
+    """None = sin objeción; dict = JSON de denegación o de pregunta al usuario."""
     herramienta = entrada.get('tool_name', '')
     ti = entrada.get('tool_input') or {}
     if not isinstance(ti, dict):
@@ -201,6 +227,14 @@ def decidir_pre(entrada: dict, base: Path | None = None) -> dict | None:
 
     # Evidencia: se ve con `salvoconducto hallazgos ver`, no leyendo el disco.
     candidatos_ruta = [ti.get(k) for k in ('file_path', 'path', 'notebook_path')]
+    if herramienta in {'Read', 'Grep', 'Glob', 'Bash'}:
+        textos = [r for r in candidatos_ruta if isinstance(r, str)]
+        textos += [ti.get(k) for k in ('pattern', 'command') if isinstance(ti.get(k), str)]
+        if any(_RE_CLAVE_LAB.search(t) for t in textos):
+            return _negar(
+                'La semilla y las cuentas del laboratorio son la clave del benchmark: no se leen. '
+                'Las cuentas llegan a la CLI por variables de entorno.'
+            )
     if herramienta in {'Read', 'Grep', 'Glob'}:
         for r in candidatos_ruta:
             if isinstance(r, str) and ruta_es_evidencia(r, base):
@@ -221,6 +255,13 @@ def decidir_pre(entrada: dict, base: Path | None = None) -> dict | None:
         comando = ti.get('command')
         if not isinstance(comando, str):
             return None
+        if es_cierre(comando):
+            # Borrado criptográfico: irreversible. Siempre lo aprueba una persona, aunque
+            # el modo de permisos de la sesión deje pasar todo.
+            return _preguntar(
+                'salvoconducto cerrar destruye la llave de la evidencia (irreversible). '
+                'Confírmalo solo si el reporte ya se entregó.'
+            )
         if _RE_EVIDENCIA.search(comando) and not es_solo_cli(comando):
             return _negar(
                 'No leas `encargos/*/evidencia/` con comandos de shell. '

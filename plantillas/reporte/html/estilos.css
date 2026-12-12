@@ -1,0 +1,1971 @@
+/* salvoconducto · reporte HTML/PDF. Tokens en _branding/TOKENS.md; retícula en LAYOUT.md.
+   Primero papel: lo de pantalla se monta encima de lo que sirve impreso. */
+
+:root {
+  --papel: #fbf9f4;
+  --mesa: #e9e6df;
+  --texto: #1b1d21;
+  --texto-2: #45484f;
+  --texto-3: #646872;
+  --filete: #d5d0c6;
+  --filete-fuerte: #a39d92;
+  --marca: #1f3a5f;
+  --marca-tinte: #e7ecf2;
+
+  --critica: #9b1b30;
+  --critica-tinte: #f7e6e7;
+  --alta: #a3440f;
+  --alta-tinte: #f8eadf;
+  --media: #7d5e06;
+  --media-tinte: #f4eedb;
+  --baja: #2c6766;
+  --baja-tinte: #e1efee;
+  --info: #5e636b;
+  --info-tinte: #eeeeeb;
+  --cumple: #2d6a3e;
+  --cumple-tinte: #e3efe5;
+
+  --serif: 'Newsreader', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --titular: 'Newsreader Titular', 'Newsreader', Georgia, serif;
+  --sans: 'Public Sans', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --e7: 48px;
+  --e8: 64px;
+
+  --rotulo: 168px; /* columna de rótulos (margen izquierdo de la retícula) */
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mesa);
+  color: var(--texto);
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  font-variant-numeric: lining-nums;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+/* ------------------------------------------------------------ estructura de pantalla */
+
+.saltar {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 10;
+  padding: var(--e2) var(--e3);
+  background: var(--texto);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+}
+
+.saltar:focus {
+  left: var(--e3);
+  top: var(--e3);
+}
+
+.marco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e6);
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--e6) var(--e5) var(--e8);
+}
+
+.hoja {
+  background: var(--papel);
+  border: 1px solid #dcd7cc;
+  box-shadow: 0 1px 2px rgb(40 32 20 / 6%), 0 12px 32px -12px rgb(40 32 20 / 14%);
+  padding: var(--e8) var(--e8) var(--e7);
+  min-width: 0;
+}
+
+/* Índice lateral: solo en pantallas anchas; en móvil va plegado arriba. */
+.lateral {
+  display: none;
+}
+
+@media (min-width: 1180px) {
+  .marco {
+    grid-template-columns: 232px minmax(0, 880px);
+    justify-content: center;
+  }
+
+  .lateral {
+    display: block;
+    position: sticky;
+    top: var(--e6);
+    align-self: start;
+    font-family: var(--sans);
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+
+  .indice-movil {
+    display: none;
+  }
+}
+
+.lateral .marca-lateral {
+  display: block;
+  width: 168px;
+  margin-bottom: var(--e5);
+  color: var(--marca);
+}
+
+.lateral ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--filete-fuerte);
+}
+
+.lateral li a {
+  display: block;
+  padding: 6px 0 6px var(--e3);
+  color: var(--texto-2);
+  text-decoration: none;
+}
+
+.lateral li a:hover {
+  color: var(--texto);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.lateral .nota-lateral {
+  margin-top: var(--e5);
+  color: var(--texto-3);
+  font-size: 0.75rem;
+}
+
+.indice-movil {
+  margin: 0 0 var(--e5);
+  border: 1px solid var(--filete);
+  background: var(--papel);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+}
+
+.indice-movil > summary {
+  padding: var(--e3) var(--e4);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.indice-movil ol {
+  margin: 0;
+  padding: 0 var(--e4) var(--e3) var(--e6);
+}
+
+.indice-movil li {
+  padding: 4px 0;
+}
+
+.indice-movil a {
+  color: var(--texto);
+}
+
+a {
+  color: var(--marca);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+a:focus-visible,
+summary:focus-visible,
+button:focus-visible,
+input:focus-visible + label {
+  outline: 2px solid var(--marca);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------ tipografía */
+
+p {
+  margin: 0 0 var(--e3);
+  hyphens: auto;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 500;
+  line-height: 1.2;
+  margin: 0;
+  hyphens: manual;
+}
+
+h3 {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.1875rem;
+  margin: var(--e6) 0 var(--e3);
+}
+
+.rotulo {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+}
+
+.mono,
+code {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+/* Un hash se lee por bloques de 8, pero se copia de corrido (sin espacios). */
+.hash {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  font-variant-ligatures: none;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.hash .b {
+  display: inline-block;
+  margin-right: 0.45em;
+}
+
+.hash .b:last-child {
+  margin-right: 0;
+}
+
+.tenue {
+  color: var(--texto-3);
+}
+
+.nota {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--texto-2);
+}
+
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* ------------------------------------------------------------ portada */
+
+.portada {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+.portada__cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--e4);
+  padding-bottom: var(--e4);
+  border-bottom: 1px solid var(--texto);
+}
+
+.portada__logo {
+  width: 220px;
+  height: auto;
+  display: block;
+}
+
+.portada__clasificacion {
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--texto);
+  border: 1px solid var(--texto);
+  padding: 3px 8px 2px;
+  white-space: nowrap;
+}
+
+.portada__titulo {
+  margin-top: 112px;
+  position: relative;
+  z-index: 1;
+}
+
+.portada__tipo {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--marca);
+  margin-bottom: var(--e4);
+}
+
+.portada h1 {
+  font-family: var(--titular);
+  font-size: 3.25rem;
+  line-height: 1.04;
+  letter-spacing: -0.012em;
+}
+
+.portada__cliente {
+  margin-top: var(--e5);
+  font-family: var(--titular);
+  font-size: 1.625rem;
+  line-height: 1.25;
+  color: var(--texto-2);
+}
+
+.portada__datos {
+  margin-top: var(--e7);
+  position: relative;
+  z-index: 1;
+}
+
+/* Filas flex y no grid: el motor del PDF pagina el flex mucho más rápido. */
+.ficha {
+  margin: 0;
+  border-top: 1px solid var(--filete);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.ficha > .fila {
+  display: flex;
+  border-bottom: 1px solid var(--filete);
+}
+
+.ficha dt,
+.ficha dd {
+  margin: 0;
+  padding: 9px 0;
+}
+
+.ficha dd {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ficha dt {
+  flex: none;
+  width: var(--ficha-rotulo, var(--rotulo));
+  color: var(--texto-3);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding-top: 11px;
+}
+
+.portada__base {
+  margin-top: var(--e8);
+}
+
+.portada__pie {
+  padding-top: var(--e6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: var(--e5);
+  align-items: end;
+  position: relative;
+  z-index: 1;
+}
+
+.casilla-auditor {
+  border: 1px solid var(--filete-fuerte);
+  padding: var(--e3) var(--e4);
+  font-family: var(--sans);
+  min-height: 92px;
+}
+
+.casilla-auditor__nombre {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--texto);
+  line-height: 1.3;
+}
+
+.casilla-auditor__logo {
+  display: block;
+  max-width: 160px;
+  max-height: 36px;
+  width: auto;
+  height: auto;
+  margin-top: var(--e2);
+}
+
+.huella {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  color: var(--texto-2);
+  line-height: 1.4;
+}
+
+.huella .hash {
+  font-size: 0.6875rem;
+  color: var(--texto);
+  display: block;
+  margin: 2px 0 var(--e2);
+}
+
+.portada__confidencial {
+  margin-top: var(--e5);
+  padding-top: var(--e3);
+  border-top: 1px solid var(--texto);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--texto-2);
+  position: relative;
+  z-index: 1;
+}
+
+/* Sello seco: el símbolo en relieve, tono sobre tono, como el de las notarías. */
+.sello-seco {
+  position: absolute;
+  right: -96px;
+  top: 96px;
+  width: 340px;
+  height: 340px;
+  color: #ece8df;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sello-seco svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ------------------------------------------------------------ índice y leyenda */
+
+.preliminar {
+  margin-top: var(--e8);
+  padding-top: var(--e6);
+  border-top: 1px solid var(--texto);
+}
+
+.preliminar h2 {
+  font-family: var(--titular);
+  font-size: 1.75rem;
+  margin-bottom: var(--e5);
+}
+
+.indice {
+  list-style: none;
+  margin: 0 0 var(--e7);
+  padding: 0;
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  counter-reset: none;
+}
+
+.indice li {
+  border-bottom: 1px solid var(--filete);
+}
+
+.indice a {
+  display: flex;
+  gap: var(--e4);
+  padding: 9px 0;
+  color: var(--texto);
+  text-decoration: none;
+}
+
+.indice a:hover .indice__t {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.indice__n {
+  width: var(--rotulo);
+  flex: none;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  color: var(--texto-3);
+  padding-top: 3px;
+}
+
+.leyenda {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e5) var(--e6);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+.leyenda h3 {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+  margin: 0 0 var(--e3);
+}
+
+.leyenda ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.leyenda li {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: var(--e3);
+  align-items: start;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--filete);
+}
+
+.leyenda li:last-child {
+  border-bottom: 0;
+}
+
+/* ------------------------------------------------------------ secciones */
+
+.seccion {
+  margin-top: var(--e8);
+  padding-top: var(--e5);
+  border-top: 1px solid var(--texto);
+  position: relative;
+}
+
+.seccion > * {
+  margin-left: var(--rotulo);
+}
+
+/* Lo que ocupa todo el ancho; lo demás va en la columna de texto. */
+.seccion > .ancho,
+.seccion > .seccion__cabeza,
+.seccion > .subtitulo,
+.seccion > .veredicto,
+.seccion > .cifras,
+.seccion > .importantes,
+.seccion > .hallazgo,
+.seccion > .filtro,
+.seccion > .sello {
+  margin-left: 0;
+}
+
+.seccion__cabeza {
+  display: flex;
+  align-items: baseline;
+  margin-bottom: var(--e5);
+}
+
+.seccion__num {
+  width: var(--rotulo);
+  flex: none;
+  font-family: var(--titular);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--marca);
+  font-variant-numeric: lining-nums;
+}
+
+.seccion h2 {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--titular);
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.008em;
+}
+
+.seccion h3 .rotulo {
+  margin-bottom: 4px;
+}
+
+.subtitulo {
+  display: flex;
+  align-items: baseline;
+  margin: var(--e7) 0 var(--e4);
+}
+
+.subtitulo h3 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.subtitulo .rotulo {
+  width: var(--rotulo);
+  flex: none;
+}
+
+/* ------------------------------------------------------------ veredicto y cifras */
+
+.veredicto {
+  margin: 0 0 var(--e6);
+  padding: var(--e1) 0 var(--e1) var(--e5);
+  border-left: 3px solid var(--marca);
+  font-family: var(--titular);
+  font-size: 1.5rem;
+  line-height: 1.35;
+  color: var(--texto);
+  hyphens: manual;
+}
+
+.veredicto .rotulo {
+  margin-bottom: var(--e2);
+  color: var(--marca);
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--filete-fuerte);
+  border-bottom: 1px solid var(--filete-fuerte);
+  margin: 0 0 var(--e6);
+}
+
+.cifra {
+  padding: var(--e4) var(--e4) var(--e4) 0;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--texto-2);
+}
+
+.cifra + .cifra {
+  padding-left: var(--e4);
+  border-left: 1px solid var(--filete);
+}
+
+.cifra__n {
+  display: block;
+  font-family: var(--titular);
+  font-size: 2.5rem;
+  line-height: 1;
+  color: var(--texto);
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.desglose {
+  list-style: none;
+  margin: var(--e2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--e3);
+}
+
+.importantes {
+  margin: 0 0 var(--e5);
+  padding: 0;
+  list-style: none;
+}
+
+.importantes li {
+  display: grid;
+  grid-template-columns: var(--rotulo) minmax(0, 1fr);
+  gap: 0;
+  align-items: baseline;
+  padding: var(--e2) 0;
+  border-bottom: 1px solid var(--filete);
+}
+
+.importantes li > .sev {
+  justify-self: start;
+}
+
+.importantes li:first-child {
+  border-top: 1px solid var(--filete);
+}
+
+/* Matriz de unidades: un cuadro por control, con la forma del estado. */
+.unidades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: var(--e2);
+  margin-bottom: var(--e3);
+}
+
+.unidades .estado-icono {
+  width: 18px;
+  height: 18px;
+}
+
+.unidades-leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--e4);
+  margin-top: 0;
+  margin-bottom: var(--e5);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  color: var(--texto-2);
+}
+
+.unidades-leyenda span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ------------------------------------------------------------ severidad */
+
+.sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 7px 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  font-family: var(--sans);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  white-space: nowrap;
+  vertical-align: 0.08em;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sev svg {
+  width: 22px;
+  height: 6px;
+  flex: none;
+  display: block;
+}
+
+.sev--critica {
+  color: #fff;
+  background: var(--critica);
+  border-color: var(--critica);
+}
+
+.sev--alta {
+  color: var(--alta);
+  background: var(--alta-tinte);
+  border-width: 1.5px;
+}
+
+.sev--media {
+  color: var(--media);
+  background: var(--media-tinte);
+}
+
+.sev--baja {
+  color: var(--baja);
+  border-style: dashed;
+}
+
+.sev--info {
+  color: var(--info);
+  border-color: transparent;
+  padding-left: 0;
+}
+
+/* ------------------------------------------------------------ tablas */
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  margin: 0 0 var(--e5);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.tabla caption {
+  caption-side: top;
+  text-align: left;
+  padding-bottom: var(--e2);
+  font-size: 0.75rem;
+  color: var(--texto-3);
+}
+
+.tabla th {
+  text-align: left;
+  vertical-align: bottom;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texto-3);
+  padding: 0 var(--e3) var(--e2) 0;
+  border-bottom: 1.5px solid var(--texto);
+}
+
+.tabla td {
+  vertical-align: top;
+  padding: 10px var(--e3) 10px 0;
+  border-bottom: 1px solid var(--filete);
+}
+
+.tabla th:last-child,
+.tabla td:last-child {
+  padding-right: 0;
+}
+
+.tabla tr {
+  break-inside: avoid;
+}
+
+.tabla .der {
+  text-align: right;
+}
+
+.tabla tfoot td {
+  border-bottom: 0;
+  border-top: 1.5px solid var(--texto);
+  font-weight: 600;
+  color: var(--texto);
+}
+
+.tabla .principal {
+  font-family: var(--serif);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--texto);
+}
+
+.tabla .secundario {
+  display: block;
+  margin-top: 4px;
+  color: var(--texto-2);
+  font-size: 0.8125rem;
+}
+
+.prioridad {
+  display: block;
+  font-weight: 600;
+  color: var(--texto);
+  margin-bottom: 6px;
+}
+
+.por-confirmar {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: var(--texto-3);
+}
+
+.ids a,
+.ids span {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.lista-plana {
+  list-style: none;
+  margin-top: 0;
+  margin-bottom: var(--e5);
+  padding: 0;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.lista-plana li {
+  padding: var(--e2) 0;
+  border-bottom: 1px solid var(--filete);
+}
+
+.lista-plana li:first-child {
+  border-top: 1px solid var(--filete);
+}
+
+/* Estados de la matriz */
+.estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.estado-icono {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  display: block;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.estado--cumple {
+  color: var(--cumple);
+}
+
+.estado--falla {
+  color: var(--critica);
+}
+
+.estado--no_verificado {
+  color: var(--media);
+}
+
+.estado--no_aplica {
+  color: var(--texto-3);
+}
+
+/* ------------------------------------------------------------ filtro (sin JS, con :has) */
+
+.filtro {
+  display: none;
+}
+
+@supports selector(:has(*)) {
+  .filtro {
+    display: flex;
+  }
+}
+
+.filtro {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e3);
+  margin: 0 0 var(--e5);
+  padding: var(--e3) 0;
+  border-top: 1px solid var(--filete);
+  border-bottom: 1px solid var(--filete);
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--papel);
+}
+
+.filtro__t {
+  font-weight: 600;
+  color: var(--texto-2);
+  margin-right: var(--e2);
+}
+
+.filtro input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.filtro label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 3px 2px;
+  border-radius: 2px;
+  user-select: none;
+}
+
+.filtro label .caja {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--texto-2);
+  border-radius: 2px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--papel);
+}
+
+.filtro label .caja::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--texto);
+}
+
+.filtro input:not(:checked) + label .caja::after {
+  background: transparent;
+}
+
+.filtro input:not(:checked) + label {
+  color: var(--texto-3);
+}
+
+.filtro input:not(:checked) + label .sev {
+  opacity: 0.55;
+}
+
+.filtro__n {
+  color: var(--texto-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.filtro__acciones {
+  margin-left: auto;
+}
+
+.boton {
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--marca);
+  background: none;
+  border: 1px solid var(--filete-fuerte);
+  border-radius: 2px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.boton:hover {
+  border-color: var(--marca);
+}
+
+/* Solo en pantalla: en papel va todo, y así el motor del PDF no evalúa :has en cada nodo. */
+@media screen {
+  body:has(#f-critica:not(:checked)) [data-sev='critica'],
+  body:has(#f-alta:not(:checked)) [data-sev='alta'],
+  body:has(#f-media:not(:checked)) [data-sev='media'],
+  body:has(#f-baja:not(:checked)) [data-sev='baja'],
+  body:has(#f-info:not(:checked)) [data-sev='info'] {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ hallazgos */
+
+.hallazgo {
+  scroll-margin-top: 72px; /* que el filtro fijo no tape la tarjeta al llegar por enlace */
+  border: 1px solid var(--filete-fuerte);
+  border-left-width: 4px;
+  background: #fffefb;
+  margin: 0 0 var(--e4);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.hallazgo[data-sev='critica'] {
+  border-left-color: var(--critica);
+}
+
+.hallazgo[data-sev='alta'] {
+  border-left-color: var(--alta);
+}
+
+.hallazgo[data-sev='media'] {
+  border-left-color: var(--media);
+}
+
+.hallazgo[data-sev='baja'] {
+  border-left-color: var(--baja);
+  border-left-style: dashed;
+}
+
+.hallazgo[data-sev='info'] {
+  border-left-color: var(--filete-fuerte);
+}
+
+.hallazgo > summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--e2) var(--e4);
+  align-items: start;
+  padding: var(--e4) var(--e5) var(--e4) var(--e4);
+}
+
+.hallazgo > summary::-webkit-details-marker {
+  display: none;
+}
+
+.hallazgo__id {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--texto-3);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.hallazgo__titulo {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  display: block;
+}
+
+.hallazgo__activo {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  color: var(--texto-2);
+}
+
+.hallazgo__lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--e2);
+}
+
+.chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--texto-3);
+  transition: transform 160ms ease-out;
+}
+
+.hallazgo[open] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron {
+    transition: none;
+  }
+}
+
+.hallazgo__cuerpo {
+  padding: 0 var(--e5) var(--e5) var(--e4);
+  border-top: 1px solid var(--filete);
+}
+
+.hallazgo__cuerpo > p:first-of-type {
+  margin-top: var(--e4);
+}
+
+.hallazgo .ficha {
+  --ficha-rotulo: 128px;
+  font-size: 0.8125rem;
+  border-top: 0;
+  margin: var(--e2) 0 var(--e4);
+}
+
+.hallazgo .ficha dt {
+  font-size: 0.6875rem;
+  padding: 7px 0 6px;
+}
+
+.hallazgo .ficha dd {
+  padding: 6px 0;
+}
+
+.bloque {
+  margin: var(--e4) 0 0;
+}
+
+.bloque > .rotulo {
+  margin-bottom: 6px;
+}
+
+.pasos {
+  margin: 0;
+  padding-left: 1.5em;
+}
+
+.pasos li {
+  padding-left: 4px;
+  margin-bottom: 4px;
+}
+
+.pasos li::marker {
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--texto-3);
+}
+
+.correccion {
+  background: var(--marca-tinte);
+  border-left: 2px solid var(--marca);
+  padding: var(--e3) var(--e4);
+  margin: var(--e4) 0 0;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.correccion p:last-child {
+  margin-bottom: 0;
+}
+
+.referencias {
+  margin: 0;
+  padding-left: 1.2em;
+  font-family: var(--sans);
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+.evidencia {
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  color: var(--texto-3);
+  margin-top: var(--e4);
+}
+
+.vacio-seccion {
+  font-style: italic;
+  color: var(--texto-2);
+}
+
+/* ------------------------------------------------------------ sello de integridad */
+
+.sello {
+  border: 1.5px solid var(--marca);
+  outline: 0.5px solid var(--marca);
+  outline-offset: -6px;
+  padding: var(--e6) var(--e6) var(--e5);
+  margin: 0 0 var(--e5);
+  position: relative;
+  break-inside: avoid;
+}
+
+.sello__cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--e4);
+  margin-bottom: var(--e5);
+  color: var(--marca);
+}
+
+.sello__cabeza svg {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+
+.sello__cabeza .rotulo {
+  color: var(--marca);
+}
+
+.sello__titulo {
+  font-family: var(--titular);
+  font-size: 1.5rem;
+  line-height: 1.15;
+  color: var(--texto);
+  margin: 2px 0 0;
+}
+
+.sello .ficha {
+  --ficha-rotulo: 200px;
+}
+
+.sello .ficha dd {
+  font-family: var(--sans);
+}
+
+.pasos-verificar {
+  margin-top: 0;
+  margin-bottom: 0;
+  padding-left: 1.5em;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.pasos-verificar li {
+  margin-bottom: var(--e3);
+}
+
+.comando {
+  display: block;
+  margin-top: 6px;
+  padding: var(--e2) var(--e3);
+  background: #f1eee7;
+  border: 1px solid var(--filete);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  overflow-wrap: anywhere;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.cierre {
+  display: flex;
+  align-items: center;
+  gap: var(--e3);
+  margin-top: var(--e7);
+  padding-top: var(--e3);
+  border-top: 1px solid var(--filete-fuerte);
+  font-family: var(--sans);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--texto-3);
+  break-inside: avoid;
+  break-before: avoid;
+}
+
+.cierre svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.cierre p {
+  margin: 0;
+}
+
+/* ------------------------------------------------------------ móvil */
+
+@media (max-width: 760px) {
+  :root {
+    --rotulo: 0px;
+  }
+
+  body {
+    font-size: 1rem;
+  }
+
+  .marco {
+    padding: 0;
+  }
+
+  .hoja {
+    border: 0;
+    box-shadow: none;
+    padding: var(--e5) var(--e4) var(--e6);
+  }
+
+  .indice-movil {
+    margin: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .portada {
+    min-height: 0;
+  }
+
+  .portada__logo {
+    width: 168px;
+  }
+
+  .portada__titulo {
+    margin-top: var(--e7);
+  }
+
+  .portada h1 {
+    font-size: 2.25rem;
+  }
+
+  .portada__cliente {
+    font-size: 1.25rem;
+  }
+
+  .portada__pie {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sello-seco {
+    width: 240px;
+    height: 240px;
+    right: -80px;
+    top: 120px;
+  }
+
+  .ficha > .fila {
+    flex-direction: column;
+  }
+
+  .ficha dt {
+    width: auto;
+    padding-bottom: 0;
+  }
+
+  .seccion__cabeza,
+  .subtitulo {
+    flex-direction: column;
+    gap: var(--e2);
+  }
+
+  .seccion__num,
+  .subtitulo .rotulo {
+    width: auto;
+  }
+
+  .seccion__num {
+    font-size: 1.25rem;
+  }
+
+  .seccion h2 {
+    font-size: 1.625rem;
+  }
+
+  .veredicto {
+    font-size: 1.25rem;
+    padding-left: var(--e4);
+  }
+
+  .cifras {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cifra + .cifra {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--filete);
+  }
+
+  .leyenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .indice a {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .indice__n {
+    width: auto;
+    font-size: 0.6875rem;
+    padding-top: 0;
+  }
+
+  .importantes li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .importantes li > .sev {
+    justify-self: start;
+  }
+
+  .hallazgo > summary {
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: var(--e4);
+  }
+
+  .hallazgo__lado {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .hallazgo__cuerpo {
+    padding-right: var(--e4);
+  }
+
+  .sello {
+    padding: var(--e5) var(--e4);
+  }
+
+  .filtro__acciones {
+    margin-left: 0;
+  }
+
+  /* Las tablas anchas se leen como fichas apiladas. */
+  .tabla--apilable thead {
+    display: none;
+  }
+
+  .tabla--apilable,
+  .tabla--apilable tbody,
+  .tabla--apilable tr,
+  .tabla--apilable td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla--apilable tr {
+    padding: var(--e3) 0;
+    border-bottom: 1px solid var(--filete);
+  }
+
+  .tabla--apilable td {
+    border: 0;
+    padding: 2px 0;
+    text-align: left;
+  }
+
+  .tabla--apilable td[data-t]::before {
+    content: attr(data-t);
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-3);
+    margin-top: 6px;
+  }
+
+  .tabla--apilable tfoot,
+  .tabla--apilable tfoot tr,
+  .tabla--apilable tfoot td {
+    display: block;
+  }
+}
+
+/* ------------------------------------------------------------ impresión (PDF) */
+
+@page {
+  size: letter /*papel*/;
+  margin: 22mm 19mm 24mm 19mm;
+
+  @top-left {
+    content: 'salvoconducto · Reporte de auditoría de seguridad';
+    font-family: 'Public Sans', sans-serif;
+    font-size: 7.5pt;
+    letter-spacing: 0.02em;
+    color: #646872;
+    vertical-align: bottom;
+    padding-bottom: 5mm;
+  }
+
+  @top-right {
+    content: string(cliente);
+    font-family: 'Public Sans', sans-serif;
+    font-size: 7.5pt;
+    color: #646872;
+    vertical-align: bottom;
+    padding-bottom: 5mm;
+  }
+
+  @bottom-left {
+    content: 'Autorización ' string(autorizacion) ' · Confidencial';
+    font-family: 'Public Sans', sans-serif;
+    font-size: 7.5pt;
+    color: #646872;
+    vertical-align: top;
+    padding-top: 5mm;
+  }
+
+  @bottom-right {
+    content: 'Página ' counter(page) ' de ' counter(pages);
+    font-family: 'Public Sans', sans-serif;
+    font-size: 7.5pt;
+    color: #1b1d21;
+    vertical-align: top;
+    padding-top: 5mm;
+  }
+}
+
+@page portada {
+  margin: 18mm 19mm 18mm 19mm;
+
+  @top-left {
+    content: none;
+  }
+
+  @top-right {
+    content: none;
+  }
+
+  @bottom-left {
+    content: none;
+  }
+
+  @bottom-right {
+    content: none;
+  }
+}
+
+@media print {
+  :root {
+    --rotulo: 40mm;
+    --papel: #fff;
+  }
+
+  html {
+    font-size: 9.5pt;
+  }
+
+  body {
+    background: #fff;
+    font-size: 10pt;
+    line-height: 1.5;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .marco {
+    display: block;
+    padding: 0;
+    max-width: none;
+  }
+
+  .hoja {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    background: #fff;
+  }
+
+  .lateral,
+  .indice-movil,
+  .filtro,
+  .saltar,
+  .chevron,
+  .boton {
+    display: none !important;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .referencias a {
+    color: var(--marca);
+  }
+
+  .portada {
+    display: block;
+    page: portada;
+    break-after: page;
+    min-height: 0;
+    height: 240mm;
+    overflow: visible;
+  }
+
+  .portada__base {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+
+  .portada__pie {
+    padding-top: 0;
+  }
+
+  .unidades-leyenda {
+    display: block;
+  }
+
+  .unidades-leyenda span {
+    display: inline;
+  }
+
+  .unidades-leyenda > span {
+    margin-right: 5mm;
+  }
+
+  .unidades-leyenda .estado-icono {
+    display: inline-block;
+    vertical-align: -2px;
+    margin-right: 1.5mm;
+  }
+
+  .portada__titulo {
+    margin-top: 44mm;
+  }
+
+  .portada h1 {
+    font-size: 34pt;
+    max-width: none;
+  }
+
+  .portada__cliente {
+    font-size: 17pt;
+  }
+
+  .portada__logo {
+    width: 52mm;
+  }
+
+  /* Sube y se achica para no cruzar la ficha de datos de la portada. */
+  .sello-seco {
+    width: 78mm;
+    height: 78mm;
+    right: -26mm;
+    top: 6mm;
+  }
+
+  .ancla-corrida {
+    string-set: cliente content(text);
+  }
+
+  .ancla-autorizacion {
+    string-set: autorizacion content(text);
+  }
+
+  .preliminar {
+    margin-top: 0;
+    border-top: 0;
+    padding-top: 0;
+    break-after: page;
+  }
+
+  .preliminar h2 {
+    font-size: 20pt;
+  }
+
+  .indice a {
+    display: block;
+  }
+
+  .indice__n {
+    display: inline-block;
+    width: 40mm;
+  }
+
+  .indice a::after {
+    content: leader('.') target-counter(attr(href), page);
+    font-family: 'Public Sans', sans-serif;
+    font-size: 9pt;
+    color: #646872;
+    padding-left: 4mm;
+  }
+
+  .seccion {
+    margin-top: 12mm;
+    padding-top: 4mm;
+  }
+
+  .seccion--salto {
+    break-before: page;
+    margin-top: 0;
+  }
+
+  .seccion__cabeza {
+    break-after: avoid;
+    margin-bottom: 6mm;
+  }
+
+  .seccion h2,
+  .seccion__num {
+    font-size: 20pt;
+  }
+
+  .subtitulo,
+  h3 {
+    break-after: avoid;
+  }
+
+  /* En papel, cabezas en bloque: el flex con alineación por línea base deja aire de más. */
+  .seccion__cabeza,
+  .subtitulo {
+    display: block;
+  }
+
+  .seccion__num,
+  .subtitulo .rotulo {
+    display: inline-block;
+    vertical-align: baseline;
+  }
+
+  .seccion h2,
+  .subtitulo h3 {
+    display: inline;
+  }
+
+  .subtitulo {
+    margin: 8mm 0 3mm;
+  }
+
+  /* Los chips no deben estirarse a lo ancho de su celda. */
+  .sev,
+  .estado {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .sev svg,
+  .estado .estado-icono {
+    display: inline-block;
+    vertical-align: -0.5px;
+    margin-right: 1.4mm;
+  }
+
+  .sev svg {
+    width: 5.6mm;
+    height: 1.55mm;
+  }
+
+  .sev > span,
+  .estado > span {
+    display: inline;
+  }
+
+  .veredicto {
+    font-size: 15pt;
+  }
+
+  .cifra__n {
+    font-size: 24pt;
+  }
+
+  .tabla {
+    font-size: 8.5pt;
+  }
+
+  .tabla .principal {
+    font-size: 9.5pt;
+  }
+
+  .tabla thead {
+    display: table-header-group;
+  }
+
+  .hallazgo {
+    break-inside: avoid;
+    background: #fff;
+  }
+
+  .hallazgo {
+    margin-bottom: 3.5mm;
+  }
+
+  .hallazgo > summary {
+    padding: 3mm 4mm 2.5mm 3.5mm;
+  }
+
+  .hallazgo__titulo {
+    font-size: 10.5pt;
+  }
+
+  .hallazgo__activo {
+    margin-top: 1mm;
+    font-size: 8pt;
+  }
+
+  .hallazgo__cuerpo {
+    display: block !important;
+    padding: 0 4mm 3mm 3.5mm;
+    font-size: 9.5pt;
+    line-height: 1.45;
+  }
+
+  .hallazgo__cuerpo > p:first-of-type {
+    margin-top: 2.5mm;
+    margin-bottom: 2mm;
+  }
+
+  .hallazgo .ficha {
+    --ficha-rotulo: 26mm;
+    font-size: 7.75pt;
+    margin: 1mm 0 2mm;
+  }
+
+  .hallazgo .ficha dt {
+    font-size: 6.75pt;
+    padding: 1.4mm 0 1.2mm;
+  }
+
+  .hallazgo .ficha dd {
+    padding: 1.2mm 0;
+  }
+
+  .hallazgo .bloque {
+    margin-top: 2.5mm;
+  }
+
+  .correccion {
+    margin-top: 2.5mm;
+    padding: 2mm 3mm;
+  }
+
+  /* En papel las referencias van de corrido: una lista larga de URL no debe valer media página. */
+  .referencias {
+    padding: 0;
+    font-size: 7pt;
+    line-height: 1.5;
+    color: var(--texto-2);
+  }
+
+  .referencias li {
+    display: inline;
+  }
+
+  .referencias li + li::before {
+    content: ' · ';
+    color: var(--texto-3);
+  }
+
+  .evidencia {
+    margin-top: 2mm;
+    font-size: 7pt;
+  }
+
+  details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+
+  .sello {
+    break-inside: avoid;
+    padding: 6mm 7mm 4mm;
+    margin-bottom: 6mm;
+  }
+
+  .sello__cabeza {
+    margin-bottom: 3mm;
+  }
+
+  .sello__cabeza svg {
+    width: 13mm;
+    height: 13mm;
+  }
+
+  .sello .ficha {
+    --ficha-rotulo: 42mm;
+    font-size: 8.5pt;
+  }
+
+  .sello .ficha dt,
+  .sello .ficha dd {
+    padding: 1.6mm 0;
+  }
+
+  .pasos-verificar {
+    font-size: 9pt;
+  }
+
+  .pasos-verificar li {
+    margin-bottom: 2mm;
+  }
+
+  .comando {
+    margin-top: 1mm;
+    padding: 1.2mm 2.5mm;
+  }
+
+  .cierre {
+    margin-top: 5mm;
+    padding-top: 2.5mm;
+  }
+
+  .cierre svg {
+    width: 7mm;
+    height: 7mm;
+  }
+
+  .hash {
+    font-size: 7.5pt;
+  }
+
+  .comando {
+    font-size: 7.5pt;
+  }
+}

@@ -156,3 +156,41 @@ def test_ejecucion_como_proceso(encargos):
         [sys.executable, '-I', str(RUTA), 'pre'], input='no es json', capture_output=True, text=True
     )
     assert p.returncode == 0 and p.stdout == ''
+
+
+def test_cerrar_siempre_pregunta(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location('g2', 'hooks/guardian.py')
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    for cmd in (
+        'salvoconducto cerrar AUT-20270110-abcdef --confirmar AUT-20270110-abcdef',
+        'uv run salvoconducto cerrar AUT-20270110-abcdef --confirmar AUT-20270110-abcdef',
+        'salvo cerrar AUT-20270110-abcdef --confirmar AUT-20270110-abcdef',
+    ):
+        r = g.decidir_pre({'tool_name': 'Bash', 'tool_input': {'command': cmd}}, base=tmp_path)
+        assert r['hookSpecificOutput']['permissionDecision'] == 'ask', cmd
+    otro = 'salvoconducto compuerta cerrar AUT-20270110-abcdef'
+    assert (
+        g.decidir_pre({'tool_name': 'Bash', 'tool_input': {'command': otro}}, base=tmp_path) is None
+    )
+
+
+def test_semilla_del_laboratorio_no_se_lee(tmp_path):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location('g3', 'hooks/guardian.py')
+    g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(g)
+    ruta = '/home/x/.local/share/salvoconducto/lab/sembrada.semilla'
+    for e in (
+        {'tool_name': 'Read', 'tool_input': {'file_path': ruta}},
+        {'tool_name': 'Bash', 'tool_input': {'command': f'cat {ruta}'}},
+        {
+            'tool_name': 'Grep',
+            'tool_input': {'pattern': 'x', 'path': ruta.replace('semilla', 'cuentas')},
+        },
+    ):
+        r = g.decidir_pre(e, base=tmp_path)
+        assert r['hookSpecificOutput']['permissionDecision'] == 'deny', e

@@ -23,6 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 tsa = ["rfc3161-client>=1.0"]
+pdf = ["weasyprint>=70.0"]
 
 [project.scripts]
 salvoconducto = "salvoconducto.cli:app"

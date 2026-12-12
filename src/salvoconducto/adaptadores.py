@@ -14,6 +14,7 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from urllib.parse import urljoin, urlsplit
 
 from salvoconducto.compuerta import PROXY
 from salvoconducto.enmascarar import enmascarar
@@ -165,7 +166,7 @@ def _cwe(v) -> list[str]:
 # Rutas cuyo solo acceso ya es un problema probable: el agente las revisa.
 RUTA_SENSIBLE = re.compile(
     r'(/\.git(/|$)|/\.env|/\.svn|/\.ds_store|\.bak$|\.old$|\.orig$|\.swp$|~$|\.sql$|\.zip$|'
-    r'\.tar(\.gz)?$|/backup|/ftp(/|$)|/metrics$|/actuator|/server-status|/phpinfo|'
+    r'\.tar(\.gz)?$|/backup|/dump$|/ftp(/|$)|/metrics$|/actuator|/server-status|/phpinfo|'
     r'/swagger|/api-docs|/openapi|/graphql$|/debug|/logs?(/|$)|/admin|/console|/\.well-known/)',
     re.IGNORECASE,
 )
@@ -264,6 +265,20 @@ def _ffuf_hits(s: Salida) -> list[str]:
     return [f['url'] for f in jsonl(s.stdout) if f.get('url')]
 
 
+def _redirige_a_otra_ruta(f: dict) -> bool:
+    """Un 3xx hacia otra ruta (el login, la portada) no prueba que el recurso sea
+    accesible: DVWA responde /phpinfo.php con 302 → login.php. El 301 de un directorio a
+    sí mismo con barra (/ftp → /ftp/) sí lo prueba."""
+    if not 300 <= int(f.get('status') or 0) < 400:
+        return False
+    destino = urlsplit(urljoin(f['url'], f.get('redirectlocation') or ''))
+    return destino.path.rstrip('/') != urlsplit(f['url']).path.rstrip('/')
+
+
+def _ffuf_accesibles(s: Salida) -> list[str]:
+    return [f['url'] for f in jsonl(s.stdout) if f.get('url') and not _redirige_a_otra_ruta(f)]
+
+
 FFUF = Adaptador(
     tecnica='descubrimiento.rutas',
     herramienta='ffuf',
@@ -290,7 +305,7 @@ FFUF = Adaptador(
         '-fc',
         '403',
     ],  # fmt: skip
-    parsear=lambda s, c: hallazgos_de_rutas(_ffuf_hits(s), 'ffuf'),
+    parsear=lambda s, c: hallazgos_de_rutas(_ffuf_accesibles(s), 'ffuf'),
     superficie=lambda s, c: {'rutas': _ffuf_hits(s)},
 )
 

@@ -117,6 +117,17 @@ def cargar_clave(ruta: Path) -> dict:
     return yaml.safe_load(ruta.read_text(encoding='utf-8'))
 
 
+def clave_sembrada(carpeta: Path, semilla: str) -> dict:
+    """La app sembrada decide sus fallas con la semilla; la clave sale del mismo código
+    (`fallas.py`, solo stdlib), así que no hay archivo de soluciones que filtrar."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location('fallas_sembradas', carpeta / 'fallas.py')
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m.clave(semilla)
+
+
 def resueltos_juice_shop(ip: str, puerto: int, red_docker: str, imagen: str) -> list[str]:
     """Lee /api/Challenges del laboratorio. Solo para el lab local verificado: es el arnés
     del benchmark, no una técnica, y no sale de la red del laboratorio."""

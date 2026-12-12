@@ -1,0 +1,7 @@
+# OWASP crAPI (Apache-2.0). Ocho servicios en compose; solo el frente (nginx) es alcance.
+host: crapi.lab.test
+ip: 192.0.2.20
+puerto: 80
+licencia: Apache-2.0
+compose: compose.yml
+preparar: preparar.py

@@ -1,0 +1,68 @@
+# Clave del benchmark DVWA (GPL-3.0): qué fallas del laboratorio puede DETECTAR salvoconducto
+# sin explotar nada, con las técnicas de la autorización de ejemplo (N2–N3, y N4 authz.idor
+# solo con las cuentas de fábrica). DVWA no publica una lista de retos: esta se armó a mano
+# con los 20 módulos de vulnerabilities/ de la imagen fijada (commit 5c41a21) más 7 fallas
+# de configuración que trae la imagen. total_retos = 27.
+#
+# Cuenta como detectado si ALGÚN hallazgo (no descartado) de una técnica listada coincide
+# con url / titulo / regla, o si la superficie que vio el rastreo coincide con `superficie`
+# (cuando la ruta expuesta ES el problema). Ver bench/juice-shop/clave.yml.
+#
+# Fuera de la clave, por diseño (exigen explotar, fuerza bruta o algo que el lab no trae):
+#   brute (fuerza bruta), exec (inyección de comandos), fi (inclusión de archivos),
+#   sqli y sqli_blind (inyección SQL), upload (subir un web shell), xss_d, xss_r y xss_s
+#   (XSS), open_redirect (hay que inyectar un destino externo), javascript (falsificar el
+#   token del cliente), cryptography (descifrar / oráculo), weak_id (generar y comparar
+#   identificadores de sesión con POST), captcha (necesita llaves de reCAPTCHA) y ai
+#   (inyección de prompt; necesita una llave de modelo).
+#
+# Ojo: casi todo DVWA vive detrás del login, con token anti-CSRF en el formulario. El
+# barrido rastrea sin sesión y `request` aún no captura valores de HTML ni cookies, así que
+# los retos que exigen sesión (csrf, csp, phpinfo, authbypass, bac) quedan en la clave
+# aunque hoy no se detecten: el recall lo dice en vez de esconderlo.
+version: 1
+total_retos: 27
+retos:
+  # --- módulos (vulnerabilities/)
+  api_v1_hashes:  # la versión vieja de la API devuelve los hashes de las claves, sin sesión
+    tecnicas: [descubrimiento.rutas, vuln.api_lectura, vuln.plantillas_no_intrusivas, authz.idor]
+    url: ['/vulnerabilities/api/v1/']
+    superficie: ['/vulnerabilities/api/v1/user']
+  csrf_sin_token:  # cambio de clave por GET, sin token anti-CSRF (nivel low)
+    tecnicas: [vuln.dast_pasivo]
+    url: ['/vulnerabilities/csrf']
+  csp_debil:  # la CSP del módulo admite orígenes de terceros
+    tecnicas: [vuln.dast_pasivo, vuln.plantillas_no_intrusivas]
+    url: ['/vulnerabilities/csp']
+  authbypass:  # un usuario sin privilegios lee los datos de todos
+    tecnicas: [authz.idor]
+    url: ['/vulnerabilities/authbypass/']
+  bac:  # IDOR por user_id
+    tecnicas: [authz.idor]
+    url: ['/vulnerabilities/bac/']
+  # --- configuración de la imagen
+  config_bak:  # copia del archivo de configuración servida como texto (credenciales de la base)
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas, secretos.js_publico]
+    url: ['config\.inc\.php\.(bak|dist)', '/config/config\.inc']
+    superficie: ['config\.inc\.php\.bak']
+  listado_config:
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas, vuln.dast_pasivo]
+    url: ['/config/?$']
+  listado_uploads:
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas, vuln.dast_pasivo]
+    url: ['/hackable/uploads/?$']
+  base_expuesta:  # /database/ lista los scripts SQL y sirve sqli.db (SQLite) completa
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas, vuln.dast_pasivo]
+    url: ['/database/?$', '/database/.*\.(db|sql)']
+    superficie: ['/database/.*\.(db|sql)$']
+  setup_sin_auth:  # setup.php sin sesión: cualquiera puede borrar y recrear la base
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas]
+    url: ['/setup\.php']
+    superficie: ['/setup\.php']
+  phpinfo:  # phpinfo.php (detrás del login)
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas]
+    url: ['phpinfo\.php']
+    titulo: ['phpinfo']
+  cookies_sin_httponly:  # PHPSESSID y `security` sin HttpOnly
+    tecnicas: [vuln.dast_pasivo, vuln.plantillas_no_intrusivas]
+    titulo: ['httponly']

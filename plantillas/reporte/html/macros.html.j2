@@ -1,0 +1,99 @@
+{#- Piezas del reporte HTML. Todo lo que viene de datos pasa por el autoescape de Jinja. -#}
+
+{%- set LLENOS = {'critica': 4, 'alta': 3, 'media': 2, 'baja': 1, 'info': 0} -%}
+{#- Colores en atributos, no en CSS: el SVG en línea del motor del PDF no hereda `color`
+    ni aplica reglas CSS a sus nodos. Deben coincidir con TOKENS.md. -#}
+{%- set TINTA_SEV = {'critica': '#ffffff', 'alta': '#a3440f', 'media': '#7d5e06', 'baja': '#2c6766', 'info': '#5e636b'} -%}
+{%- set TINTA_ESTADO = {'cumple': '#2d6a3e', 'falla': '#9b1b30', 'no_verificado': '#7d5e06', 'no_aplica': '#646872'} -%}
+
+{%- macro cuadros(sev) -%}
+{%- set c = TINTA_SEV[sev] -%}
+<svg viewBox="0 0 26 6" aria-hidden="true" focusable="false">
+{%- for i in range(4) %}<rect x="{{ 0.5 + i * 6.5 }}" y="0.75" width="4.5" height="4.5" stroke="{{ c }}" stroke-width="1" fill="{{ c if i < LLENOS[sev] else 'none' }}"/>{% endfor -%}
+</svg>
+{%- endmacro -%}
+
+{#- Severidad: color, forma (cuadros llenos) y texto. Nunca solo color. -#}
+{%- macro sev(s, sufijo='') -%}
+<span class="sev sev--{{ s }}">{{ cuadros(s) }}<span>{{ nombre_sev[s] }}{{ sufijo }}</span></span>
+{%- endmacro -%}
+
+{%- macro icono_estado(e) -%}
+{%- set c = TINTA_ESTADO[e] -%}
+<svg class="estado-icono" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+{%- if e == 'cumple' -%}
+<circle cx="7" cy="7" r="6.5" fill="{{ c }}"/><path d="M3.9 7.3l2.1 2.1 4.2-4.6" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+{%- elif e == 'falla' -%}
+<rect x="0.5" y="0.5" width="13" height="13" fill="{{ c }}"/><path d="M4.4 4.4l5.2 5.2M9.6 4.4l-5.2 5.2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>
+{%- elif e == 'no_verificado' -%}
+<circle cx="7" cy="7" r="5.9" fill="none" stroke="{{ c }}" stroke-width="1.5" stroke-dasharray="2.2 1.7"/><circle cx="7" cy="7" r="1.6" fill="{{ c }}"/>
+{%- else -%}
+<circle cx="7" cy="7" r="5.9" fill="none" stroke="{{ c }}" stroke-width="1.2"/><path d="M4 7h6" stroke="{{ c }}" stroke-width="1.6" stroke-linecap="round"/>
+{%- endif -%}
+</svg>
+{%- endmacro -%}
+
+{%- macro estado(e, manual=False) -%}
+<span class="estado estado--{{ e }}">{{ icono_estado(e) }}<span>{{ nombre_estado[e] }}</span></span>{% if manual %} <span class="tenue">(revisado)</span>{% endif %}
+{%- endmacro -%}
+
+{%- macro chevron() -%}
+<svg class="chevron" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><path d="M3 5.2l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+{%- endmacro -%}
+
+{%- macro ids(lista) -%}
+<span class="ids">{% for i in lista %}<a href="#{{ i }}">{{ i }}</a>{% if not loop.last %}, {% endif %}{% else %}<span class="tenue">—</span>{% endfor %}</span>
+{%- endmacro -%}
+
+{#- Tarjeta de hallazgo. Los confirmados van abiertos; lo señalado por herramientas, plegado. -#}
+{%- macro tarjeta(h, abierto) -%}
+<details class="hallazgo" id="{{ h.id }}" data-sev="{{ h.severidad }}"{% if abierto %} open{% endif %}>
+<summary>
+  <span>
+    <span class="hallazgo__id">{{ h.id }}</span>
+    <span class="hallazgo__titulo">{{ h.titulo }}</span>
+    <span class="hallazgo__activo"><code>{{ h.host }}</code>{% if h.cvss_puntaje is not none %} · CVSS 4.0 <strong class="num">{{ h.cvss_puntaje }}</strong>{% endif %}</span>
+  </span>
+  <span class="hallazgo__lado">{{ sev(h.severidad, '' if h.estado == 'verificado' else ' (herramienta)') }}{{ chevron() }}</span>
+</summary>
+<div class="hallazgo__cuerpo">
+  {% if h.descripcion %}<p>{{ h.descripcion }}</p>{% endif %}
+  <dl class="ficha">
+    {% if h.estado == 'verificado' %}
+    <div class="fila"><dt>Severidad</dt>
+    <dd>{% if h.cvss_puntaje is not none %}CVSS 4.0 <strong class="num">{{ h.cvss_puntaje }}</strong><br><code>{{ h.cvss_vector }}</code>{% else %}CVSS 4.0 pendiente{% endif %}</dd></div>
+    {% endif %}
+    <div class="fila"><dt>Activo</dt>
+    <dd><code>{{ h.host }}</code>{% if h.url %}<br><code>{{ h.url }}</code>{% endif %}</dd></div>
+    <div class="fila"><dt>Técnica</dt>
+    <dd><code>{{ h.tecnica }}</code> · {{ h.herramienta }}{% if h.regla %} · <code>{{ h.regla }}</code>{% endif %}</dd></div>
+    {% if h.estado == 'verificado' %}
+    <div class="fila"><dt>Origen</dt>
+    <dd>{{ 'Escáner, reproducido por el verificador' if h.origen == 'escaner' else 'Prueba manual del auditor' }}</dd></div>
+    {% endif %}
+    {% if h.cwe %}<div class="fila"><dt>CWE</dt><dd>{{ h.cwe | join(', ') }}</dd></div>{% endif %}
+  </dl>
+  {% if h.pasos %}
+  <div class="bloque">
+    <span class="rotulo">Cómo reproducirlo</span>
+    <ol class="pasos">{% for p in h.pasos %}<li>{{ p }}</li>{% endfor %}</ol>
+  </div>
+  {% endif %}
+  {% if h.remediacion %}
+  <div class="correccion">
+    <span class="rotulo">Cómo corregirlo</span>
+    <p>{{ h.remediacion }}</p>
+  </div>
+  {% endif %}
+  {% if h.referencias %}
+  <div class="bloque">
+    <span class="rotulo">Referencias</span>
+    <ul class="referencias">{% for r in h.referencias %}<li>{% if r.startswith('https://') or r.startswith('http://') %}<a href="{{ r }}" rel="noreferrer">{{ r }}</a>{% else %}{{ r }}{% endif %}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+  {% if h.evidencia %}
+  <p class="evidencia">Evidencia cifrada (SHA-256 del contenido enmascarado): {% for ev in h.evidencia %}<code>{{ ev.sha256[:16] }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  {% endif %}
+</div>
+</details>
+{%- endmacro -%}

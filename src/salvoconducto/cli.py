@@ -524,9 +524,17 @@ def lab_token(auth_id: AuthId) -> None:
     typer.echo('token publicado en el DNS del laboratorio')
 
 
+def _no_cerrado(e: Encargo) -> None:
+    from salvoconducto.cierre import cerrado
+
+    if c := cerrado(e):
+        _salir(f'el encargo {e.id} se cerró el {c["ts"][:10]}: no se ejecuta nada más')
+
+
 def _contexto_activo(auth_id: str):
     """Carga todo y revalida la prueba de control ANTES de cualquier corrida activa."""
     e = _encargo(auth_id)
+    _no_cerrado(e)
     a = autz.cargar(e.autorizacion)
     p = _cargar_plan(e)
     if not guardian.plan_integro(p):
@@ -671,6 +679,15 @@ def request_cmd(auth_id: AuthId, archivo: Path) -> None:
     except Exception as ex:  # noqa: BLE001 — error de formato del archivo del agente
         _salir(f'archivo inválido: {ex}')
     m = _motor(auth_id)
+    if _es_lab(m.a):
+        from salvoconducto import lab
+
+        hosts = {o.host for o in m.plan.objetivos}
+        for nombre, lb in lab.labs().items():
+            if lb['host'] in hosts:
+                lab.cargar_cuentas(
+                    nombre
+                )  # solo laboratorio; con clientes reales las exporta el operador
     rs = pet.ejecutar(g, m.plan, m.a, m.cat, m.control, m.c, m.b, Boveda(m.e.evidencia, m.e.id))
     from urllib.parse import urlsplit
 
@@ -912,22 +929,103 @@ def cobertura_cmd(
 
 
 @app.command('reporte')
-def reporte_cmd(auth_id: AuthId) -> None:
-    """Genera el reporte en Markdown (ejecutivo + técnico + cobertura)."""
+def reporte_cmd(
+    auth_id: AuthId,
+    formato: str = typer.Option('todos', help='md | html | pdf | todos'),
+    papel: str = typer.Option('Letter', help='Tamaño del PDF: Letter | A4'),
+    logo_auditor: Annotated[
+        Path | None, typer.Option(help='Logo del consultor para la portada (.svg o .png).')
+    ] = None,
+) -> None:
+    """Genera el reporte (ejecutivo + técnico + cobertura) en Markdown, HTML y PDF."""
+    import hashlib
+
     from salvoconducto import reporte
+    from salvoconducto import reporte_html as rh
+
+    if formato not in ('md', 'html', 'pdf', 'todos'):
+        _salir('--formato debe ser md, html, pdf o todos')
+    if papel not in rh.PAPELES:
+        _salir('--papel debe ser Letter o A4')
+    hay_pdf = rh.weasyprint_disponible()
+    if formato == 'pdf' and not hay_pdf:
+        _salir(rh.AVISO_PDF)
 
     e = _encargo(auth_id)
     a = autz.cargar(e.autorizacion)
     p = _cargar_plan(e)
-    texto = reporte.renderizar(e, a, p, catmod.catalogo())
-    destino = e.reportes / f'reporte-{auth_id}-{datetime.now(UTC):%Y%m%dT%H%M}.md'
-    destino.write_text(texto, encoding='utf-8')
-    import hashlib
+    cat = catmod.catalogo()
+    base = e.reportes / f'reporte-{auth_id}-{datetime.now(UTC):%Y%m%dT%H%M}'
+    salidas: list[tuple[Path, bytes]] = []
+    if formato in ('md', 'todos'):
+        salidas.append((base.with_suffix('.md'), reporte.renderizar(e, a, p, cat).encode()))
+    if formato in ('html', 'pdf', 'todos'):
+        try:
+            html = rh.renderizar_html(e, a, p, cat, logo_auditor=logo_auditor)
+        except rh.LogoInvalido as err:
+            _salir(f'--logo-auditor: {err}')
+        if formato in ('html', 'todos'):
+            salidas.append((base.with_suffix('.html'), html.encode()))
+        if hay_pdf:
+            destino_pdf = rh.pdf(html, base.with_suffix('.pdf'), papel)
+            salidas.append((destino_pdf, destino_pdf.read_bytes()))
+        else:
+            typer.secho(f'PDF omitido. {rh.AVISO_PDF}', fg=typer.colors.YELLOW, err=True)
 
-    _bitacora(e).anotar(
-        'evento', nota='reporte generado', sha256=hashlib.sha256(texto.encode()).hexdigest()
-    )
-    typer.echo(destino)
+    bitacora = _bitacora(e)
+    for destino, contenido in salidas:
+        if destino.suffix != '.pdf':  # el PDF ya lo escribió WeasyPrint
+            destino.write_bytes(contenido)
+        bitacora.anotar(
+            'evento',
+            nota='reporte generado',
+            formato=destino.suffix[1:],
+            sha256=hashlib.sha256(contenido).hexdigest(),
+        )
+        typer.echo(destino)
+
+
+@app.command('cerrar')
+def cerrar_cmd(
+    auth_id: AuthId,
+    confirmar: Annotated[
+        str, typer.Option(help='Repite el id de la autorización: el borrado es irreversible.')
+    ],
+    sin_tsa: bool = False,
+) -> None:
+    """Cierra el encargo: apaga la compuerta, sella la bitácora, exporta el paquete y
+    destruye la llave de la evidencia (borrado criptográfico, irreversible)."""
+    from salvoconducto import cierre
+    from salvoconducto import compuerta as cmp
+    from salvoconducto.evidencia import Boveda
+
+    e = _encargo(auth_id)
+    if confirmar != auth_id:
+        _salir(f'para cerrar, repite el id exacto: --confirmar {auth_id}')
+    a = autz.cargar(e.autorizacion)
+    b = _bitacora(e)
+    c = cmp.Compuerta.para(e.raiz, auth_id)
+    if c.corriendo():
+        c.ingerir(b)
+        c.apagar()
+        b.anotar('evento', nota='compuerta cerrada por el cierre del encargo')
+    try:
+        r = cierre.cerrar(
+            e,
+            b,
+            a.firma_pactada.llave_publica,
+            Boveda(e.evidencia, e.id),
+            sellar=None if sin_tsa else b.sellar,
+        )
+    except cierre.CierreError as ex:
+        _salir(str(ex))
+    typer.secho('encargo cerrado', fg=typer.colors.GREEN)
+    typer.echo(f'llave de evidencia destruida: {"sí" if r.llave_destruida else "no existía"}')
+    typer.echo(f'piezas de evidencia ahora ilegibles: {r.piezas_ilegibles}')
+    typer.echo(f'paquete de bitácora: {r.paquete}')
+    typer.echo(f'  sha256 {r.paquete_sha256}')
+    typer.echo('Envía este hash al contacto del cliente como testigo del cierre:')
+    typer.echo(f'  {auth_id} · seq {r.punto_de_control["seq"]} · {r.punto_de_control["head_hash"]}')
 
 
 @app.command('doctor')
@@ -958,20 +1056,28 @@ def bench_cmd(
 
     e = _encargo(auth_id)
     a = autz.cargar(e.autorizacion)
-    if not _es_lab(a) or nombre not in lab.LABS:
+    if not _es_lab(a) or nombre not in lab.labs():
         _salir('el benchmark solo corre sobre encargos de laboratorio')
-    clave_p = raiz_datos() / 'bench' / nombre / 'clave.yml'
-    if not clave_p.exists():
-        _salir(f'no hay clave para {nombre}')
+    lb = lab.lab(nombre)
+    if lb.get('semilla'):
+        # Clave rotada: sale de la semilla con la que se creó el contenedor (fuera del repo).
+        try:
+            clave = bench.clave_sembrada(lb['dir'], lab.ruta_semilla(nombre).read_text().strip())
+        except FileNotFoundError:
+            _salir(f'no hay semilla de {nombre}: levántalo con `salvoconducto lab up {nombre}`')
+    else:
+        clave_p = raiz_datos() / 'bench' / nombre / 'clave.yml'
+        if not clave_p.exists():
+            _salir(f'no hay clave para {nombre}')
+        clave = bench.cargar_clave(clave_p)
     sup_p = e.raiz / 'superficie.json'
     r = bench.evaluar(
         nombre,
-        bench.cargar_clave(clave_p),
+        clave,
         Almacen(e.raiz / 'hallazgos.json').cargar(),
         _json.loads(sup_p.read_text('utf-8')) if sup_p.exists() else {},
         tokens=tokens,
     )
-    lb = lab.LABS[nombre]
     if nombre == 'juice-shop':
         from salvoconducto.peticiones import IMAGEN
 

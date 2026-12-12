@@ -163,6 +163,18 @@ def evaluar_sandbox(fuentes: list[tuple[str, dict]]) -> list[Resultado]:
     return [('ok', 'sandbox de Claude Code (capa 4)', 'habilitado y sin salidas por docker.sock.')]
 
 
+def evaluar_pdf(disponible: bool) -> Resultado:
+    """El PDF del reporte es opcional: sin WeasyPrint sale igual el HTML, que se imprime
+    a PDF desde cualquier navegador."""
+    if disponible:
+        return ('ok', 'reporte PDF', 'WeasyPrint disponible.')
+    return (
+        'aviso',
+        'reporte PDF',
+        'falta WeasyPrint: el reporte sale en HTML y Markdown. Para el PDF: `uv sync --extra pdf`.',
+    )
+
+
 def revisar(cwd: Path | None = None, home: Path | None = None) -> list[Resultado]:
     out: list[Resultado] = []
     docker = docker_disponible()
@@ -173,4 +185,7 @@ def revisar(cwd: Path | None = None, home: Path | None = None) -> list[Resultado
         out.append(('aviso', 'imágenes', 'no se revisan sin Docker.'))
     out.append(evaluar_llave(llaves.ruta_llave(), bool(os.environ.get('SALVOCONDUCTO_CLAVE'))))
     out += evaluar_sandbox(cargar_settings(cwd or Path.cwd(), home))
+    from salvoconducto.reporte_html import weasyprint_disponible
+
+    out.append(evaluar_pdf(weasyprint_disponible()))
     return out

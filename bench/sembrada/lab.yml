@@ -1,0 +1,8 @@
+# App sembrada propia (Apache-2.0): fallas que decide una semilla, rotada en cada creación.
+# La clave del benchmark se recalcula desde la semilla (fallas.py); no hay soluciones publicadas.
+host: sembrada.lab.test
+ip: 192.0.2.40
+puerto: 8080
+licencia: Apache-2.0
+semilla: true
+construir: {imagen: 'salvoconducto/sembrada:0.1.0', contexto: .}

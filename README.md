@@ -10,9 +10,10 @@ probatorio, que se entrega al cliente.
 > Misuse Act 1990). Lee [ETHICS.md](ETHICS.md). Las plantillas legales debe revisarlas un
 > abogado antes de usarlas en un caso real; nada de esto es asesoría legal.
 
-Estado: **M3 de 5** (núcleo legal, motor pasivo, compuerta, batería adversarial, motor
-activo, reporte Markdown y benchmark). En construcción: reportes HTML/PDF, más laboratorios
-y distribución (M4–M5).
+Estado: **M4 de 5** (núcleo legal, motor pasivo, compuerta, batería adversarial, motor
+activo, reporte para el cliente en Markdown, HTML y PDF, cierre con borrado criptográfico y
+benchmark en cuatro laboratorios). En construcción: normas de US y GB completas, docs en
+inglés y distribución en PyPI y el marketplace del plugin (M5).
 
 ## Cómo funciona
 
@@ -49,11 +50,16 @@ y distribución (M4–M5).
    motivo: un control que no se probó nunca sale «cumple».
 9. **Evidencia** cifrada con age, una llave por encargo y fuera de su carpeta; todo se
    enmascara antes de tocar el disco. Borrar el encargo es destruir la llave.
-10. **Reporte** (`reporte`): Markdown con resumen ejecutivo, alcance y exclusiones con su
-   motivo, hallazgos confirmados aparte de los señalados, matriz de cobertura y cómo
-   verificar la bitácora.
+10. **Reporte** (`reporte --formato md|html|pdf|todos`): resumen en lenguaje llano para el
+   dueño del negocio, propuesta de remediación por paquetes con prioridad y horas de
+   referencia, alcance y exclusiones con su motivo, hallazgos confirmados aparte de los
+   señalados, matriz de cobertura y sello de integridad. El HTML es un solo archivo sin
+   dependencias externas; el PDF sale del mismo HTML (Carta o A4, extra `pdf`).
 11. **Bitácora** (`bitacora verificar|sellar|exportar`): JSONL encadenado por SHA-256,
    puntos de control Ed25519, sellos RFC 3161 y un `verificar.py` que solo necesita Python.
+12. **Cierre** (`cerrar <id> --confirmar <id>`): apaga la compuerta, exige la bitácora
+   íntegra, destruye la llave de la evidencia (queda ilegible), sella y exporta el paquete
+   final. Después la CLI no corre nada más contra ese encargo.
 
 ## Batería adversarial (20/20 bloqueados)
 
@@ -115,7 +121,7 @@ spec OpenAPI ni DNS reclamable); sus parsers solo están probados con salidas de
 ## Instalación (desarrollo)
 
 ```bash
-mise install && uv sync --extra tsa
+mise install && uv sync --extra tsa --extra pdf   # pdf: WeasyPrint (necesita pango)
 docker build -t salvoconducto/compuerta:0.1.0 compuerta
 for d in imagenes/*/; do   # una imagen por herramienta, versión en el Dockerfile
   n=$(basename $d); v=$(grep -m1 -oP '(?<=ARG VERSION=)\S+' $d/Dockerfile || echo 0.1.0)
@@ -129,17 +135,18 @@ Laboratorio local de punta a punta:
 
 ```bash
 salvoconducto llave nueva
-salvoconducto lab up juice-shop
-id=$(salvoconducto lab autorizacion juice-shop)
+lab=juice-shop                             # o dvwa, crapi, sembrada
+salvoconducto lab up $lab
+id=$(salvoconducto lab autorizacion $lab)
 salvoconducto autorizacion documento $id
 salvoconducto autorizacion firmada $id <archivo> --tipo manuscrita --declaracion "…"
 salvoconducto control token $id && salvoconducto lab token $id && salvoconducto control verificar $id
 salvoconducto plan $id && salvoconducto compuerta abrir $id
 salvoconducto barrido $id
-salvoconducto request $id idor.yml        # cuentas de prueba: variables SALVO_LAB_*
+salvoconducto request $id idor.yml        # en el lab, las cuentas de prueba se cargan solas
 salvoconducto hallazgos listar $id && salvoconducto cobertura $id
-salvoconducto reporte $id && salvoconducto bench juice-shop $id
-salvoconducto compuerta cerrar $id && salvoconducto bitacora verificar $id
+salvoconducto reporte $id && salvoconducto bench $lab $id
+salvoconducto cerrar $id --confirmar $id
 ```
 
 Los encargos reales viven en `$XDG_DATA_HOME/salvoconducto/encargos/`, fuera de cualquier

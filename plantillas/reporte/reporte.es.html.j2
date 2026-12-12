@@ -1,0 +1,355 @@
+{%- import 'html/macros.html.j2' as m with context -%}
+{%- set cliente = a.partes['cliente'].razon_social -%}
+{%- set auditor = a.partes['auditor'].razon_social -%}
+{%- set secciones = [
+  ('s1', '1', 'Resumen ejecutivo'),
+  ('s2', '2', 'Alcance y método'),
+  ('s3', '3', 'Hallazgos confirmados'),
+  ('s4', '4', 'Señalado por herramientas, sin confirmar'),
+  ('s5', '5', 'Matriz de cobertura'),
+] + ([('s6', '6', 'Superficie observada')] if superficie else []) + [
+  ('s7', '7', 'Sello de integridad'),
+] -%}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Reporte de auditoría de seguridad · {{ cliente }}</title>
+<meta name="author" content="{{ auditor }}">
+<meta name="generator" content="salvoconducto">
+<meta name="description" content="Reporte de auditoría de seguridad autorizada {{ a.id }}">
+<meta name="dcterms.created" content="{{ generado.isoformat() }}">
+<link rel="icon" type="image/svg+xml" href="{{ R.FAVICON }}">
+<style>
+{{ R.FUENTES }}
+{{ R.ESTILOS }}
+</style>
+</head>
+<body>
+<a class="saltar" href="#s1">Saltar al resumen</a>
+<div class="marco">
+
+<nav class="lateral" aria-label="Índice">
+  <span class="marca-lateral">{{ R.LOGOTIPO }}</span>
+  <ol>
+    {% for id, n, t in secciones %}<li><a href="#{{ id }}">{{ n }}. {{ t }}</a></li>{% endfor %}
+  </ol>
+  <p class="nota-lateral">{{ a.id }}<br>Generado el {{ fecha(generado, 'UTC') }}</p>
+</nav>
+
+<main class="hoja" id="contenido">
+
+<details class="indice-movil">
+  <summary>Índice</summary>
+  <ol>{% for id, n, t in secciones %}<li><a href="#{{ id }}">{{ t }}</a></li>{% endfor %}</ol>
+</details>
+
+{# ------------------------------------------------------------------ portada #}
+<header class="portada">
+  <div class="portada__cabecera">
+    <span class="portada__logo">{{ R.LOGOTIPO }}</span>
+    <span class="portada__clasificacion">Confidencial</span>
+  </div>
+
+  <div class="sello-seco" aria-hidden="true">{{ R.SELLO_SECO }}</div>
+
+  <div class="portada__titulo">
+    <p class="portada__tipo">Auditoría autorizada · {{ plan.jurisdicciones | join(' · ') }}</p>
+    <h1>Reporte de auditoría<br> de seguridad</h1>
+    <p class="portada__cliente ancla-corrida">{{ cliente }}</p>
+  </div>
+
+  <dl class="ficha portada__datos">
+    <div class="fila"><dt>Autorización</dt>
+    <dd><code class="ancla-autorizacion">{{ a.id }}</code></dd></div>
+    <div class="fila"><dt>Firmante</dt>
+    <dd>{{ a.firmante.nombre }}, {{ a.firmante.cargo }}</dd></div>
+    <div class="fila"><dt>Ventana pactada</dt>
+    <dd>{{ fecha(plan.desde, plan.zona_horaria) }} a {{ fecha(plan.hasta, plan.zona_horaria) }} <span class="tenue">({{ plan.zona_horaria }})</span></dd></div>
+    <div class="fila"><dt>Jurisdicciones</dt>
+    <dd>{{ jurisdicciones_txt }}</dd></div>
+    <div class="fila"><dt>Generado</dt>
+    <dd>{{ fecha(generado, 'UTC') }} <span class="tenue">(UTC)</span></dd></div>
+  </dl>
+
+  <div class="portada__base">
+  <div class="portada__pie">
+    <div class="casilla-auditor">
+      <span class="rotulo">Auditor</span>
+      <span class="casilla-auditor__nombre">{{ auditor }}</span>
+      {% if logo_auditor %}<img class="casilla-auditor__logo" src="{{ R.LOGO_AUDITOR }}" alt="">{% endif %}
+    </div>
+    <div class="huella">
+      <span class="rotulo">Huella de la autorización (SHA-256)</span>
+      <span class="hash">{{ plan.auth_hash | bloques }}</span>
+      <span class="rotulo">Bitácora al generar{% if bitacora.seq is not none %} · entrada {{ bitacora.seq }}{% endif %}</span>
+      <span class="hash">{% if bitacora.hash %}{{ bitacora.hash | bloques }}{% else %}sin entradas{% endif %}</span>
+    </div>
+  </div>
+
+  <p class="portada__confidencial">Documento confidencial para {{ cliente }}. Los secretos y datos personales observados durante la prueba aparecen enmascarados (<code>***</code>). La evidencia completa está cifrada y se destruye al cierre del encargo según lo pactado.</p>
+  </div>
+</header>
+
+{# ------------------------------------------------------------------ índice y leyenda #}
+<section class="preliminar" aria-labelledby="t-indice">
+  <h2 id="t-indice">Contenido</h2>
+  <ol class="indice">
+    {% for id, n, t in secciones %}<li><a href="#{{ id }}"><span class="indice__n">Sección {{ n }}</span><span class="indice__t">{{ t }}</span></a></li>{% endfor %}
+  </ol>
+
+  <div class="leyenda">
+    <div>
+      <h3>Severidad</h3>
+      <ul>
+        <li>{{ m.sev('critica') }}<span>Hay que actuar de inmediato: alguien puede tomar control o sacar información.</span></li>
+        <li>{{ m.sev('alta') }}<span>Expone información o cuentas; conviene corregir esta semana.</span></li>
+        <li>{{ m.sev('media') }}<span>Debilita la protección; corregir este mes.</span></li>
+        <li>{{ m.sev('baja') }}<span>Buena práctica pendiente; cuando haya espacio.</span></li>
+        <li>{{ m.sev('info') }}<span>Inventario o contexto; no es un problema por sí solo.</span></li>
+      </ul>
+      <p class="nota">Los cuadros llenos repiten la severidad: se leen igual en blanco y negro.</p>
+    </div>
+    <div>
+      <h3>Estado de cada control</h3>
+      <ul>
+        <li>{{ m.estado('cumple') }}<span>Se probó y está bien.</span></li>
+        <li>{{ m.estado('falla') }}<span>Se probó y hay al menos un problema confirmado.</span></li>
+        <li>{{ m.estado('no_verificado') }}<span>No se pudo probar o no estaba autorizado. No significa que esté bien.</span></li>
+        <li>{{ m.estado('no_aplica') }}<span>No corresponde a estos sistemas.</span></li>
+      </ul>
+      <p class="nota"><strong>Confirmado</strong> quiere decir reproducido a mano con pasos escritos. Lo que solo afirmó una herramienta va aparte, en la sección 4.</p>
+    </div>
+  </div>
+</section>
+
+{# ------------------------------------------------------------------ 1. resumen #}
+<section class="seccion" id="s1" aria-labelledby="t-s1">
+  <div class="seccion__cabeza"><span class="seccion__num">1</span><h2 id="t-s1">Resumen ejecutivo</h2></div>
+
+  <p class="veredicto"><span class="rotulo">En pocas palabras</span>{{ veredicto }}</p>
+
+  <div class="cifras">
+    <div class="cifra">
+      <span class="cifra__n">{{ verificados | length }}</span>
+      {{ 'problema confirmado' if verificados | length == 1 else 'problemas confirmados' }}
+      {% if verificados %}<ul class="desglose">{% for s in severidades if conteo[s] %}<li>{{ m.sev(s, ' · ' ~ conteo[s]) }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    <div class="cifra">
+      <span class="cifra__n">{{ sin_verificar | length }}</span>
+      {{ 'señalado' if sin_verificar | length == 1 else 'señalados' }} por herramientas, todavía sin confirmar
+    </div>
+    <div class="cifra">
+      <span class="cifra__n">{{ conteo_cobertura['no_verificado'] }}<span class="tenue" style="font-size:0.5em"> de {{ matriz | length }}</span></span>
+      {{ 'control quedó' if conteo_cobertura['no_verificado'] == 1 else 'controles quedaron' }} sin verificar
+    </div>
+  </div>
+
+  {% if verificados %}
+  <div class="subtitulo"><span class="rotulo">Prioridad</span><h3>Lo más importante</h3></div>
+  <ul class="importantes">
+    {% for h in verificados[:5] %}
+    <li>{{ m.sev(h.severidad) }}<span><a href="#{{ h.id }}">{{ h.titulo }}</a> <span class="tenue">en</span> <code>{{ h.host }}</code>{% if h.cvss_puntaje is not none %} <span class="tenue">· CVSS 4.0 {{ h.cvss_puntaje }}</span>{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>No confirmamos ningún problema de seguridad durante la ventana autorizada.</p>
+  {% endif %}
+  {% if sin_verificar %}
+  <p>Además, las herramientas automáticas señalaron <strong>{{ sin_verificar | length }} {{ 'posible problema' if sin_verificar | length == 1 else 'posibles problemas' }}</strong> que todavía no hemos reproducido a mano. Están en la <a href="#s4">sección 4</a>, separados de los confirmados.</p>
+  {% endif %}
+
+  <div class="subtitulo"><span class="rotulo">Cobertura</span><h3>Qué alcanzamos a revisar</h3></div>
+  <div class="unidades" role="img" aria-label="{{ conteo_cobertura['cumple'] }} cumplen, {{ conteo_cobertura['falla'] }} fallan, {{ conteo_cobertura['no_aplica'] }} no aplican, {{ conteo_cobertura['no_verificado'] }} sin verificar">
+    {% for f in matriz %}<span class="estado--{{ f.estado }}" title="{{ f.control.nombre }}: {{ nombre_estado[f.estado] }}">{{ m.icono_estado(f.estado) }}</span>{% endfor %}
+  </div>
+  <p class="unidades-leyenda">
+    {% for e in ['falla', 'no_verificado', 'cumple', 'no_aplica'] if conteo_cobertura[e] %}<span class="estado--{{ e }}">{{ m.icono_estado(e) }}<span style="color:var(--texto-2)">{{ conteo_cobertura[e] }} {{ nombre_estado[e] | lower }}</span></span>{% endfor %}
+  </p>
+  <p>De {{ matriz | length }} controles revisados, {{ conteo_cobertura['cumple'] }} cumplen, {{ conteo_cobertura['falla'] }} fallan, {{ conteo_cobertura['no_aplica'] }} no aplican y {{ conteo_cobertura['no_verificado'] }} quedaron sin verificar, cada uno con su motivo en la <a href="#s5">sección 5</a>. Un control sin verificar no significa que esté bien.</p>
+
+  {% if paquetes %}
+  <div class="subtitulo ancho"><span class="rotulo">Propuesta</span><h3>Qué proponemos corregir</h3></div>
+  <table class="tabla tabla--apilable ancho">
+    <thead>
+      <tr><th style="width:17%">Prioridad</th><th>Qué corregir y por qué te importa</th><th style="width:17%">Quién lo hace</th><th class="der" style="width:9%">Horas</th><th style="width:11%">Hallazgos</th></tr>
+    </thead>
+    <tbody>
+      {% for p in paquetes %}
+      <tr data-sev-paquete="{{ p.severidad }}">
+        <td data-t="Prioridad"><span class="prioridad">{{ p.prioridad }}</span>{{ m.sev(p.severidad) }}{% if not p.confirmado %}<span class="por-confirmar">Por confirmar</span>{% endif %}</td>
+        <td data-t="Qué corregir"><span class="principal">{{ p.explicacion.trabajo }}</span><span class="secundario">{{ p.explicacion.riesgo }}</span></td>
+        <td data-t="Quién lo hace">{{ p.explicacion.responsable | capitalize }}</td>
+        <td data-t="Horas (referencia)" class="der num">{{ p.horas[0] }}–{{ p.horas[1] }}</td>
+        <td data-t="Hallazgos">{{ m.ids(p.hallazgos | map(attribute='id') | list) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3">Total orientativo</td><td class="der num">{{ horas_total[0] }}–{{ horas_total[1] }}</td><td></td></tr>
+    </tfoot>
+  </table>
+  <p class="nota">Las horas son una referencia para un sitio pequeño; la cotización final depende de cómo esté construido el sistema. «Por confirmar» quiere decir que el punto lo señaló una herramienta y falta reproducirlo a mano.</p>
+  {% endif %}
+</section>
+
+{# ------------------------------------------------------------------ 2. alcance #}
+<section class="seccion" id="s2" aria-labelledby="t-s2">
+  <div class="seccion__cabeza"><span class="seccion__num">2</span><h2 id="t-s2">Alcance y método</h2></div>
+  <p>Solo se probó lo que la autorización firmada nombra, dentro de su ventana y al ritmo pactado (máximo {{ plan.ritmo_max_rps | numero }} peticiones por segundo). Todo el tráfico pasó por una compuerta de red que bloquea en el kernel cualquier destino fuera del plan.</p>
+
+  <table class="tabla tabla--apilable ancho">
+    <thead><tr><th>Activo</th><th>IP fijada</th><th>Puertos</th><th>Proveedores</th><th style="width:38%">Técnicas aplicadas</th></tr></thead>
+    <tbody>
+      {% for o in plan.objetivos %}
+      <tr>
+        <td data-t="Activo"><code>{{ o.host }}</code></td>
+        <td data-t="IP fijada">{{ o.ips | join(', ') }}{% if o.compartida %} <span class="tenue">(compartida)</span>{% endif %}</td>
+        <td data-t="Puertos" class="num">{{ o.puertos | join(', ') }}</td>
+        <td data-t="Proveedores">{{ (o.proveedores.keys() | list | join(', ')) or '—' }}</td>
+        <td data-t="Técnicas aplicadas">{% for t in o.tecnicas %}<code>{{ t }}</code>{% if not loop.last %}, {% endif %}{% endfor %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p><strong>Técnicas ejecutadas:</strong> {% for t in tecnicas_corridas %}<code>{{ t }}</code>{% if not loop.last %}, {% endif %}{% else %}ninguna{% endfor %}.</p>
+
+  {% set hay_exclusiones = plan.hosts_excluidos or (plan.objetivos | selectattr('excluidas') | list) %}
+  {% if hay_exclusiones %}
+  <div class="subtitulo"><span class="rotulo">Exclusiones</span><h3>Lo que quedó fuera, y por qué</h3></div>
+  <ul class="lista-plana">
+    {% for h, motivo in plan.hosts_excluidos.items() %}<li><code>{{ h }}</code>: {{ motivo }}</li>{% endfor %}
+    {% for o in plan.objetivos %}{% for t, motivo in o.excluidas.items() %}<li><code>{{ o.host }}</code> · <code>{{ t }}</code>: {{ motivo }}</li>{% endfor %}{% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if fallidas %}
+  <div class="subtitulo"><span class="rotulo">Incidencias</span><h3>Corridas que no terminaron bien</h3></div>
+  <p class="nota">Sus controles quedan sin verificar.</p>
+  <ul class="lista-plana">
+    {% for c in fallidas %}<li><span class="num">{{ c.ts[:19] | replace('T', ' ') }}</span> · <code>{{ c.tecnica }}</code> · {{ c.herramienta }} en <code>{{ c.host }}:{{ c.puerto }}</code>: {{ c.error }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+</section>
+
+{# ------------------------------------------------------------------ 3. confirmados #}
+<section class="seccion" id="s3" aria-labelledby="t-s3">
+  <div class="seccion__cabeza"><span class="seccion__num">3</span><h2 id="t-s3">Hallazgos confirmados</h2></div>
+
+  {% if severidades_presentes %}
+  <div class="filtro" role="group" aria-label="Filtrar hallazgos por severidad">
+    <span class="filtro__t">Mostrar</span>
+    {% for s in severidades_presentes %}
+    <input type="checkbox" id="f-{{ s }}" checked><label for="f-{{ s }}"><span class="caja" aria-hidden="true"></span>{{ m.sev(s) }}<span class="filtro__n">{{ conteo_filtro[s] }}</span></label>
+    {% endfor %}
+    <span class="filtro__acciones" data-acciones></span>
+  </div>
+  {% endif %}
+
+  {% for h in verificados %}
+  {{ m.tarjeta(h, True) }}
+  {% else %}
+  <p class="vacio-seccion">Ninguno: no confirmamos problemas durante la ventana autorizada.</p>
+  {% endfor %}
+</section>
+
+{# ------------------------------------------------------------------ 4. sin confirmar #}
+<section class="seccion" id="s4" aria-labelledby="t-s4">
+  <div class="seccion__cabeza"><span class="seccion__num">4</span><h2 id="t-s4">Señalado por herramientas, sin confirmar</h2></div>
+  <p>Esto lo reportó un escáner y no se ha reproducido a mano. Puede ser un falso positivo; la severidad es la que asignó la herramienta.</p>
+
+  {% for h in sin_verificar %}
+  {{ m.tarjeta(h, False) }}
+  {% else %}
+  <p class="vacio-seccion">Nada pendiente.</p>
+  {% endfor %}
+
+  {% if sospechas %}
+  <div class="subtitulo"><span class="rotulo">Sospechas</span><h3>No se pudieron reproducir</h3></div>
+  <ul class="lista-plana">
+    {% for h in sospechas %}<li><code>{{ h.id }}</code> · {{ h.titulo }} (<code>{{ h.host }}</code>){% if h.notas %}: {{ h.notas[-1] }}{% endif %}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% if informativos %}
+  <p class="nota">Observaciones informativas: {{ informativos | length }} (inventario, versiones, rutas; van en el anexo técnico).</p>
+  {% endif %}
+</section>
+
+{# ------------------------------------------------------------------ 5. matriz #}
+<section class="seccion" id="s5" aria-labelledby="t-s5">
+  <div class="seccion__cabeza"><span class="seccion__num">5</span><h2 id="t-s5">Matriz de cobertura</h2></div>
+  <p>Cada control queda en uno de cuatro estados, siempre con su motivo. Un control que no se probó nunca sale «cumple».</p>
+  <table class="tabla tabla--apilable ancho">
+    <thead><tr><th style="width:30%">Control</th><th style="width:17%">Referencia</th><th style="width:16%">Estado</th><th>Motivo</th><th style="width:12%">Hallazgos</th></tr></thead>
+    <tbody>
+      {% for f in matriz %}
+      <tr>
+        <td data-t="Control"><span class="principal">{{ f.control.nombre }}</span></td>
+        <td data-t="Referencia">{{ f.control.referencia }}</td>
+        <td data-t="Estado">{{ m.estado(f.estado, f.manual) }}</td>
+        <td data-t="Motivo">{{ f.motivo }}</td>
+        <td data-t="Hallazgos">{{ m.ids(f.hallazgos) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{# ------------------------------------------------------------------ 6. superficie #}
+{% if superficie %}
+<section class="seccion" id="s6" aria-labelledby="t-s6">
+  <div class="seccion__cabeza"><span class="seccion__num">6</span><h2 id="t-s6">Superficie observada</h2></div>
+  <ul class="lista-plana">
+    {% for clave, s in superficie.items() %}
+    <li><code>{{ clave }}</code>{% if s.get('tecnologias') %} · tecnologías: {{ s.get('tecnologias') | join(', ') }}{% endif %}{% if s.get('puertos_abiertos') %} · puertos abiertos: {{ s.get('puertos_abiertos') | join(', ') }}{% endif %}{% if s.get('urls') %} · {{ s.get('urls') | length }} URL descubiertas{% endif %}{% if s.get('rutas') %} · {{ s.get('rutas') | length }} rutas por fuerza de diccionario{% endif %}{% if s.get('rutas_spa') %} · {{ s.get('rutas_spa') | length }} rutas de la aplicación web{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{# ------------------------------------------------------------------ 7. sello #}
+<section class="seccion seccion--salto" id="s7" aria-labelledby="t-s7">
+  <div class="seccion__cabeza"><span class="seccion__num">7</span><h2 id="t-s7">Sello de integridad</h2></div>
+  <p>Cada acción, cada bloqueo y cada consulta al guardián quedaron en una bitácora encadenada (SHA-256 sobre JSON canónico, RFC 8785), con puntos de control firmados con la llave Ed25519 pactada en la autorización. Si alguien cambia una sola entrada, la cadena deja de cuadrar desde ese punto.</p>
+
+  <div class="sello">
+    <div class="sello__cabeza">{{ R.SIMBOLO }}<div><span class="rotulo">Huellas de este encargo</span><p class="sello__titulo">{{ cliente }}</p></div></div>
+    <dl class="ficha">
+      <div class="fila"><dt>Autorización</dt>
+      <dd><code>{{ a.id }}</code></dd></div>
+      <div class="fila"><dt>Huella de la autorización</dt>
+      <dd><span class="hash">{{ plan.auth_hash | bloques }}</span></dd></div>
+      {% if a.documento_firmado %}
+      <div class="fila"><dt>Documento firmado</dt>
+      <dd>{{ a.documento_firmado.archivo }} · firma {{ a.documento_firmado.tipo_firma }}<br><span class="hash">{{ a.documento_firmado.sha256 | bloques }}</span></dd></div>
+      {% endif %}
+      <div class="fila"><dt>Llave de firma pactada</dt>
+      <dd>Ed25519 · <span class="hash">{{ a.firma_pactada.llave_publica }}</span></dd></div>
+      <div class="fila"><dt>Bitácora al generar</dt>
+      <dd>{% if bitacora.hash %}Entrada <strong class="num">{{ bitacora.seq }}</strong><br><span class="hash">{{ bitacora.hash | bloques }}</span>{% else %}Sin entradas{% endif %}</dd></div>
+      <div class="fila"><dt>Generado</dt>
+      <dd>{{ fecha(generado, 'UTC') }} (UTC)</dd></div>
+    </dl>
+  </div>
+
+  <div class="subtitulo"><span class="rotulo">Verificación</span><h3>Cómo comprobar que nada cambió</h3></div>
+  <ol class="pasos-verificar">
+    <li>Pídele al auditor el paquete de la bitácora. Lo genera con <span class="comando">salvoconducto bitacora exportar {{ a.id }}</span></li>
+    <li>Dentro del paquete, corre el verificador. Solo necesita Python 3: <span class="comando">python3 verificar.py</span></li>
+    <li>Comprueba que la huella de la autorización y la entrada {{ bitacora.seq if bitacora.seq is not none else '' }} de la bitácora coinciden con las de este sello.</li>
+    <li>La huella SHA-256 de este mismo archivo quedó anotada en la bitácora como evento «reporte generado», después de la entrada de arriba: el reporte también hace parte de la cadena.</li>
+  </ol>
+
+  <div class="cierre ancho">{{ R.SIMBOLO }}<p>Generado con salvoconducto {{ version }} · {{ a.id }}<br>Esta herramienta no presta asesoría legal. Las autorizaciones y su alcance deben revisarse con un abogado.</p></div>
+</section>
+
+</main>
+</div>
+<script>
+{{ R.JS }}
+</script>
+</body>
+</html>

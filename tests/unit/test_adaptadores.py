@@ -129,6 +129,21 @@ def test_rutas_sensibles():
     assert hs[0].host == 'j.test'
 
 
+def test_ffuf_no_cuenta_como_accesible_lo_que_redirige_al_login():
+    # Salida real de ffuf contra DVWA: /phpinfo.php responde 302 → login.php.
+    filas = [
+        {'status': 302, 'url': 'http://dvwa.lab.test:80/phpinfo.php', 'redirectlocation': 'login.php'},
+        {'status': 301, 'url': 'http://dvwa.lab.test:80/config',
+         'redirectlocation': 'http://dvwa.lab.test/config/'},
+        {'status': 200, 'url': 'http://dvwa.lab.test:80/php.ini', 'redirectlocation': ''},
+        {'status': 301, 'url': 'http://j.test:3000/ftp', 'redirectlocation': '/ftp/'},
+    ]  # fmt: skip
+    s = _s('\n'.join(json.dumps(f) for f in filas))
+    assert [h.url for h in ad.FFUF.parsear(s, CTX)] == ['http://j.test:3000/ftp']
+    # La ruta sigue en la superficie: existe, aunque esté detrás del login.
+    assert 'http://dvwa.lab.test:80/phpinfo.php' in ad.FFUF.superficie(s, CTX)['rutas']
+
+
 def test_secretos_js_prepara_y_parsea(tmp_path):
     katana = '\n'.join(
         json.dumps(x)
