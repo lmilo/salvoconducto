@@ -109,7 +109,8 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy', 'no-referrer')
         if 'sin_csp' not in ACTIVAS:
             self.send_header(
-                'Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'"
+                'Content-Security-Policy',
+                "default-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
             )
         if 'cors_laxo' in ACTIVAS:
             self.send_header('Access-Control-Allow-Origin', '*')

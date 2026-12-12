@@ -196,3 +196,16 @@ def test_katana_filtra_terceros_y_saca_rutas_spa():
         'http://j.test:3000/#/administration',
         'http://j.test:3000/#/score-board',
     ]
+
+
+def test_ffuf_no_cuenta_401_ni_security_txt_como_expuestos():
+    import json as _json
+
+    lineas = [
+        {'url': 'http://a.test/admin', 'status': 401},
+        {'url': 'http://a.test/.well-known/security.txt', 'status': 200},
+        {'url': 'http://a.test/metrics', 'status': 200},
+    ]
+    s = ad.Salida(0, '\n'.join(_json.dumps(x) for x in lineas), '', {}, None, [], [])
+    hs = ad.FFUF.parsear(s, None)
+    assert [h.url for h in hs] == ['http://a.test/metrics']

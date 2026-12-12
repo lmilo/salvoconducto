@@ -167,7 +167,7 @@ def _cwe(v) -> list[str]:
 RUTA_SENSIBLE = re.compile(
     r'(/\.git(/|$)|/\.env|/\.svn|/\.ds_store|\.bak$|\.old$|\.orig$|\.swp$|~$|\.sql$|\.zip$|'
     r'\.tar(\.gz)?$|/backup|/dump$|/ftp(/|$)|/metrics$|/actuator|/server-status|/phpinfo|'
-    r'/swagger|/api-docs|/openapi|/graphql$|/debug|/logs?(/|$)|/admin|/console|/\.well-known/)',
+    r'/swagger|/api-docs|/openapi|/graphql$|/debug|/logs?(/|$)|/admin|/console)',
     re.IGNORECASE,
 )
 
@@ -276,7 +276,13 @@ def _redirige_a_otra_ruta(f: dict) -> bool:
 
 
 def _ffuf_accesibles(s: Salida) -> list[str]:
-    return [f['url'] for f in jsonl(s.stdout) if f.get('url') and not _redirige_a_otra_ruta(f)]
+    """401 = la ruta existe pero pide credenciales: está protegida, no expuesta (sigue en
+    la superficie, no es hallazgo)."""
+    return [
+        f['url']
+        for f in jsonl(s.stdout)
+        if f.get('url') and int(f.get('status') or 0) != 401 and not _redirige_a_otra_ruta(f)
+    ]
 
 
 FFUF = Adaptador(

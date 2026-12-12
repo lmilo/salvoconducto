@@ -289,7 +289,8 @@ def arriba(nombre: str) -> dict:
 def abajo(nombre: str) -> None:
     lb = lab(nombre)
     if lb.get('compose'):
-        _compose(lb, nombre, 'down')
+        # Los datos son ficticios: el próximo `up` siembra de cero.
+        _compose(lb, nombre, 'down', '-v')
     else:
         _docker('rm', '-f', f'salvo-lab-{nombre}', check=False)
 

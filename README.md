@@ -95,28 +95,36 @@ pierde es el paquete de evidencia (token atado a la autorización, plan y bitác
 que es lo que le da valor legal al consultor honesto. La herramienta no le agrega
 capacidad ofensiva a nadie: las herramientas que orquesta ya son públicas.
 
-## Benchmark Juice Shop (2026-12-12)
+## Benchmark en laboratorios (2026-12-12)
 
-Juice Shop 19.x en el laboratorio local, plan N3 (detección sin explotar) más una prueba IDOR
-grabada por el agente. La clave (`bench/juice-shop/clave.yml`) cuenta solo los 16 de 118
-retos que se pueden detectar sin explotar.
+Cuatro laboratorios locales, plan N3 (detección sin explotar) más pruebas IDOR grabadas por
+el agente con cuentas de prueba. Cada clave cuenta solo lo que se puede detectar sin
+explotar; lo demás queda fuera a propósito y la clave lo dice.
 
-| Métrica | Valor |
-|---|---|
-| Recall | **50 %** (8/16) |
-| Precisión de lo señalado por herramientas | 78 % (7/9) |
-| Precisión de lo verificado a mano | 100 % (1/1, IDOR 7.1 alta) |
-| Peticiones por la compuerta | 12 825 en 19 min de escaneo, a 30 rps máximo |
-| Costo en tokens | sin medir (`bench --tokens N` lo registra) |
+| Laboratorio | Recall | Precisión (herramientas) | Precisión (verificado) | Peticiones |
+|---|---|---|---|---|
+| Juice Shop 19.x | 50 % (8/16 de 118 retos) | 78 % | 100 % | 12 825 |
+| crAPI 1.1.6 | 100 % (5/5 de 18 retos) | 50 % | 83 % | 12 458 |
+| DVWA | 17 % (2/12) | 33 % | 100 % | 12 685 |
+| App sembrada, semilla 1 | 75 % (6/8) | 77 % | 100 % | 14 556 |
+| App sembrada, semilla 2 | 100 % (8/8) | 100 % | 100 % | 12 448 |
 
-Detectados: cesta ajena (IDOR), `security.txt`, listado de `/ftp`, credencial en `main.js`,
-`/metrics` expuesto, score board, sección de administración y sandbox web3 (por las rutas
-de la aplicación). No detectados: backups olvidados, log de acceso, CSAF, easter egg,
-manejo de errores, componente vulnerable y la API key filtrada: los cubre una ronda del
-agente sobre `/ftp` y la superficie, todavía sin medir.
-
-Sin probar en vivo: naabu, testssl, Schemathesis y takeover (el laboratorio no tiene TLS,
-spec OpenAPI ni DNS reclamable); sus parsers solo están probados con salidas de ejemplo.
+- **App sembrada** (`bench/sembrada`): 8 de 14 familias de fallas, con rutas y valores
+  que decide una semilla rotada en cada `lab up`; la clave se recalcula de la semilla y el
+  hook del plugin no deja leerla. Juice Shop publica sus soluciones; esta no. La semilla 1
+  sacó a la luz tres falsos positivos de la herramienta (401 y `security.txt` contados como
+  rutas expuestas) y una lista de rutas sin `metrics` ni `openapi.json`; se corrigieron
+  antes de la semilla 2, que tocó otras fallas. Hacen falta más semillas para un número
+  estable.
+- **DVWA**: casi todo está detrás de un login con token anti-CSRF; `request` todavía no
+  captura de HTML ni de cookies, así que el barrido solo ve dos páginas.
+- **crAPI**: los 5 retos detectables salen de la prueba de autorización por objeto; además
+  encontró un `.env` con credenciales que no está entre sus retos (por eso baja la
+  precisión «herramientas»: no hay reto con el que cruzarlo).
+- **Sin probar en vivo**: naabu, testssl, Schemathesis y takeover. La app sembrada sirve
+  HTTPS autofirmado en 8443, pero la compuerta verifica el certificado del destino (como debe
+  con un cliente real); falta que confíe en una CA propia del laboratorio.
+- **Costo en tokens**: sin medir (`bench --tokens N` lo registra).
 
 ## Instalación (desarrollo)
 

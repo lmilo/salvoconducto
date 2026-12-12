@@ -1,4 +1,5 @@
-# ffuf (MIT) + wordlist pequeña de SecLists (MIT) fijada a commit, ambos verificados por sha256.
+# ffuf (MIT) + wordlist pequeña de SecLists (MIT) fijada a commit, ambos verificados por sha256,
+# más extra.txt: rutas modernas (métricas, OpenAPI, actuator…) que common.txt no trae.
 # Uso: -x http://127.0.0.1:8080 -rate 10 -of json -o /out/x.json ; wordlist en /opt/wordlists/common.txt
 FROM alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f AS descarga
 ARG VERSION=2.3.0
@@ -15,6 +16,8 @@ RUN wget -q -O /tmp/f.tgz "https://github.com/ffuf/ffuf/releases/download/v${VER
 FROM alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
 RUN apk add --no-cache ca-certificates
 COPY --from=descarga /out/ffuf /usr/local/bin/ffuf
-COPY --from=descarga /out/wl/common.txt /opt/wordlists/common.txt
+COPY --from=descarga /out/wl/common.txt /tmp/seclists.txt
+COPY extra.txt /tmp/extra.txt
+RUN mkdir -p /opt/wordlists && { cat /tmp/seclists.txt; echo; cat /tmp/extra.txt; } | awk 'NF && !visto[$0]++' > /opt/wordlists/common.txt
 ENV HOME=/tmp
 ENTRYPOINT ["/usr/local/bin/ffuf"]
