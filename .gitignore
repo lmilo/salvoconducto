@@ -1,6 +1,8 @@
 # Encargos reales (autorizaciones, evidencia, bitácoras, reportes): NUNCA al repo público
 encargos/
 *.encargo/
+# Informes de `actualizar --normas` (el baseline datos/huellas-normas.json sí se versiona)
+/reportes/
 # Claves de respuesta del benchmark (se publican solo después de medir)
 bench/**/clave-privada*
 bench/**/resultados/

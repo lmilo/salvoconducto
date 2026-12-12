@@ -354,6 +354,48 @@ def cat_revisar() -> None:
     typer.echo('catálogo al día')
 
 
+@app.command('actualizar')
+def actualizar_cmd(
+    normas: Annotated[
+        bool, typer.Option('--normas', help='Revisa las fuentes oficiales de las normas.')
+    ] = False,
+    guardar: Annotated[
+        bool,
+        typer.Option(
+            '--guardar',
+            help='Reemplaza el baseline de huellas con el estado actual (lo apruebas tú).',
+        ),
+    ] = False,
+    salida: Annotated[
+        Path | None, typer.Option(help='Dónde escribir el informe (por defecto reportes/).')
+    ] = None,
+) -> None:
+    """Compara cada fuente oficial de las normas contra una huella guardada y abre un informe
+    de diferencias para revisión humana. No edita ninguna norma."""
+    if not normas:
+        _salir('por ahora solo: salvoconducto actualizar --normas')
+    from salvoconducto import actualizar as act
+
+    cat = catmod.catalogo()
+    raiz = cat.raiz or Path('.')
+    typer.echo('bajando las fuentes oficiales (sin seguir redirecciones a otro dominio)…')
+    if guardar:
+        hs = act.huellas_actuales(cat)
+        p = act.guardar_huellas(raiz, hs)
+        typer.secho(f'baseline guardado: {p} ({len(hs)} fuentes)', fg=typer.colors.GREEN)
+        return
+    resultados = act.revisar(cat, act.cargar_huellas(raiz))
+    md = act.informe_md(resultados)
+    destino = salida or (Path('reportes') / f'normas-{datetime.now(UTC):%Y%m%dT%H%M}.md')
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text(md, encoding='utf-8')
+    cambios = sum(1 for r in resultados if any(f.estado in ('cambió', 'nueva') for f in r.fuentes))
+    faltan = sum(1 for r in resultados if r.literal_presente is False)
+    typer.echo(f'informe: {destino}')
+    color = typer.colors.YELLOW if (cambios or faltan) else typer.colors.GREEN
+    typer.secho(f'{cambios} norma(s) con cambios · {faltan} con el literal ausente', fg=color)
+
+
 if __name__ == '__main__':
     app()
 
