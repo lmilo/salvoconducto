@@ -21,4 +21,5 @@ simulacro: true
 requiere_nombrar: []
 normas:
   CO: [co-ley-1581]
-  GB: [gb-dpa-s170]
+  GB: [gb-dpa-s170, gb-ukgdpr]
+  US: [us-ftc-5]

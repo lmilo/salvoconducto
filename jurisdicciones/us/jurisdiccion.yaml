@@ -1,5 +1,5 @@
-# Esqueleto (PLAN M0): las normas penales están; la prueba de facultad y la notificación de
-# incidentes no se investigaron.
+# Nivel federal (PLAN M5). Las leyes estatales (acceso no autorizado, notificación de
+# brechas) no se mantienen aquí: son 50 regímenes distintos y se marcan [NV].
 id: US
 nombre:
   es: Estados Unidos
@@ -8,15 +8,27 @@ idiomas: [en]
 firmantes_validos: [representante_legal, apoderado]
 prueba_facultad: >-
   Quien autoriza debe ser el titular del sistema o alguien con facultad para darle acceso
-  (CFAA). El documento que prueba esa facultad en cada estado no se investigó [NV].
-autoridad_datos: null
-plazo_incidentes: Leyes estatales de notificación, distintas en cada estado [NV]
+  (CFAA; SCA para sistemas de comunicación almacenada). El documento societario que prueba
+  esa facultad (resolución del board, poder) depende del estado de constitución y no se
+  investigó [NV]; el modelo trata al firmante como representante_legal o apoderado.
+autoridad_datos: >-
+  No hay una autoridad federal única de datos. La Federal Trade Commission (FTC) aplica la
+  FTC Act §5 a las prácticas desleales con datos; los fiscales generales estatales aplican
+  las leyes estatales de notificación de brechas.
+plazo_incidentes: >-
+  No hay un plazo federal general de notificación de brechas; cada estado fija el suyo (a
+  menudo «sin demora indebida» o un tope en días), distinto en cada uno [NV]
 notas: >-
   La política del DOJ (Justice Manual 9-48.000) solo guía a los fiscales federales: no cubre
   leyes estatales ni demandas civiles. Revocar de forma expresa vuelve no autorizado todo
-  acceso posterior.
+  acceso posterior. Las fuentes del U.S. Code citadas son de Cornell LII, no oficiales del
+  gobierno; conviene confirmarlas en uscode.house.gov [NV].
 fuentes:
   - url: https://www.law.cornell.edu/uscode/text/18/1030
-    consultado: 2026-12-10
+    consultado: 2026-12-12
+  - url: https://www.law.cornell.edu/uscode/text/18/2701
+    consultado: 2026-12-12
+  - url: https://www.law.cornell.edu/uscode/text/15/45
+    consultado: 2026-12-12
   - url: https://www.justice.gov/jm/jm-9-48000-computer-fraud
-    consultado: 2026-12-10
+    consultado: 2026-12-12

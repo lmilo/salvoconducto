@@ -20,6 +20,6 @@ simulacro: true
 requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria]
 normas:
   CO: [co-cp-269a]
-  US: [us-cfaa-1030a2]
+  US: [us-cfaa-1030a2, us-sca-2701]
   GB: [gb-cma-s1]
   INT: [int-budapest-art2]

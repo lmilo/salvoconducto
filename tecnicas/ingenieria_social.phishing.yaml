@@ -21,5 +21,5 @@ ejecutor: false  # sin ejecutor en la CLI: capacidad ofensiva real que la herram
 requiere_nombrar: [tecnica_explicita, ventana_horaria, lista_destinatarios, contrato_transmision]
 normas:
   CO: [co-cp-269g, co-cp-296, co-ley-1581, co-dec-1074-transmision]
-  US: [us-cfaa-1030a2]
-  GB: [gb-cma-s1, gb-dpa-s170]
+  US: [us-cfaa-1030a2, us-ftc-5]
+  GB: [gb-cma-s1, gb-dpa-s170, gb-ukgdpr]

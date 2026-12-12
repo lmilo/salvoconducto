@@ -20,6 +20,6 @@ simulacro: true
 requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, procedimiento_revocacion, contrato_transmision]
 normas:
   CO: [co-cp-269a, co-cp-269h, co-dec-1074-transmision]
-  US: [us-cfaa-1030a2, us-cfaa-1030a5, us-doj-jm-9-48]
+  US: [us-cfaa-1030a2, us-cfaa-1030a5, us-doj-jm-9-48, us-cfaa-1030a4, us-sca-2701]
   GB: [gb-cma-s1, gb-cma-s3]
   INT: [int-budapest-art2]

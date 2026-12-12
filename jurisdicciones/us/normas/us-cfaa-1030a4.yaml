@@ -1,0 +1,45 @@
+# (a)(4) sube la pena cuando el acceso no autorizado busca defraudar y obtener algo de valor:
+# es el riesgo cuando una prueba de escritura o de acceso demuestra impacto económico.
+id: us-cfaa-1030a4
+jurisdiccion: US
+tipo: penal
+instrumento: 18 U.S.C. §1030(a)(4) (Computer Fraud and Abuse Act)
+titulo_oficial: Fraud and related activity in connection with computers — access to defraud
+resumen: >-
+  Castiga acceder a un computador protegido sin autorización o excediendo el acceso
+  autorizado, a sabiendas y con intención de defraudar, y con esa conducta promover el fraude
+  y obtener algo de valor. Excluye el caso en que lo único obtenido es el uso del computador
+  y su valor no pasa de USD 5.000 en un año.
+ingrediente_autorizacion:
+  literal: without authorization, or exceeds authorized access
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: >-
+  Hasta 5 años (§1030(c)(3)(A)); hasta 10 si hay una condena previa por otro delito de esta
+  sección (§1030(c)(3)(B))
+tecnicas: [auth.credenciales, auth.fuerza_bruta, authz.idor, explotacion.acceso, explotacion.escritura, pagos.transferencia, vuln.dast_activo]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, procedimiento_revocacion]
+riesgo_residual: medio
+notas_riesgo: >-
+  La «intención de defraudar» es el ánimo del acusado: una prueba autorizada, con alcance y
+  reversión pactados, no lo tiene, pero demostrar impacto económico escribiendo o moviendo
+  valor acerca la conducta a este inciso. Hay acción civil (inciso g). Fuente Cornell LII, no
+  oficial del gobierno de EE. UU.; conviene confirmar en uscode.house.gov [NV].
+jurisprudencia:
+  - id: Van Buren v. United States, n.º 19-783
+    fecha: '2021-06-03'
+    url: https://www.law.cornell.edu/supremecourt/text/19-783
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/18/1030
+    consultado: 2026-12-12
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-12}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo}: en EE. UU. el CFAA §1030(a)(4) castiga el acceso no autorizado
+    «with intent to defraud». {autorizacion_id} fija el alcance y la reversión; no autoriza
+    obtener ni mover valor fuera de lo pactado. Vence {vence}.
+  en: >-
+    {tecnica} against {activo}: in the US, CFAA §1030(a)(4) punishes unauthorized access
+    "with intent to defraud". {autorizacion_id} sets the scope and the rollback; it does not
+    authorise obtaining or moving value beyond what was agreed. Expires {vence}.

@@ -1,0 +1,42 @@
+# La SCA protege el acceso a sistemas de comunicación almacenada (correo, mensajería): una
+# prueba de autorización o de credenciales contra uno de esos sistemas cae aquí, no solo en
+# el CFAA.
+id: us-sca-2701
+jurisdiccion: US
+tipo: penal
+instrumento: 18 U.S.C. §2701 (Stored Communications Act)
+titulo_oficial: Unlawful access to stored communications
+resumen: >-
+  Castiga acceder sin autorización, o excediendo la autorización, a una instalación que
+  presta un servicio de comunicación electrónica, y así obtener, alterar o impedir el acceso
+  a una comunicación almacenada en ese sistema. No aplica a quien presta el servicio ni al
+  usuario del propio servicio sobre sus comunicaciones.
+ingrediente_autorizacion:
+  literal: intentionally accesses without authorization a facility ... or intentionally exceeds an authorization to access that facility
+  tipo: autorizacion_titular
+  quien_autoriza: titular_sistema
+pena: >-
+  Con fin de lucro, ventaja comercial o daño malicioso: hasta 5 años (hasta 10 con condena
+  previa); en los demás casos, hasta 1 año (hasta 5 con condena previa) (§2701(b))
+tecnicas: [auth.credenciales, auth.fuerza_bruta, authz.idor, correo.mx_tls, explotacion.acceso, red.interceptacion]
+la_autorizacion_debe_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria]
+riesgo_residual: medio
+notas_riesgo: >-
+  El titular del sistema de correo o mensajería es quien puede autorizar; en un servicio de
+  terceros (p. ej. Google Workspace) hace falta además su política. La excepción del usuario
+  cubre solo cuentas de prueba propias del cliente. Fuente Cornell LII, no oficial; conviene
+  confirmar en uscode.house.gov [NV].
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/18/2701
+    consultado: 2026-12-12
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-12}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo}: la SCA (18 U.S.C. §2701) castiga acceder sin autorización a un
+    sistema de comunicación almacenada. {autorizacion_id} solo cubre cuentas de prueba del
+    cliente, hasta {vence}.
+  en: >-
+    {tecnica} against {activo}: the SCA (18 U.S.C. §2701) punishes unauthorized access to a
+    stored-communications facility. {autorizacion_id} covers only the client's test accounts,
+    until {vence}.

@@ -19,5 +19,5 @@ requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo]
 normas:
   CO: [co-cp-269a]
   US: [us-cfaa-1030a2]
-  GB: [gb-cma-s1]
+  GB: [gb-cma-s1, gb-pecr]
   INT: [int-budapest-art2]

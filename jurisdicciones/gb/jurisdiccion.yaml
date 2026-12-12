@@ -7,15 +7,22 @@ firmantes_validos: [representante_legal, apoderado]
 prueba_facultad: >-
   El consentimiento debe venir de quien tiene derecho a controlar ese tipo de acceso y a
   decidir si el acto se puede hacer (CMA s.17(5) y s.17(8)). El documento societario que lo
-  prueba no se investigó [NV].
-autoridad_datos: null
-plazo_incidentes: 72 horas según el UK GDPR [NV]
+  prueba (resolución del board, poder) no se investigó [NV]; el modelo trata al firmante como
+  representante_legal o apoderado.
+autoridad_datos: Information Commissioner's Office (ICO)
+plazo_incidentes: >-
+  72 horas a la ICO desde que se conoce la brecha de datos personales (UK GDPR art. 33),
+  salvo que sea improbable que haya riesgo para las personas
 notas: >-
   No hay todavía defensa legal para investigación de seguridad; el National Cyber Action
   Plan (9 de diciembre de 2026) anuncia crearla, sin texto ni fecha. Las declaraciones en
-  Hansard sobre su alcance son [NV].
+  Hansard sobre su alcance son [NV]. legislation.gov.uk es fuente oficial.
 fuentes:
   - url: https://www.legislation.gov.uk/ukpga/1990/18
-    consultado: 2026-12-10
+    consultado: 2026-12-12
+  - url: https://www.legislation.gov.uk/eur/2016/679/article/33
+    consultado: 2026-12-12
+  - url: https://ico.org.uk/
+    consultado: 2026-12-12
   - url: https://www.gov.uk/government/publications/national-cyber-action-plan/national-cyber-action-plan-html
-    consultado: 2026-12-10
+    consultado: 2026-12-12

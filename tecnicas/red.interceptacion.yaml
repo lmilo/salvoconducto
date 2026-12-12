@@ -22,6 +22,6 @@ ejecutor: false  # sin ejecutor en la CLI: capacidad ofensiva real que la herram
 requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, cuentas_prueba, contrato_transmision, revision_abogado]
 normas:
   CO: [co-cp-269c, co-cp-269f, co-dec-1074-transmision]
-  US: [us-2511]
+  US: [us-2511, us-sca-2701]
   GB: [gb-ipa-s3]
   INT: [int-budapest-art3]

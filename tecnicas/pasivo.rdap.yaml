@@ -18,3 +18,5 @@ simulacro: true
 requiere_nombrar: []
 normas:
   CO: [co-ley-1581]
+  US: [us-ftc-5]
+  GB: [gb-ukgdpr]

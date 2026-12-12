@@ -19,6 +19,6 @@ simulacro: true
 requiere_nombrar: [activos_exactos, tecnica_explicita, ventana_horaria, ritmo, procedimiento_revocacion]
 normas:
   CO: [co-cp-269a, co-cp-269b, co-cp-269d]
-  US: [us-cfaa-1030a2, us-cfaa-1030a5]
+  US: [us-cfaa-1030a2, us-cfaa-1030a5, us-cfaa-1030a4]
   GB: [gb-cma-s1, gb-cma-s3]
   INT: [int-budapest-art2, int-budapest-art4, int-budapest-art5]

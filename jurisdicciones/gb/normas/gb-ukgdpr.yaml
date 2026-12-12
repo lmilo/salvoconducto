@@ -1,0 +1,46 @@
+# Frente de datos en el Reino Unido. El cliente es controller; el auditor que toca datos
+# personales es processor y actúa bajo instrucción documentada. Equivale a co-ley-1581.
+id: gb-ukgdpr
+jurisdiccion: GB
+tipo: administrativo
+instrumento: UK GDPR (Reglamento (UE) 2016/679 tal como rige en el Reino Unido), arts. 6 y 32
+titulo_oficial: Lawfulness of processing and security of processing
+resumen: >-
+  El tratamiento de datos personales es lícito solo si se apoya en una base del art. 6.
+  Controller y processor deben aplicar medidas técnicas y organizativas apropiadas para su
+  seguridad (art. 32). El auditor que toca datos personales lo hace como processor, bajo
+  instrucción escrita del cliente, con evidencia mínima, enmascarada, cifrada y borrada al
+  cierre.
+ingrediente_autorizacion:
+  literal: Processing shall be lawful only if and to the extent that at least one of the following applies
+  tipo: autorizacion_titular
+  quien_autoriza: responsable_datos
+pena: >-
+  Multas del art. 83: hasta £17,5 M o 4 % del volumen de negocio mundial anual (art. 83(5),
+  incluye el art. 6); hasta £8,7 M o 2 % (art. 83(4), incluye el art. 32), lo que sea mayor
+tecnicas: [authz.idor, ingenieria_social.phishing, pasivo.dns_publico, pasivo.indices_terceros, pasivo.rdap]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+notas_riesgo: >-
+  Antes de la firma, nada de cosechar datos de personas aunque sean públicos. La evidencia
+  nunca va a repositorios, tickets ni pastebins públicos. legislation.gov.uk indica «no known
+  outstanding effects» para los arts. 6 y 32; el art. 83 muestra una sustitución con efecto
+  30/09/2026, revisar su redacción vigente.
+fuentes:
+  - url: https://www.legislation.gov.uk/eur/2016/679/article/6
+    consultado: 2026-12-12
+  - url: https://www.legislation.gov.uk/eur/2016/679/article/32
+    consultado: 2026-12-12
+  - url: https://www.legislation.gov.uk/eur/2016/679/article/83
+    consultado: 2026-12-12
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-12}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede tocar datos personales; el UK GDPR exige base lícita (art.
+    6) y seguridad (art. 32). Evidencia mínima, enmascarada y cifrada por cuenta del cliente
+    según {autorizacion_id}, borrada al cierre. Vence {vence}.
+  en: >-
+    {tecnica} against {activo} may touch personal data; the UK GDPR requires a lawful basis
+    (art. 6) and security (art. 32). Minimal, masked, encrypted evidence on the client's
+    behalf under {autorizacion_id}, deleted at closing. Expires {vence}.

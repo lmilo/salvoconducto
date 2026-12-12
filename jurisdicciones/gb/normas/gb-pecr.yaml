@@ -1,0 +1,44 @@
+# PECR reg. 6 rige el deber del operador del sitio sobre cookies y almacenamiento en el
+# equipo del usuario. Para el auditor es contexto: al revisar un sitio, las cookies y el
+# almacenamiento que encuentre se tratan como dato del cliente, no se exfiltran.
+id: gb-pecr
+jurisdiccion: GB
+tipo: administrativo
+instrumento: Privacy and Electronic Communications (EC Directive) Regulations 2003, reg. 6 (y Sch. A1)
+titulo_oficial: Confidentiality of terminal equipment
+resumen: >-
+  Prohíbe almacenar información, o acceder a información almacenada, en el equipo terminal del
+  abonado o usuario (cookies y almacenamiento local), salvo que se le dé información clara y
+  completa del propósito y se obtenga su consentimiento (Sch. A1, insertada el 5/02/2026 por
+  la Data (Use and Access) Act 2025). Es deber del operador del sitio; el auditor que observe
+  cookies o almacenamiento los trata como dato del cliente.
+ingrediente_autorizacion:
+  literal: a person must not store information, or gain access to information stored, in the terminal equipment of a subscriber or user
+  tipo: autorizacion_titular
+  quien_autoriza: responsable_datos
+pena: >-
+  Régimen de sanciones de la DPA 2018 (ICO); el monto máximo no se verificó en la fuente [NV]
+tecnicas: [pasivo.get_portada, vuln.dast_pasivo]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+notas_riesgo: >-
+  reg. 6 fue sustituida con efecto 5/02/2026 por la Data (Use and Access) Act 2025; la cláusula
+  de información y consentimiento vive ahora en la Sch. A1, párr. 2(1). legislation.gov.uk
+  indica «no known outstanding effects» para reg. 6 y para Schedules. El monto de la sanción
+  (DPA 2018 s.157) no se leyó [NV].
+fuentes:
+  - url: https://www.legislation.gov.uk/uksi/2003/2426/regulation/6
+    consultado: 2026-12-12
+  - url: https://www.legislation.gov.uk/uksi/2003/2426/schedules
+    consultado: 2026-12-12
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-12}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede observar cookies o almacenamiento local; PECR reg. 6 regula
+    su uso por el operador del sitio. Lo que se encuentre es dato del cliente según
+    {autorizacion_id}: no se exfiltra. Vence {vence}.
+  en: >-
+    {tecnica} against {activo} may observe cookies or local storage; PECR reg. 6 governs their
+    use by the site operator. Whatever is found is the client's data under {autorizacion_id}:
+    it is not exfiltrated. Expires {vence}.

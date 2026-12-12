@@ -22,3 +22,5 @@ requiere_nombrar: []
 # Ley 1581 solo si en un registro aparece una persona (p. ej., un correo personal en un TXT).
 normas:
   CO: [co-ley-1581]
+  US: [us-ftc-5]
+  GB: [gb-ukgdpr]

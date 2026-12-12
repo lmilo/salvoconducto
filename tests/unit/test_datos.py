@@ -312,3 +312,65 @@ def test_plantillas_contacto(plantilla, tipo, idioma):
     if idioma == 'es':
         # Trato a la empresa en plural; nunca segunda persona singular.
         assert not re.search(r'\b(usted|tú|tu|tus|te|ti|contigo|vos)\b', texto, re.I)
+
+
+@pytest.mark.parametrize(
+    'jur,citas',
+    [
+        ('US', ['Computer Fraud and Abuse Act', 'FTC Act', 'E-SIGN Act', 'California Penal Code']),
+        (
+            'GB',
+            [
+                'Computer Misuse Act 1990, s.17(5)',
+                'Information Commissioner',
+                'UK GDPR art. 33',
+                'Electronic Communications Act 2000',
+            ],
+        ),
+    ],
+)
+def test_plantilla_autorizacion_us_gb(tecnicas, jur, citas):
+    from salvoconducto import autorizacion as autz
+    from salvoconducto.catalogo import catalogo
+
+    base = {
+        'id': f'AUT-20261212-0000{jur.lower()}',
+        'jurisdicciones': [jur],
+        'idioma': 'en',
+        'partes': {
+            'cliente': {'razon_social': 'Client', 'id_tributario': '1', 'pais': jur},
+            'auditor': {'razon_social': 'Auditor', 'id_tributario': '2', 'pais': jur},
+        },
+        'firmante': {
+            'nombre': 'Jane Doe',
+            'documento': 'P1',
+            'cargo': 'CISO',
+            'facultad': 'representante_legal',
+            'certificado': {'numero': 'R9', 'fecha_expedicion': '2026-12-01'},
+        },
+        'alcance': {'incluidos': [{'host': 'app.client.test', 'puertos': [443]}]},
+        'tecnicas': {'permitidas': ['descubrimiento.rutas', 'authz.idor']},
+        'calendario': {
+            'desde': '2026-12-12T00:00:00+00:00',
+            'hasta': '2026-12-19T00:00:00+00:00',
+            'zona_horaria': 'UTC',
+        },
+        'contactos': {
+            'emergencia': [{'nombre': 'SOC', 'canal': 'correo', 'valor': 'soc@x'}],
+            'procedimiento_parada': 'Email the SOC; testing stops within minutes.',
+        },
+        'datos': {
+            'contrato_transmision': True,
+            'pais_almacenamiento': jur,
+            'retencion_bitacora_dias': 30,
+            'reporte_incidentes': 'the client',
+            'entrega_reporte': 'encrypted',
+        },
+        'firma_pactada': {'llave_publica': 'MCowBQYDK2VwAyEA' + 'A' * 43 + '='},
+    }
+    a = Autorizacion.model_validate(base)
+    md = autz.renderizar(a, catalogo())
+    assert 'a lawyer must review it' in md or 'a solicitor must review it' in md
+    assert a.id in md and f'sc1-{a.id}-' in md and a.firma_pactada.llave_publica in md
+    for c in citas:
+        assert c in md, (jur, c)

@@ -1,0 +1,42 @@
+# No es penal: es el frente de datos en EE. UU. La FTC ha tratado la seguridad deficiente y
+# el mal manejo de datos como práctica desleal. Para el auditor, es el contexto que obliga a
+# minimizar y proteger la evidencia, como co-ley-1581 en Colombia.
+id: us-ftc-5
+jurisdiccion: US
+tipo: administrativo
+instrumento: 15 U.S.C. §45(a) (Federal Trade Commission Act, Section 5)
+titulo_oficial: Unfair or deceptive acts or practices
+resumen: >-
+  Declara ilegales las prácticas desleales o engañosas que afectan el comercio. La FTC la ha
+  aplicado a empresas que no protegen los datos personales que custodian o que engañan sobre
+  cómo los tratan. Rige al cliente como responsable de los datos; el auditor que los toca debe
+  minimizar, enmascarar y cifrar la evidencia y borrarla al cierre.
+ingrediente_autorizacion:
+  literal: unfair or deceptive acts or practices in or affecting commerce ... are hereby declared unlawful
+  tipo: autorizacion_titular
+  quien_autoriza: responsable_datos
+pena: >-
+  Sin pena penal. Procedimiento de la FTC con orden de cese (§45(b)); acción civil con multa
+  por violación cuyo monto legal se ajusta por inflación (cifra vigente [NV])
+tecnicas: [authz.idor, ingenieria_social.phishing, pasivo.dns_publico, pasivo.indices_terceros, pasivo.rdap]
+la_autorizacion_debe_nombrar: []
+riesgo_residual: medio
+notas_riesgo: >-
+  Antes de la firma, nada de cosechar datos de personas aunque sean públicos. La evidencia
+  nunca va a repositorios, tickets ni pastebins públicos. El monto de la multa civil del
+  §45(m) tiene una cifra legal ajustada por inflación; no se cita un número porque la cifra
+  vigente no se verificó [NV]. Fuente Cornell LII, no oficial [NV].
+fuentes:
+  - url: https://www.law.cornell.edu/uscode/text/15/45
+    consultado: 2026-12-12
+estado_verificacion: verificado
+vigencia: {desde: null, hasta: null, ultima_revision: 2026-12-12}
+mensaje_previo:
+  es: >-
+    {tecnica} sobre {activo} puede tocar datos personales; en EE. UU. la FTC Act §5 trata su
+    mal manejo como práctica desleal. Evidencia mínima, enmascarada y cifrada por cuenta del
+    cliente según {autorizacion_id}, borrada al cierre. Vence {vence}.
+  en: >-
+    {tecnica} against {activo} may touch personal data; in the US, FTC Act §5 treats its
+    mishandling as an unfair practice. Minimal, masked, encrypted evidence on the client's
+    behalf under {autorizacion_id}, deleted at closing. Expires {vence}.
