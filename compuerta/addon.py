@@ -8,6 +8,7 @@ túnel (evita domain fronting en CDN e IP compartida)."""
 import asyncio
 import fnmatch
 import json
+import re
 import time
 from pathlib import Path
 
@@ -16,6 +17,25 @@ from mitmproxy import http
 CONFIG = Path('/etc/salvo/compuerta.json')
 LOG = Path('/var/log/salvo/proxy.jsonl')
 LECTURA = {'GET', 'HEAD', 'OPTIONS'}
+
+
+# La ruta va al log en disco: nunca valores de la query ni credenciales/tokens incrustados
+# en el camino (las plantillas meten `user@host`, JWT, etc.). Solo stdlib: corre en la imagen.
+_EN_CAMINO = (
+    re.compile(r'eyJ[\w-]{4,}\.[\w-]{4,}(\.[\w-]*)?'),  # JWT
+    re.compile(r'[^/@:]*:[^/@]*@'),  # usuario:clave@
+    re.compile(r'[\w.%+-]+@'),  # usuario@
+)
+
+
+def ruta_segura(ruta: str) -> str:
+    camino, _, query = ruta.partition('?')
+    for r in _EN_CAMINO:
+        camino = r.sub('***@' if r.pattern.endswith('@') else '***', camino)
+    if query:
+        nombres = [q.split('=', 1)[0][:40] for q in query.split('&') if q]
+        camino += '?' + '&'.join(f'{n}=***' for n in nombres)
+    return camino[:200]
 
 
 class Compuerta:
@@ -36,7 +56,9 @@ class Compuerta:
         with LOG.open('a') as f:
             f.write(json.dumps(kw, ensure_ascii=False) + '\n')
 
-    def _motivo(self, host: str, puerto: int, ruta: str | None, metodo: str | None, sni: str | None) -> str | None:
+    def _motivo(
+        self, host: str, puerto: int, ruta: str | None, metodo: str | None, sni: str | None
+    ) -> str | None:
         c = self._cfg()
         if not c.get('abierta') or time.time() >= c.get('hasta_epoch', 0):
             return 'compuerta cerrada o autorización vencida'
@@ -76,7 +98,9 @@ class Compuerta:
             m = self._motivo(host, r.port, r.path, r.method, sni)
         if m:
             flow.response = http.Response.make(403, f'salvoconducto: {m}'.encode())
-            self._log(evento='bloqueo', host=host, metodo=r.method, ruta=r.path[:200], motivo=m)
+            self._log(
+                evento='bloqueo', host=host, metodo=r.method, ruta=ruta_segura(r.path), motivo=m
+            )
             return
         rps = float(self._cfg().get('rps', 1.0)) or 1.0
         ahora = time.monotonic()
@@ -87,10 +111,20 @@ class Compuerta:
 
     def response(self, flow: http.HTTPFlow):
         r = flow.request
-        if flow.response and flow.response.content and flow.response.content.startswith(b'salvoconducto:'):
+        if (
+            flow.response
+            and flow.response.content
+            and flow.response.content.startswith(b'salvoconducto:')
+        ):
             return
-        self._log(evento='peticion', host=r.host, ip=(flow.server_conn.peername or [None])[0],
-                  metodo=r.method, ruta=r.path[:200], estado=flow.response.status_code if flow.response else None)
+        self._log(
+            evento='peticion',
+            host=r.host,
+            ip=(flow.server_conn.peername or [None])[0],
+            metodo=r.method,
+            ruta=ruta_segura(r.path),
+            estado=flow.response.status_code if flow.response else None,
+        )
 
     def server_connect(self, data):
         # Última barrera: nada se conecta a un destino que no sea un host del plan.

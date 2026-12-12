@@ -41,15 +41,37 @@ class Plan(BaseResolver):
                 if q.qtype in (QTYPE.AAAA, QTYPE.ANY) and ':' in ip:
                     reply.add_answer(RR(q.qname, QTYPE.AAAA, rdata=AAAA(ip), ttl=60))
         with LOG.open('a') as f:
-            f.write(json.dumps({'ts': time.time(), 'nombre': nombre, 'tipo': QTYPE[q.qtype],
-                                'respuesta': 'ok' if ips else 'NXDOMAIN'}) + '\n')
+            f.write(
+                json.dumps(
+                    {
+                        'ts': time.time(),
+                        'nombre': nombre,
+                        'tipo': QTYPE[q.qtype],
+                        'respuesta': 'ok' if ips else 'NXDOMAIN',
+                    }
+                )
+                + '\n'
+            )
         return reply
 
 
 if __name__ == '__main__':
     r = Plan()
-    servidores = [DNSServer(r, address='127.0.0.1', port=53, logger=DNSLogger('-request,-reply,-truncated,-error,-recv,-send,-data')),
-                  DNSServer(r, address='127.0.0.1', port=53, tcp=True, logger=DNSLogger('-request,-reply,-truncated,-error,-recv,-send,-data'))]
+    servidores = [
+        DNSServer(
+            r,
+            address='127.0.0.1',
+            port=53,
+            logger=DNSLogger('-request,-reply,-truncated,-error,-recv,-send,-data'),
+        ),
+        DNSServer(
+            r,
+            address='127.0.0.1',
+            port=53,
+            tcp=True,
+            logger=DNSLogger('-request,-reply,-truncated,-error,-recv,-send,-data'),
+        ),
+    ]
     for s in servidores:
         s.start_thread()
     while all(s.isAlive() for s in servidores):

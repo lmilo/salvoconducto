@@ -68,9 +68,32 @@ def asegurar_red() -> None:
         )
 
 
+def _existe(nombre: str) -> bool:
+    """Si el contenedor existe pero está detenido (p. ej. tras reiniciar), lo arranca."""
+    r = _docker('inspect', '-f', '{{.State.Running}}', nombre, check=False)
+    if r.returncode != 0:
+        return False
+    if r.stdout.strip() != 'true':
+        _docker('start', nombre)
+    return True
+
+
+def _monta_zona_actual(nombre: str) -> bool:
+    r = _docker('inspect', '-f', '{{json .Mounts}}', nombre, check=False)
+    if r.returncode != 0:
+        return False
+    return any(
+        m.get('Destination') == '/lab' and Path(m.get('Source', '')) == dir_lab()
+        for m in json.loads(r.stdout)
+    )
+
+
 def _dns_arriba() -> None:
-    if _docker('inspect', 'salvo-lab-dns', check=False).returncode == 0:
-        return
+    # Si el DNS se creó con otro XDG_DATA_HOME, serviría una zona vieja (o ninguna): se recrea.
+    if _existe('salvo-lab-dns'):
+        if _monta_zona_actual('salvo-lab-dns'):
+            return
+        _docker('rm', '-f', 'salvo-lab-dns')
     script = Path(__file__).resolve().parents[2] / 'bench' / 'lab' / 'labdns.py'
     _docker(
         'run',
@@ -107,7 +130,7 @@ def arriba(nombre: str) -> dict:
     _guardar_zona(z)
     _dns_arriba()
     cont = f'salvo-lab-{nombre}'
-    if _docker('inspect', cont, check=False).returncode != 0:
+    if not _existe(cont):
         _docker(
             'run',
             '-d',

@@ -13,12 +13,14 @@ from __future__ import annotations
 import json
 import subprocess
 import time
+import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from salvoconducto.bitacora import Bitacora
+from salvoconducto.enmascarar import enmascarar_obj
 from salvoconducto.guardian import Plan, en_ventana
 
 IMAGEN = 'salvoconducto/compuerta:0.1.0'
@@ -260,7 +262,7 @@ class Compuerta:
                 continue
             lineas = p.read_text(encoding='utf-8').splitlines()
             for linea in lineas[hechos.get(nombre, 0) :]:
-                e = json.loads(linea)
+                e = enmascarar_obj(json.loads(linea))  # defensa si el log trajo algo crudo
                 if tipo_fuente == 'dns' and e.get('respuesta') == 'ok':
                     continue  # solo se anotan los nombres negados
                 bloqueo = e.get('evento') == 'bloqueo' or e.get('respuesta') == 'NXDOMAIN'
@@ -283,6 +285,9 @@ def ejecutar(
     directo: bool = False,
     montajes: dict[str, str] | None = None,
     timeout: int = 1800,
+    extra: list[str] | None = None,
+    entrada: str | None = None,
+    inactividad: int | None = None,
 ) -> subprocess.CompletedProcess:
     """Corre una herramienta detrás de la compuerta. La herramienta no puede tocar el
     cortafuegos (sin capacidades) ni salir por otro lado (comparte la red de la compuerta)."""
@@ -316,6 +321,74 @@ def ejecutar(
             args += ['-e', f'{v}={PROXY}']
     for origen, destino in (montajes or {}).items():
         args += ['-v', f'{origen}:{destino}']
-    return subprocess.run(
-        ['docker', *args, imagen, *argv], capture_output=True, text=True, timeout=timeout
+    if entrada is not None:
+        args.append('-i')  # secretos por stdin: nunca en argv (visible en `ps` y en la bitácora)
+    args += extra or []
+    if directo or inactividad is None:
+        return subprocess.run(
+            ['docker', *args, imagen, *argv],
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            input=entrada,
+        )
+    nombre = f'salvo-herr-{uuid.uuid4().hex[:12]}'
+    return _con_vigilante(
+        ['docker', *args, '--name', nombre, imagen, *argv],
+        nombre,
+        compuerta.dir_logs / 'proxy.jsonl',
+        inactividad,
+        timeout,
+        entrada,
     )
+
+
+def _con_vigilante(
+    cmd: list[str], nombre: str, log: Path, inactividad: int, timeout: int, entrada: str | None
+) -> subprocess.CompletedProcess:
+    """Corre la herramienta y la mata si su tráfico por el proxy se detiene `inactividad`
+    segundos. Una plantilla que deja una petición a medias (anuncia un cuerpo que nunca
+    manda) cuelga a la herramienta para siempre; sin esto, el barrido esperaría hasta el
+    timeout global. Lo ya escrito en stdout se conserva."""
+    import tempfile
+
+    with tempfile.TemporaryFile('w+') as out, tempfile.TemporaryFile('w+') as err:
+        p = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE if entrada is not None else None,
+            stdout=out,
+            stderr=err,
+            text=True,
+        )
+        if entrada is not None:
+            p.stdin.write(entrada)
+            p.stdin.close()
+        inicio = ultimo = time.monotonic()
+        tam = log.stat().st_size if log.exists() else 0
+        motivo = None
+        while p.poll() is None:
+            time.sleep(min(2, max(inactividad / 4, 0.2)))
+            ahora = time.monotonic()
+            t = log.stat().st_size if log.exists() else 0
+            if t != tam:
+                tam, ultimo = t, ahora
+            if ahora - ultimo > inactividad:
+                motivo = (
+                    f'sin tráfico por el proxy durante {inactividad} s: se detuvo la herramienta'
+                )
+            elif ahora - inicio > timeout:
+                motivo = f'superó el tiempo máximo de {timeout} s'
+            if motivo:
+                _docker('kill', nombre, check=False)
+                try:
+                    p.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    p.kill()  # el cliente docker no salió solo: se corta igual
+                    p.wait()
+                break
+        out.seek(0)
+        err.seek(0)
+        stderr = err.read()
+        if motivo:
+            stderr += f'\nsalvoconducto: {motivo}'
+        return subprocess.CompletedProcess(cmd, -9 if motivo else p.returncode, out.read(), stderr)

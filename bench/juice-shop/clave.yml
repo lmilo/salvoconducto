@@ -1,0 +1,71 @@
+# Clave del benchmark Juice Shop (OWASP, MIT): qué retos de challenges.yml (118 en la
+# imagen fijada en lab.py) puede DETECTAR salvoconducto sin explotar nada, con las técnicas
+# de la autorización de ejemplo (N2–N3, y N4 authz.idor solo con cuentas de prueba).
+#
+# Es pública a propósito: Juice Shop publica sus soluciones, así que una clave secreta no
+# protegería nada. El sesgo se compensa en M4 con la app sembrada y su clave rotada.
+#
+# Cada reto cuenta como detectado si ALGÚN hallazgo (no descartado) o la superficie
+# observada coincide con uno de sus patrones (regex, sin mayúsculas/minúsculas):
+#   url / titulo / regla → sobre los hallazgos de las técnicas listadas
+#   superficie           → sobre las URL que vio el rastreo (cuando la ruta expuesta ES el problema)
+# Los otros retos exigen explotar (inyección, XSS, falsificar JWT…): fuera del alcance N2–N3
+# por diseño, y el reporte del benchmark lo dice en vez de esconderlo.
+version: 1
+total_retos: 118
+retos:
+  directoryListingChallenge:
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas, vuln.dast_pasivo]
+    url: ['/ftp/?$']
+    titulo: ['directory (listing|browsing)', 'listado de directorio']
+  exposedMetricsChallenge:
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas]
+    url: ['/metrics']
+    titulo: ['prometheus', 'metrics']
+  accessLogDisclosureChallenge:
+    tecnicas: [descubrimiento.rutas]
+    url: ['/support/logs']
+  securityPolicyChallenge:
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas]
+    url: ['security\.txt']
+    superficie: ['/\.well-known/security\.txt']
+  forgottenDevBackupChallenge:
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas]
+    url: ['package\.json\.bak']
+    superficie: ['package\.json\.bak']
+  forgottenBackupChallenge:
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas]
+    url: ['coupons_2013\.md\.bak']
+    superficie: ['coupons_2013\.md\.bak']
+  easterEggLevelOneChallenge:
+    tecnicas: [descubrimiento.rutas]
+    url: ['eastere\.gg']
+    superficie: ['eastere\.gg']
+  errorHandlingChallenge:
+    tecnicas: [vuln.dast_pasivo, vuln.plantillas_no_intrusivas, vuln.api_lectura]
+    titulo: ['error disclosure', 'stack ?trace', 'server error', 'error de la aplicaci']
+  knownVulnerableComponentChallenge:
+    tecnicas: [vuln.dast_pasivo, vuln.plantillas_no_intrusivas, descubrimiento.tecnologias]
+    titulo: ['vulnerable js librar', 'sanitize-html', 'express-jwt', 'jsonwebtoken', 'componente vulnerable']
+  exposedCredentialsChallenge:
+    tecnicas: [secretos.js_publico]
+    titulo: ['credential', 'password', 'contrase']
+  leakedApiKeyChallenge:
+    tecnicas: [secretos.js_publico]
+    titulo: ['api.?key', 'token']
+  scoreBoardChallenge:
+    tecnicas: [descubrimiento.rutas]
+    superficie: ['score-board']
+  adminSectionChallenge:
+    tecnicas: [descubrimiento.rutas]
+    superficie: ['administration']
+  web3SandboxChallenge:
+    tecnicas: [descubrimiento.rutas]
+    superficie: ['web3-sandbox']
+  csafChallenge:
+    tecnicas: [descubrimiento.rutas, vuln.plantillas_no_intrusivas]
+    url: ['/\.well-known/csaf']
+    superficie: ['/\.well-known/csaf']
+  basketAccessChallenge:
+    tecnicas: [authz.idor]
+    url: ['/rest/basket/\d+']

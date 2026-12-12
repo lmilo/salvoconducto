@@ -1,0 +1,12 @@
+{
+  "name": "salvoconducto-marketplace",
+  "description": "Plugin de Claude Code para auditar sistemas de terceros solo con autorización firmada",
+  "owner": { "name": "Camilo Rincón" },
+  "plugins": [
+    {
+      "name": "salvoconducto",
+      "source": "./",
+      "description": "Comandos, skills, agentes y hooks (capa 4) del flujo de auditoría autorizada. La garantía real es la compuerta de red de la CLI, no el plugin."
+    }
+  ]
+}

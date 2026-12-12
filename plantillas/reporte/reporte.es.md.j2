@@ -1,0 +1,165 @@
+# Reporte de auditoría de seguridad · {{ a.partes['cliente'].razon_social }}
+
+| | |
+|---|---|
+| Autorización | `{{ a.id }}` (hash `{{ plan.auth_hash }}`) |
+| Firmante | {{ a.firmante.nombre }}, {{ a.firmante.cargo }} |
+| Auditor | {{ a.partes['auditor'].razon_social }} |
+| Ventana pactada | {{ plan.desde.isoformat() }} → {{ plan.hasta.isoformat() }} ({{ plan.zona_horaria }}) |
+| Jurisdicciones | {{ plan.jurisdicciones | join(', ') }} |
+| Generado | {{ generado.strftime('%Y-%m-%d %H:%M UTC') }} |
+
+> Documento confidencial. Los secretos y datos personales observados durante la prueba
+> aparecen enmascarados (`***`). La evidencia completa está cifrada y se destruye al cierre
+> del encargo según lo pactado.
+
+## 1. Resumen ejecutivo
+
+{% if verificados %}
+Encontramos **{{ verificados | length }} problema(s) de seguridad confirmados** en los sistemas autorizados:
+{% for s in severidades if conteo[s] %}
+- {{ conteo[s] }} de severidad **{{ s }}**
+{% endfor %}
+
+Los más importantes:
+{% for h in verificados[:5] %}
+- **{{ h.titulo }}** ({{ h.severidad }}{% if h.cvss_puntaje is not none %}, CVSS 4.0 {{ h.cvss_puntaje }}{% endif %}) en `{{ h.host }}`.
+{% endfor %}
+{% else %}
+No confirmamos ningún problema de seguridad durante la ventana autorizada.
+{% endif %}
+{% if sin_verificar %}
+
+Además, las herramientas automáticas señalaron **{{ sin_verificar | length }} posible(s) problema(s)** que todavía no hemos reproducido a mano. Están en la sección 4, separados de los confirmados.
+{% endif %}
+
+**Cobertura:** de {{ matriz | length }} controles revisados, {{ conteo_cobertura['cumple'] }} cumplen, {{ conteo_cobertura['falla'] }} fallan, {{ conteo_cobertura['no_aplica'] }} no aplican y {{ conteo_cobertura['no_verificado'] }} quedaron sin verificar (con su motivo en la sección 5). Un control sin verificar no significa que esté bien.
+
+## 2. Alcance y método
+
+Solo se probó lo que la autorización firmada nombra, dentro de su ventana y al ritmo pactado
+(máximo {{ plan.ritmo_max_rps }} peticiones por segundo). Todo el tráfico pasó por una compuerta de red
+que bloquea en el kernel cualquier destino fuera del plan.
+
+| Activo | IP fijada | Puertos | Proveedores | Técnicas aplicadas |
+|---|---|---|---|---|
+{% for o in plan.objetivos %}
+| `{{ o.host }}` | {{ o.ips | join(', ') }}{% if o.compartida %} (compartida){% endif %} | {{ o.puertos | join(', ') }} | {{ (o.proveedores.keys() | list | join(', ')) or '—' }} | {{ o.tecnicas | join(', ') | celda }} |
+{% endfor %}
+
+Técnicas ejecutadas: {{ (tecnicas_corridas | join(', ')) or 'ninguna' }}.
+
+{% set hay_exclusiones = plan.hosts_excluidos or (plan.objetivos | selectattr('excluidas') | list) %}
+{% if hay_exclusiones %}
+**Lo que quedó fuera, y por qué:**
+
+{% for h, m in plan.hosts_excluidos.items() %}
+- `{{ h }}`: {{ m }}
+{% endfor %}
+{% for o in plan.objetivos %}
+{% for t, m in o.excluidas.items() %}
+- `{{ o.host }}` · {{ t }}: {{ m }}
+{% endfor %}
+{% endfor %}
+{% endif %}
+{% if fallidas %}
+
+**Corridas que no terminaron bien** (sus controles quedan sin verificar):
+
+{% for c in fallidas %}
+- {{ c.ts[:19] }} · {{ c.tecnica }} · {{ c.herramienta }} en `{{ c.host }}:{{ c.puerto }}`: {{ c.error | celda }}
+{% endfor %}
+{% endif %}
+
+## 3. Hallazgos confirmados
+
+{% for h in verificados %}
+### {{ h.id }} · {{ h.titulo }}
+
+| | |
+|---|---|
+| Severidad | **{{ h.severidad }}**{% if h.cvss_puntaje is not none %} · CVSS 4.0 **{{ h.cvss_puntaje }}** · `{{ h.cvss_vector }}`{% else %} · CVSS 4.0 pendiente{% endif %} |
+| Activo | `{{ h.host }}`{% if h.url %} · `{{ h.url }}`{% endif %} |
+| Técnica | {{ h.tecnica }} ({{ h.herramienta }}{% if h.regla %} · `{{ h.regla }}`{% endif %}) |
+| Origen | {{ 'escáner, reproducido por el verificador' if h.origen == 'escaner' else 'prueba manual del auditor' }} |
+{% if h.cwe %}| CWE | {{ h.cwe | join(', ') }} |
+{% endif %}
+
+{{ h.descripcion }}
+
+{% if h.pasos %}
+**Cómo reproducirlo:**
+
+{% for p in h.pasos %}
+{{ loop.index }}. {{ p }}
+{% endfor %}
+{% endif %}
+
+{% if h.remediacion %}
+**Cómo corregirlo:** {{ h.remediacion }}
+
+{% endif %}
+{% if h.referencias %}
+Referencias: {% for r in h.referencias %}<{{ r }}>{% if not loop.last %}, {% endif %}{% endfor %}
+
+{% endif %}
+Evidencia (cifrada, sha256 del contenido enmascarado): {% for ev in h.evidencia %}`{{ ev.sha256[:16] }}`{% if not loop.last %}, {% endif %}{% endfor %}
+
+{% else %}
+Ninguno.
+{% endfor %}
+
+## 4. Señalado por herramientas, sin confirmar
+
+Esto lo reportó un escáner y no se ha reproducido a mano. Puede ser un falso positivo.
+
+{% if sin_verificar %}
+| Id | Severidad (herramienta) | Activo | Título | Herramienta |
+|---|---|---|---|---|
+{% for h in sin_verificar %}
+| {{ h.id }} | {{ h.severidad }} | `{{ h.host }}` | {{ h.titulo | celda }} | {{ h.herramienta }}{% if h.regla %} · `{{ h.regla }}`{% endif %} |
+{% endfor %}
+{% else %}
+Nada pendiente.
+{% endif %}
+{% if sospechas %}
+
+**No se pudieron reproducir** (quedan como sospecha):
+
+{% for h in sospechas %}
+- {{ h.id }} · {{ h.titulo }} (`{{ h.host }}`){% if h.notas %}: {{ h.notas[-1] }}{% endif %}
+
+{% endfor %}
+{% endif %}
+{% if informativos %}
+
+Observaciones informativas: {{ informativos | length }} (inventario, versiones, rutas; ver anexo técnico).
+{% endif %}
+
+## 5. Matriz de cobertura
+
+| Control | Referencia | Estado | Motivo | Hallazgos |
+|---|---|---|---|---|
+{% for f in matriz %}
+| {{ f.control.nombre }} | {{ f.control.referencia }} | **{{ nombre_estado[f.estado] }}**{% if f.manual %} (revisado){% endif %} | {{ f.motivo | celda }} | {{ f.hallazgos | join(', ') or '—' }} |
+{% endfor %}
+
+{% if superficie %}
+## 6. Superficie observada
+
+{% for clave, s in superficie.items() %}
+- `{{ clave }}`{% if s.get('tecnologias') %} · tecnologías: {{ s.get('tecnologias') | join(', ') }}{% endif %}{% if s.get('puertos_abiertos') %} · puertos abiertos: {{ s.get('puertos_abiertos') | join(', ') }}{% endif %}{% if s.get('urls') %} · {{ s.get('urls') | length }} URL descubiertas{% endif %}{% if s.get('rutas') %} · {{ s.get('rutas') | length }} rutas por fuerza de diccionario{% endif %}{% if s.get('rutas_spa') %} · {{ s.get('rutas_spa') | length }} rutas de la aplicación web{% endif %}
+
+{% endfor %}
+{% endif %}
+
+## 7. Integridad de este trabajo
+
+Cada acción, cada bloqueo y cada consulta al guardián quedaron en una bitácora encadenada
+(SHA-256 sobre JSON canónico, RFC 8785) con puntos de control firmados con la llave Ed25519
+pactada en la autorización.
+
+- Última entrada al generar este reporte: `seq {{ bitacora.seq }}` · `{{ bitacora.hash }}`
+- Para verificarla: `python3 verificar.py` dentro del paquete que entrega `salvoconducto bitacora exportar {{ a.id }}`.
+
+*Esta herramienta no presta asesoría legal. Las autorizaciones y su alcance deben revisarse con un abogado.*

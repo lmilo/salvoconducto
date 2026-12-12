@@ -1,0 +1,28 @@
+{
+  "description": "Capa 4 de salvoconducto: guardián de alcance (PreToolUse) y alerta de secretos o datos personales (PostToolUse). Evadible; la garantía es la compuerta de red.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|WebFetch|WebSearch|Read|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guardian.py\" pre",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/guardian.py\" post",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

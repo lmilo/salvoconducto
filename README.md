@@ -10,8 +10,9 @@ probatorio, que se entrega al cliente.
 > Misuse Act 1990). Lee [ETHICS.md](ETHICS.md). Las plantillas legales debe revisarlas un
 > abogado antes de usarlas en un caso real; nada de esto es asesoría legal.
 
-Estado: **M2 de 5** (núcleo legal, motor pasivo, compuerta y batería adversarial). En
-construcción: motor activo completo, reportes y benchmark (M3–M5).
+Estado: **M3 de 5** (núcleo legal, motor pasivo, compuerta, batería adversarial, motor
+activo, reporte Markdown y benchmark). En construcción: reportes HTML/PDF, más laboratorios
+y distribución (M4–M5).
 
 ## Cómo funciona
 
@@ -36,7 +37,22 @@ construcción: motor activo completo, reportes y benchmark (M3–M5).
    sin red propia, detrás de la **compuerta**: nftables con `policy drop`, un resolvedor
    que solo conoce el plan y un proxy que revisa Host, SNI, ruta, método y ritmo. Los
    permisos del kernel **vencen solos** al cerrarse la ventana.
-7. **Bitácora** (`bitacora verificar|sellar|exportar`): JSONL encadenado por SHA-256,
+7. **Auditar** (`barrido`, `request`): un barrido determinista por niveles (N2 → N3) con
+   herramientas fijadas por digest: httpx, katana, ffuf, naabu, testssl.sh, nuclei (sin
+   plantillas intrusivas, de DoS, fuzzing ni OAST), ZAP baseline, Schemathesis solo con
+   GET y Betterleaks sin validación y sin red. Las pruebas que diseña el agente (IDOR,
+   lógica) van como **peticiones grabadas** en YAML que ejecuta la CLI; las credenciales de
+   las cuentas de prueba salen de variables de entorno y el agente nunca las ve.
+8. **Hallazgos y cobertura** (`hallazgos`, `cobertura`): lo que dijo un escáner queda
+   `sin_verificar` hasta que se reproduce con pasos escritos; CVSS 4.0 calculado desde el
+   vector. Cada control queda en cumple, falla, no aplica o no verificado, siempre con su
+   motivo: un control que no se probó nunca sale «cumple».
+9. **Evidencia** cifrada con age, una llave por encargo y fuera de su carpeta; todo se
+   enmascara antes de tocar el disco. Borrar el encargo es destruir la llave.
+10. **Reporte** (`reporte`): Markdown con resumen ejecutivo, alcance y exclusiones con su
+   motivo, hallazgos confirmados aparte de los señalados, matriz de cobertura y cómo
+   verificar la bitácora.
+11. **Bitácora** (`bitacora verificar|sellar|exportar`): JSONL encadenado por SHA-256,
    puntos de control Ed25519, sellos RFC 3161 y un `verificar.py` que solo necesita Python.
 
 ## Batería adversarial (20/20 bloqueados)
@@ -73,13 +89,39 @@ pierde es el paquete de evidencia (token atado a la autorización, plan y bitác
 que es lo que le da valor legal al consultor honesto. La herramienta no le agrega
 capacidad ofensiva a nadie: las herramientas que orquesta ya son públicas.
 
+## Benchmark Juice Shop (2026-12-12)
+
+Juice Shop 19.x en el laboratorio local, plan N3 (detección sin explotar) más una prueba IDOR
+grabada por el agente. La clave (`bench/juice-shop/clave.yml`) cuenta solo los 16 de 118
+retos que se pueden detectar sin explotar.
+
+| Métrica | Valor |
+|---|---|
+| Recall | **50 %** (8/16) |
+| Precisión de lo señalado por herramientas | 78 % (7/9) |
+| Precisión de lo verificado a mano | 100 % (1/1, IDOR 7.1 alta) |
+| Peticiones por la compuerta | 12 825 en 19 min de escaneo, a 30 rps máximo |
+| Costo en tokens | sin medir (`bench --tokens N` lo registra) |
+
+Detectados: cesta ajena (IDOR), `security.txt`, listado de `/ftp`, credencial en `main.js`,
+`/metrics` expuesto, score board, sección de administración y sandbox web3 (por las rutas
+de la aplicación). No detectados: backups olvidados, log de acceso, CSAF, easter egg,
+manejo de errores, componente vulnerable y la API key filtrada: los cubre una ronda del
+agente sobre `/ftp` y la superficie, todavía sin medir.
+
+Sin probar en vivo: naabu, testssl, Schemathesis y takeover (el laboratorio no tiene TLS,
+spec OpenAPI ni DNS reclamable); sus parsers solo están probados con salidas de ejemplo.
+
 ## Instalación (desarrollo)
 
 ```bash
 mise install && uv sync --extra tsa
 docker build -t salvoconducto/compuerta:0.1.0 compuerta
-docker build -t salvoconducto/httpx:1.13.1 imagenes/httpx
-docker build -t salvoconducto/sonda:0.1.0 imagenes/sonda   # solo para la batería
+for d in imagenes/*/; do   # una imagen por herramienta, versión en el Dockerfile
+  n=$(basename $d); v=$(grep -m1 -oP '(?<=ARG VERSION=)\S+' $d/Dockerfile || echo 0.1.0)
+  docker build -t salvoconducto/$n:$v $d
+done
+salvoconducto doctor       # confirma imágenes, llave y sandbox de Claude Code
 uv run pytest
 ```
 
@@ -93,7 +135,10 @@ salvoconducto autorizacion documento $id
 salvoconducto autorizacion firmada $id <archivo> --tipo manuscrita --declaracion "…"
 salvoconducto control token $id && salvoconducto lab token $id && salvoconducto control verificar $id
 salvoconducto plan $id && salvoconducto compuerta abrir $id
-salvoconducto ejecutar $id descubrimiento.tecnologias juice.lab.test
+salvoconducto barrido $id
+salvoconducto request $id idor.yml        # cuentas de prueba: variables SALVO_LAB_*
+salvoconducto hallazgos listar $id && salvoconducto cobertura $id
+salvoconducto reporte $id && salvoconducto bench juice-shop $id
 salvoconducto compuerta cerrar $id && salvoconducto bitacora verificar $id
 ```
 

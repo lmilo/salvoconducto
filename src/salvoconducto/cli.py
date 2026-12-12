@@ -587,51 +587,102 @@ def cmp_cerrar(auth_id: AuthId, apagar: bool = True) -> None:
     typer.echo('compuerta cerrada')
 
 
-@app.command('ejecutar')
-def ejecutar_cmd(auth_id: AuthId, tecnica: str, host: str, puerto: int | None = None) -> None:
-    """Ejecuta una técnica contra un host del plan, detrás de la compuerta."""
-    import hashlib
-
+def _motor(auth_id: str):
     from salvoconducto import compuerta as cmp
-    from salvoconducto.adaptadores import ADAPTADORES, esquema_de
+    from salvoconducto.activo import Motor
 
     e, a, p, est, b = _contexto_activo(auth_id)
-    o = p.objetivo(host)
-    puerto = puerto or (o.puertos[0] if o else 443)
-    d = guardian.decidir(p, a, catmod.catalogo(), est, host, tecnica, puerto=puerto, ruta='/')
-    if not d.permitido:
-        b.anotar('bloqueo', objetivo=host, tecnica=tecnica, motivo_bloqueo=d.motivo)
-        _salir(f'BLOQUEADO: {d.motivo}', 2)
-    for av in d.avisos_legales:
-        typer.secho(av, fg=typer.colors.CYAN)
-    adaptadores = ADAPTADORES.get(tecnica)
-    if not adaptadores:
-        _salir(f'todavía no hay herramienta para {tecnica}')
     c = cmp.Compuerta.para(e.raiz, auth_id)
     if not c.corriendo():
         _salir('la compuerta no está abierta: salvoconducto compuerta abrir')
-    c.aplicar(p)
-    for ad in adaptadores:
-        argv = ad.argv(d.host, puerto, esquema_de(puerto), p.ritmo_max_rps)
-        r = cmp.ejecutar(c, ad.imagen, argv, directo=ad.directo)
-        resultados = ad.parsear(r.stdout)
-        destino = e.evidencia / f'{datetime.now(UTC):%Y%m%dT%H%M%S}-{ad.herramienta}.jsonl'
-        destino.write_text(r.stdout, encoding='utf-8')
-        b.anotar(
-            'accion',
-            objetivo=d.host,
-            ip=d.ip,
-            tecnica=tecnica,
-            herramienta=ad.herramienta,
-            imagen=ad.imagen,
-            argv=argv,
-            salida=r.returncode,
-            resultado=hashlib.sha256(r.stdout.encode()).hexdigest(),
-            resultados=len(resultados),
-        )
-        typer.echo(f'{ad.herramienta}: {len(resultados)} resultados · {destino}')
-    n = c.ingerir(b)
-    typer.echo(f'{n} eventos de la compuerta pasados a la bitácora')
+
+    def revalidar():
+        ok, _, problemas = _verificar_control(a, est)
+        if not ok:
+            b.anotar('control', nota='revalidación fallida durante la corrida', problemas=problemas)
+            typer.secho(
+                'la prueba de control ya no está publicada: se bloquea lo que sigue',
+                fg=typer.colors.RED,
+            )
+            return None
+        ctl.guardar(est, e.control)
+        b.anotar('control', nota='prueba de control revalidada durante la corrida')
+        return est
+
+    return Motor(e, a, p, catmod.catalogo(), est, b, c, revalidar=revalidar)
+
+
+def _mostrar(r) -> None:
+    for av in r.avisos:
+        typer.secho(av, fg=typer.colors.CYAN)
+    destino = f'{r.host}:{r.puerto}'
+    if not r.permitido:
+        typer.secho(f'BLOQUEADO {r.tecnica} en {destino}: {r.motivo}', fg=typer.colors.RED)
+        return
+    for h in r.herramientas:
+        estado = 'ok' if h['error'] is None else f'ERROR: {h["error"]}'
+        typer.echo(f'{r.tecnica} · {h["herramienta"]} en {destino}: {estado}')
+    typer.echo(f'  hallazgos nuevos {r.nuevos} · repetidos {r.repetidos}')
+
+
+@app.command('ejecutar')
+def ejecutar_cmd(
+    auth_id: AuthId,
+    tecnica: str,
+    host: str,
+    puerto: int | None = None,
+    spec: str | None = typer.Option(None, help='vuln.api_lectura: ruta de la spec OpenAPI.'),
+) -> None:
+    """Ejecuta una técnica contra un host del plan, detrás de la compuerta."""
+    if spec is not None and not spec.startswith('/'):
+        _salir('--spec es una ruta del mismo host, p. ej. /api-docs/swagger.json')
+    r = _motor(auth_id).ejecutar(tecnica, host, puerto, {'spec': spec} if spec else None)
+    _mostrar(r)
+    if not r.permitido:
+        raise typer.Exit(2)
+
+
+@app.command('barrido')
+def barrido_cmd(
+    auth_id: AuthId,
+    hasta_nivel: int = typer.Option(
+        3, min=2, max=3, help='N2 descubrimiento, N3 vulnerabilidades.'
+    ),
+    host: str | None = typer.Option(None, help='Solo este host del plan.'),
+) -> None:
+    """Barrido determinista por niveles con los adaptadores (no gasta tokens)."""
+    m = _motor(auth_id)
+    m.b.anotar('evento', nota='barrido', hasta_nivel=hasta_nivel, host=host)
+    for r in m.barrido(hasta_nivel, host):
+        _mostrar(r)
+    typer.echo(f'\nhallazgos: salvoconducto hallazgos listar {auth_id}')
+
+
+@app.command('request')
+def request_cmd(auth_id: AuthId, archivo: Path) -> None:
+    """Ejecuta peticiones grabadas (YAML) tras la compuerta. Lo que ve el agente va enmascarado."""
+    import json as _json
+
+    from salvoconducto import peticiones as pet
+    from salvoconducto.evidencia import Boveda
+
+    try:
+        g = pet.cargar(archivo.read_text(encoding='utf-8'))
+    except Exception as ex:  # noqa: BLE001 — error de formato del archivo del agente
+        _salir(f'archivo inválido: {ex}')
+    m = _motor(auth_id)
+    rs = pet.ejecutar(g, m.plan, m.a, m.cat, m.control, m.c, m.b, Boveda(m.e.evidencia, m.e.id))
+    from urllib.parse import urlsplit
+
+    llegaron = [p for p, r in zip(g.peticiones, rs, strict=True) if r.permitido and r.estado]
+    for host in {urlsplit(p.url).hostname for p in llegaron}:
+        o = m.plan.objetivo(host or '')
+        if o is not None:
+            m.corrida_request(g.tecnica, o.host, o.puertos[0], True, 0)
+    for r in rs:
+        typer.echo(_json.dumps(r.__dict__, ensure_ascii=False, indent=1))
+    if any(not r.permitido for r in rs):
+        raise typer.Exit(2)
 
 
 @lab_app.command('autorizacion')
@@ -658,3 +709,291 @@ def lab_autorizacion(nombre: str = typer.Argument('juice-shop')) -> None:
     )
     _bitacora(e).anotar('evento', nota=f'encargo de laboratorio {nombre}')
     typer.echo(data['id'])
+
+
+# ---------------------------------------------------------------- M3: hallazgos, cobertura, reporte
+
+hz_app = typer.Typer(no_args_is_help=True, help='Hallazgos: listar, ver, marcar, CVSS 4.0.')
+app.add_typer(hz_app, name='hallazgos')
+
+
+def _almacen(auth_id: str):
+    from salvoconducto.hallazgos import Almacen
+
+    return Almacen(_encargo(auth_id).raiz / 'hallazgos.json')
+
+
+@hz_app.command('listar')
+def hz_listar(
+    auth_id: AuthId,
+    estado: str | None = None,
+    incluir_info: bool = typer.Option(False, help='Incluye los informativos.'),
+    json_: bool = typer.Option(False, '--json'),
+) -> None:
+    import json as _json
+
+    from salvoconducto.hallazgos import ORDEN_SEVERIDAD
+
+    hs = [
+        h
+        for h in _almacen(auth_id).cargar()
+        if (estado is None or h.estado == estado) and (incluir_info or h.severidad != 'info')
+    ]
+    hs.sort(key=lambda h: (ORDEN_SEVERIDAD.index(h.severidad), h.id))
+    if json_:
+        campos = {
+            'id',
+            'titulo',
+            'severidad',
+            'estado',
+            'host',
+            'url',
+            'tecnica',
+            'herramienta',
+            'regla',
+        }
+        typer.echo(_json.dumps([h.model_dump(mode='json', include=campos) for h in hs], indent=1))
+        return
+    for h in hs:
+        cvss = f' CVSS {h.cvss_puntaje}' if h.cvss_puntaje is not None else ''
+        typer.echo(
+            f'{h.id} {h.severidad:<7} {h.estado:<13} {h.herramienta:<10} {h.host} · {h.titulo}{cvss}'
+        )
+
+
+@hz_app.command('ver')
+def hz_ver(
+    auth_id: AuthId,
+    hid: str,
+    evidencia: bool = typer.Option(False, help='Muestra la evidencia descifrada (enmascarada).'),
+    max_chars: int = 6000,
+) -> None:
+    """Detalle de un hallazgo. La evidencia se descifra en memoria y sale enmascarada."""
+    import json as _json
+
+    from salvoconducto.enmascarar import enmascarar
+    from salvoconducto.evidencia import Boveda
+
+    try:
+        h = _almacen(auth_id).obtener(hid)
+    except KeyError as ex:
+        _salir(str(ex))
+    typer.echo(_json.dumps(h.model_dump(mode='json'), ensure_ascii=False, indent=1))
+    if evidencia:
+        e = _encargo(auth_id)
+        bov = Boveda(e.evidencia, e.id)
+        for ref in h.evidencia:
+            typer.secho(f'--- {ref.archivo}', bold=True)
+            typer.echo(enmascarar(bov.leer(ref.archivo))[:max_chars])
+        _bitacora(e).anotar('evento', nota='evidencia consultada', hallazgo=hid)
+
+
+@hz_app.command('marcar')
+def hz_marcar(
+    auth_id: AuthId,
+    hid: str,
+    estado: str = typer.Option(..., help='verificado | sospecha | descartado | sin_verificar'),
+    nota: str = typer.Option(..., help='Qué se hizo para llegar a este estado.'),
+    paso: Annotated[
+        list[str] | None, typer.Option(help='Paso de reproducción (repetible, en orden).')
+    ] = None,
+    remediacion: str | None = None,
+) -> None:
+    alm = _almacen(auth_id)
+    try:
+        h = alm.obtener(hid)
+    except KeyError as ex:
+        _salir(str(ex))
+    if estado not in ('verificado', 'sospecha', 'descartado', 'sin_verificar'):
+        _salir('estado inválido')
+    if estado == 'verificado' and not (paso or h.pasos):
+        _salir('un hallazgo verificado necesita sus pasos de reproducción (--paso)')
+    h.estado = estado
+    h.notas.append(nota)
+    if paso:
+        h.pasos = list(paso)
+    if remediacion:
+        h.remediacion = remediacion
+    alm.actualizar(h)
+    _bitacora(_encargo(auth_id)).anotar('hallazgo', hallazgo=hid, estado=estado, huella=h.huella)
+    typer.echo(f'{hid} → {estado}')
+
+
+@hz_app.command('cvss')
+def hz_cvss(auth_id: AuthId, hid: str, vector: str) -> None:
+    """Fija el vector CVSS 4.0 (CVSS:4.0/AV:..). El puntaje y la severidad se calculan."""
+    alm = _almacen(auth_id)
+    try:
+        h = alm.obtener(hid).con_vector(vector)
+    except (KeyError, ValueError) as ex:
+        _salir(str(ex))
+    alm.actualizar(h)
+    _bitacora(_encargo(auth_id)).anotar('hallazgo', hallazgo=hid, cvss=h.cvss_vector)
+    typer.echo(f'{hid} · CVSS 4.0 {h.cvss_puntaje} ({h.severidad}) · {h.cvss_vector}')
+
+
+@hz_app.command('agregar')
+def hz_agregar(
+    auth_id: AuthId,
+    tecnica: str = typer.Option(...),
+    host: str = typer.Option(...),
+    titulo: str = typer.Option(...),
+    descripcion: str = typer.Option(...),
+    evidencia: Annotated[
+        list[str] | None, typer.Option(help='Archivo .age que devolvió `request` (repetible).')
+    ] = None,
+    url: str | None = None,
+    severidad: str = 'media',
+) -> None:
+    """Registra un hallazgo del agente (authz, lógica). Entra sin verificar: lo confirma el verificador."""
+    import hashlib
+
+    from salvoconducto.evidencia import Boveda
+    from salvoconducto.hallazgos import Hallazgo, RefEvidencia, severidad_de
+
+    e = _encargo(auth_id)
+    p = _cargar_plan(e)
+    o = p.objetivo(host)
+    if o is None or tecnica not in o.tecnicas:
+        _salir(f'{tecnica} en {host} no está en el plan')
+    refs = []
+    for arch in evidencia or []:
+        if not (e.evidencia / arch).exists():
+            _salir(f'no existe la evidencia {arch}')
+        plano = Boveda(e.evidencia, e.id).leer(arch).encode()
+        refs.append(RefEvidencia(archivo=arch, sha256=hashlib.sha256(plano).hexdigest()))
+    h = Hallazgo(
+        tecnica=tecnica,
+        herramienta='agente',
+        origen='agente',
+        host=o.host,
+        url=url,
+        titulo=titulo,
+        descripcion=descripcion,
+        severidad_herramienta=severidad_de(severidad),
+        evidencia=refs,
+    )
+    n, _ = _almacen(auth_id).agregar([h])
+    _bitacora(e).anotar(
+        'hallazgo', hallazgo=h.id, origen='agente', tecnica=tecnica, objetivo=o.host
+    )
+    typer.echo(h.id if n else 'ya existía (misma huella)')
+
+
+@app.command('cobertura')
+def cobertura_cmd(
+    auth_id: AuthId,
+    control: str | None = typer.Argument(None),
+    estado: str | None = typer.Option(None, help='cumple | falla | no_aplica | no_verificado'),
+    motivo: str = typer.Option('', help='Obligatorio al fijar un estado.'),
+) -> None:
+    """Sin control: muestra la matriz. Con control y --estado: el juez fija el estado."""
+    from salvoconducto import cobertura as cob
+    from salvoconducto.activo import leer_corridas
+    from salvoconducto.hallazgos import Almacen
+
+    e = _encargo(auth_id)
+    ruta = e.raiz / 'cobertura.json'
+    if control and estado:
+        try:
+            cob.decidir(ruta, control, estado, motivo, autor='operador')
+        except ValueError as ex:
+            _salir(str(ex))
+        _bitacora(e).anotar('evento', nota='cobertura', control=control, estado=estado)
+    filas = cob.matriz(
+        _cargar_plan(e),
+        leer_corridas(e.raiz / 'corridas.jsonl'),
+        Almacen(e.raiz / 'hallazgos.json').cargar(),
+        cob.cargar_decisiones(ruta),
+    )
+    for f in filas:
+        manual = ' (juez)' if f.manual else ''
+        typer.echo(f'{f.control.id:<22} {f.estado:<13}{manual} {f.motivo}')
+
+
+@app.command('reporte')
+def reporte_cmd(auth_id: AuthId) -> None:
+    """Genera el reporte en Markdown (ejecutivo + técnico + cobertura)."""
+    from salvoconducto import reporte
+
+    e = _encargo(auth_id)
+    a = autz.cargar(e.autorizacion)
+    p = _cargar_plan(e)
+    texto = reporte.renderizar(e, a, p, catmod.catalogo())
+    destino = e.reportes / f'reporte-{auth_id}-{datetime.now(UTC):%Y%m%dT%H%M}.md'
+    destino.write_text(texto, encoding='utf-8')
+    import hashlib
+
+    _bitacora(e).anotar(
+        'evento', nota='reporte generado', sha256=hashlib.sha256(texto.encode()).hexdigest()
+    )
+    typer.echo(destino)
+
+
+@app.command('doctor')
+def doctor_cmd() -> None:
+    """Revisa Docker, imágenes, llave del operador y el sandbox de Claude Code (capa 4)."""
+    from salvoconducto import doctor
+
+    colores = {'ok': typer.colors.GREEN, 'aviso': typer.colors.YELLOW, 'falla': typer.colors.RED}
+    filas = doctor.revisar()
+    for estado, nombre, msg in filas:
+        typer.secho(f'[{estado}] {nombre}: {msg}', fg=colores.get(estado))
+    if any(f[0] == 'falla' for f in filas):
+        raise typer.Exit(1)
+
+
+@app.command('bench')
+def bench_cmd(
+    nombre: Annotated[str, typer.Argument(help='Laboratorio: juice-shop.')],
+    auth_id: AuthId,
+    tokens: int | None = typer.Option(None, help='Tokens que gastaron los agentes (de /cost).'),
+) -> None:
+    """Recall y precisión contra la clave del laboratorio (solo encargos de laboratorio)."""
+    import json as _json
+
+    from salvoconducto import bench, lab
+    from salvoconducto.catalogo import raiz_datos
+    from salvoconducto.hallazgos import Almacen
+
+    e = _encargo(auth_id)
+    a = autz.cargar(e.autorizacion)
+    if not _es_lab(a) or nombre not in lab.LABS:
+        _salir('el benchmark solo corre sobre encargos de laboratorio')
+    clave_p = raiz_datos() / 'bench' / nombre / 'clave.yml'
+    if not clave_p.exists():
+        _salir(f'no hay clave para {nombre}')
+    sup_p = e.raiz / 'superficie.json'
+    r = bench.evaluar(
+        nombre,
+        bench.cargar_clave(clave_p),
+        Almacen(e.raiz / 'hallazgos.json').cargar(),
+        _json.loads(sup_p.read_text('utf-8')) if sup_p.exists() else {},
+        tokens=tokens,
+    )
+    lb = lab.LABS[nombre]
+    if nombre == 'juice-shop':
+        from salvoconducto.peticiones import IMAGEN
+
+        try:
+            r.resueltos_por_efecto = bench.resueltos_juice_shop(
+                lb['ip'], lb['puerto'], lab.RED, IMAGEN
+            )
+        except (ValueError, KeyError) as ex:
+            typer.secho(f'no se pudo leer /api/Challenges: {ex}', fg=typer.colors.YELLOW)
+    destino = e.reportes / f'bench-{nombre}-{datetime.now(UTC):%Y%m%dT%H%M}.json'
+    destino.write_text(_json.dumps(r.a_dict(), ensure_ascii=False, indent=1), encoding='utf-8')
+    typer.echo(
+        f'recall {r.recall:.0%} ({len(r.detectados)}/{r.en_clave} retos detectables de {r.total_retos})'
+    )
+    p = 'n/a' if r.precision is None else f'{r.precision:.0%}'
+    pv = 'n/a' if r.precision_verificada is None else f'{r.precision_verificada:.0%}'
+    typer.echo(f'precisión {p} ({r.hallazgos_con_reto}/{r.hallazgos_evaluados}) · verificada {pv}')
+    typer.echo(f'no detectados: {", ".join(r.no_detectados) or "ninguno"}')
+    if r.resueltos_por_efecto is not None:
+        typer.echo(
+            f'retos que Juice Shop marca resueltos como efecto del barrido: {len(r.resueltos_por_efecto)}'
+        )
+    if tokens:
+        typer.echo(f'tokens: {tokens:,}')
+    typer.echo(destino)

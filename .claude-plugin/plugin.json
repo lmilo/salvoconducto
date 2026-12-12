@@ -1,0 +1,10 @@
+{
+  "name": "salvoconducto",
+  "displayName": "Salvoconducto",
+  "version": "0.1.0",
+  "description": "Auditoría de seguridad de sistemas de terceros solo con autorización firmada y prueba técnica de control. Flujo prospectar, contactar, autorizar, auditar, reportar, cerrar; hooks de la capa 4 (guardián de alcance y alerta de secretos).",
+  "author": { "name": "Camilo Rincón" },
+  "repository": "https://github.com/lmilo/auditoria-autorizada",
+  "license": "Apache-2.0",
+  "keywords": ["security", "pentest", "authorization", "audit", "seguridad"]
+}

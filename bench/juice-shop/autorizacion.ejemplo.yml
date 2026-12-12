@@ -25,13 +25,14 @@ tecnicas:
     - vuln.plantillas_no_intrusivas
     - vuln.dast_pasivo
     - secretos.js_publico
+    - authz.idor
 calendario:
   desde: 2000-01-01T00:00:00+00:00
   hasta: 2000-01-08T00:00:00+00:00
   zona_horaria: UTC
   horario:
     - {dias: [lun, mar, mie, jue, vie, sab, dom], desde: '00:00', hasta: '23:59:59'}
-  ritmo_max_rps: 10
+  ritmo_max_rps: 30  # laboratorio local: con un cliente real, lo que pacte el cliente
 contactos:
   emergencia:
     - {nombre: Operador, canal: otro, valor: consola local}
@@ -43,4 +44,9 @@ datos:
   borrado_evidencia_al_cierre: true
   reporte_incidentes: no aplica (datos ficticios)
   entrega_reporte: local
+# Usuarios de demostración que trae Juice Shop (públicos y ficticios). Los valores van en
+# variables de entorno; la autorización solo nombra la variable, nunca la clave.
+cuentas_prueba:
+  - {rol: jim, host: juice.lab.test, usuario_env: SALVO_LAB_JIM_USUARIO, clave_env: SALVO_LAB_JIM_CLAVE}
+  - {rol: bender, host: juice.lab.test, usuario_env: SALVO_LAB_BENDER_USUARIO, clave_env: SALVO_LAB_BENDER_CLAVE}
 firma_pactada: {algoritmo: ed25519, llave_publica: REEMPLAZAR}
