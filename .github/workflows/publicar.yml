@@ -1,0 +1,58 @@
+name: publicar
+
+# Publica en PyPI con Trusted Publishing (OIDC, sin token largo). El tag manda el destino:
+#   v1.0.0rc1  (prerelease) -> TestPyPI
+#   v1.0.0     (final)      -> PyPI
+# El pending publisher se registra una sola vez en (test.)pypi.org, atado al nombre del
+# entorno de GitHub (testpypi / pypi). Ver docs/es/publicar.md.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  construir:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+
+  testpypi:
+    needs: construir
+    if: contains(github.ref_name, 'rc')
+    runs-on: ubuntu-24.04
+    environment: testpypi
+    permissions:
+      id-token: write # OIDC: Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+
+  pypi:
+    needs: construir
+    if: ${{ !contains(github.ref_name, 'rc') }}
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write # OIDC: Trusted Publishing
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

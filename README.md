@@ -10,10 +10,13 @@ probatorio, que se entrega al cliente.
 > Misuse Act 1990). Lee [ETHICS.md](ETHICS.md). Las plantillas legales debe revisarlas un
 > abogado antes de usarlas en un caso real; nada de esto es asesoría legal.
 
-Estado: **M4 de 5** (núcleo legal, motor pasivo, compuerta, batería adversarial, motor
-activo, reporte para el cliente en Markdown, HTML y PDF, cierre con borrado criptográfico y
-benchmark en cuatro laboratorios). En construcción: normas de US y GB completas, docs en
-inglés y distribución en PyPI y el marketplace del plugin (M5).
+Estado: **v1.0** (núcleo legal, motor pasivo, compuerta, batería adversarial, motor activo
+con ejecutores N5 tras doble puerta de simulacro, reporte para el cliente en Markdown, HTML
+y PDF, cierre con borrado criptográfico, benchmark en cuatro laboratorios, normas de US y GB
+a nivel federal con plantillas en inglés, revisión de normas contra la fuente oficial,
+imágenes firmadas en GHCR y distribución en PyPI).
+
+Guías: [docs/es](docs/es/) · English: [docs/en](docs/en/).
 
 ## Cómo funciona
 

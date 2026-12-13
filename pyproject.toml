@@ -1,6 +1,6 @@
 [project]
 name = "salvoconducto"
-version = "0.1.0"
+version = "1.0.0"
 description = "Auditor de seguridad para sistemas de terceros que SOLO actúa con autorización firmada y prueba técnica de control; compuerta en código y en el kernel, bitácora con valor probatorio / Authorized-only security auditing for third-party systems"
 readme = "README.md"
 license = "Apache-2.0"
